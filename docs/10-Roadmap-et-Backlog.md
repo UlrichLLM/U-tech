@@ -112,7 +112,7 @@ flowchart LR
 
 ## M5 — Dashboard et rapports
 
-- [ ] M5-01 Services de période (jour/semaine ISO/mois/année/libre) testés aux bornes — M
+- [x] M5-01 Services de période (jour/semaine ISO/mois/année/libre) testés aux bornes — M
 - [ ] M5-02 CA + comparaison période précédente + panier moyen — M
 - [ ] M5-03 **Produit le plus vendu** (quantité / CA, filtres) — M
 - [ ] M5-04 Ventes par catégorie / vendeur / mode de paiement, marge, stock mort — M
@@ -120,6 +120,8 @@ flowchart LR
 - [ ] M5-06 Export CSV (`;`, UTF-8 BOM) — S
 
 **Acceptation M5** : jeu de données de référence (fixtures) → chiffres identiques à un calcul indépendant ; vente à 23 h 30 UTC comptée au bon jour ; ventes annulées exclues.
+
+**Vérification M5-01** : `ReportingPeriodCalculator` produit des bornes inclusives pour les périodes jour, semaine ISO (lundi→dimanche), mois, année et libre. Les 11 tests couvrent les bornes du lundi/dimanche, une semaine traversant l'année civile, février bissextile, les bornes libres, les plages inversées/incomplètes, un enum invalide et le débordement à `DateOnly.MaxValue`. Le rouge TDD a été constaté au build : l'espace de noms `UTech.Domain.Reporting` manquait avant l'implémentation. Après compilation, le runner xUnit v3 ciblé (`-class "UTech.Domain.Tests.Reporting.ReportingPeriodCalculatorTests"`) a réussi, puis `scripts/verify.ps1` est VERT : build 0 avertissement/0 erreur, 499 tests réussis, 0 échec/ignoré; couverture lignes Domain/Application/Infrastructure/Desktop : 96,5 % / 97,1 % / 95,1 % / 83,6 %, branches Domain/Application : 100,0 % / 94,7 %; aucun fichier source orphelin. `NativeWinspoolApi` reste le seul code à 0 % (« testé à l'achat »), déjà justifié dans le registre.
 
 ## M6 — Sauvegarde, durcissement, livraison
 
