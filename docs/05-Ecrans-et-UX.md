@@ -105,6 +105,8 @@ Connecté comme Propriétaire, ouvrir « Caisses et remises » et vérifier que 
 
 **Journal de caisse** : sous la caisse, le Vendeur consulte uniquement le journal de la session ouverte pour la date métier courante; il ne dispose d'aucun sélecteur de date ou d'accès aux sessions précédentes. Chaque ticket affiche son total, son statut, les espèces conservées et le cumul espèces; les paiements non-espèces sont détaillés par mode. Le résumé affiche les ventes validées/annulées, le fond d'ouverture, les totaux par mode, les mouvements signés et les espèces attendues. Le journal est actualisé après validation d'une vente et après annulation. Le journal propriétaire multi-sessions est prévu en M3-07.
 
+Le journal courant propose « Imprimer le récapitulatif du jour » sur le ticket thermique; après clôture, le bordereau de remise peut être imprimé depuis le même écran. Les deux utilisent les réglages ESC/POS et conservent un aperçu texte si l'imprimante n'est pas configurée; le Propriétaire peut alors ouvrir Paramètres imprimante.
+
 **Mouvements de caisse (M3-04)** : pendant une session ouverte, le Vendeur ou le Propriétaire saisit un montant strictement positif et un motif de 5 à 250 caractères, puis enregistre une dépense, un retrait ou un dépôt. Dépense et retrait sont persistés comme sorties négatives; dépôt comme entrée positive. Chaque mouvement et son audit sont écrits transactionnellement, puis le journal et les espèces attendues sont actualisés. Aucune opération n'est possible sur une session fermée.
 
 ### Vérification manuelle des mouvements M3-04
@@ -122,7 +124,11 @@ Le parcours BR-35 (session d'origine clôturée, remboursement dans la session d
 
 ### Vérification manuelle de clôture (M3 partiel)
 
-Connecté comme Vendeur, saisir le total compté et le fond laissé dans l'écran Caisse, calculer l'écart, puis confirmer. Vérifier qu'un écart sans motif est refusé et qu'un motif valide clôture la session. Si une session de la veille existe, vérifier qu'elle peut être clôturée avant l'ouverture de celle du jour. Ce parcours n'a pas encore été exécuté manuellement ; l'impression du bordereau et la sauvegarde post-clôture ne sont pas disponibles.
+Connecté comme Vendeur, saisir le total compté et le fond laissé dans l'écran Caisse, calculer l'écart, puis confirmer. Vérifier qu'un écart sans motif est refusé et qu'un motif valide clôture la session. Si une session de la veille existe, vérifier qu'elle peut être clôturée avant l'ouverture de celle du jour. Ce parcours, l'impression du bordereau et la sauvegarde post-clôture n'ont pas encore été vérifiés manuellement.
+
+### Vérification manuelle M4-06
+
+Avec une imprimante configurée, imprimer le récapitulatif du journal courant et comparer les ventes validées/annulées, le chiffre d'affaires, les montants par mode, les mouvements et les espèces attendues. Clôturer ensuite la session et imprimer le bordereau; vérifier la date, la session, le vendeur, le fond, les espèces attendues/comptées, l'écart, le montant à remettre, les tickets et les signatures. Sans imprimante configurée, vérifier le message et l'aperçu texte, puis ouvrir Paramètres imprimante comme Propriétaire. La validation sur matériel réel reste à effectuer après l'achat de l'imprimante.
 
 **Impression des tickets (M4-04)** : après l'enregistrement réussi de la vente, le ticket est imprimé à partir des données persistées. En cas d'échec, la vente reste validée et l'erreur est affichée; le bouton « Réimprimer le ticket courant » et `Ctrl+P` relancent l'impression. L'autorisation et la lecture du ticket sont contrôlées dans Application, et le Vendeur est limité à ses ventes. La vérification manuelle avec une imprimante physique n'a pas été exécutée.
 

@@ -298,7 +298,7 @@
                                      MinHeight="180"
                                      Margin="0,4" />
                             <Button Content="{x:Static resources:Strings.CashRemittancePrint}"
-                                    Click="OnPrintCashRemittance"
+                                    Command="{Binding SalesOperations.PrintCashRemittanceSlipCommand}"
                                     MinHeight="44" />
                         </StackPanel>
                         <TextBox Text="{Binding ProductList.SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -649,6 +649,11 @@
                                                FontWeight="SemiBold"
                                                Margin="4,0,0,0" />
                                 </WrapPanel>
+                                <Button Content="{x:Static resources:Strings.CashDailySummaryPrint}"
+                                        Command="{Binding SalesOperations.PrintCashDailySummaryCommand}"
+                                        MinHeight="44"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,8" />
                                 <ItemsControl ItemsSource="{Binding SalesOperations.CashJournalSales}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>

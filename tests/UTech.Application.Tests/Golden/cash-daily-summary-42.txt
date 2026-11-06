@@ -1,0 +1,12 @@
+     RECAPITULATIF DE FIN DE JOURNEE
+Date                            05/11/2026
+------------------------------------------
+Ventes validées                          3
+Ventes annulées                          1
+CA du jour                      120 000 Ar
+Espèces                          95 000 Ar
+Modes de paiement
+MVola                            15 000 Ar
+Orange Money                      5 000 Ar
+Mouvements de caisse             -3 000 Ar
+Espèces attendues               112 000 Ar

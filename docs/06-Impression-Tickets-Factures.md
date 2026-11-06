@@ -173,6 +173,12 @@ L'impression initiale est demandée après le retour de l'enregistrement atomiqu
 
 Les tests ViewModel confirment que la lecture/impression commence après le retour de l'enregistrement et que les commandes sont désactivées pendant l'impression; les tests SQLite vérifient la vente et le stock déjà validés depuis une autre connexion, les restrictions BR-52, les instantanés et l'audit. La recette manuelle à réaliser après achat de l'imprimante : valider une vente, vérifier le ticket et les montants, débrancher l'imprimante puis confirmer que la vente reste dans le journal avec une erreur visible, reconnecter l'imprimante et utiliser le bouton puis `Ctrl+P` pour réimprimer le ticket courant. Aucun essai physique n'a été exécuté.
 
+### M4-06 — bordereau et récapitulatif de caisse
+
+`CashReportDocumentBuilder` transforme le `CashRemittanceSlip` existant en document de ticket avec date, session, vendeur, fond, espèces attendues/comptées, écart et motif, fond laissé, montant à remettre, tickets et signatures. Le récapitulatif quotidien réutilise le `CashJournalSummary` déjà calculé : date métier, ventes validées/annulées, chiffre d'affaires, totaux par mode, mouvements et espèces attendues. Les aperçus et les sorties ESC/POS partagent `ReceiptDocument`/`TextPreviewRenderer`; des golden files 42 et 48 colonnes fixent le rendu des deux documents.
+
+`PrintCashReportHandler` protège le bordereau par `ManageCashSession` et le récapitulatif par `ViewCurrentCashJournal`, puis réutilise les réglages et l'imprimante configurés. Sans imprimante, il retourne un résultat `Printer.Unavailable` et un aperçu texte; les actions d'impression du ViewModel se désactivent pendant l'envoi pour éviter un double envoi. Le bouton du journal imprime le récapitulatif; après clôture, le bordereau est imprimable depuis son aperçu. Les tests de handler, de rendu et de ViewModel sont automatisés; l'essai sur imprimante réelle reste à faire après achat.
+
 ## 11. Choisir l'imprimante à acheter (critères)
 
 - Thermique **80 mm**, **ESC/POS**, **USB**, **coupeur automatique**, pilote **Windows 11** disponible.

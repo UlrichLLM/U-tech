@@ -423,9 +423,8 @@ public sealed class SalesOperationsViewModelTests
         Assert.Equal(0, cashStore.LastRemittanceAr);
         Assert.True(viewModel.HasCashRemittanceSlip);
         Assert.Contains("T-2026-000001", viewModel.CashRemittanceSlipText);
-        Assert.Contains(
-            $"{Strings.CashSlipExpected}: {MoneyFormatter.FormatAriary(20_000)}",
-            viewModel.CashRemittanceSlipText);
+        Assert.Contains(Strings.CashSlipExpected, viewModel.CashRemittanceSlipText);
+        Assert.Contains(MoneyFormatter.FormatAriary(20_000), viewModel.CashRemittanceSlipText);
     }
 
     [Fact]
@@ -476,6 +475,43 @@ public sealed class SalesOperationsViewModelTests
         Assert.False(viewModel.CanConfirmRemittances);
         Assert.Equal(0, viewModel.PendingCashRemittanceCount);
         Assert.Equal(0, remittances.ReadCount);
+    }
+
+    [Fact]
+    public async Task PrintCashDailySummary_DisablesCommandWhilePrinterIsBusy()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var printer = new MemoryReceiptPrinter
+        {
+            PrintCompletion = new TaskCompletionSource<Result>()
+        };
+        var cashStore = new MemoryCashSessionStore
+        {
+            Journal = new CashJournalSummary([], 20_000, 95_000, new Dictionary<string, long>(), 0, 0, 115_000, 2, 0, 95_000)
+        };
+        var salesStore = new MemorySalesStore();
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            salesStore,
+            cashStore,
+            new HeldCartStore(),
+            CreateCart(user, authorization),
+            receiptPrinter: printer);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        Assert.True(viewModel.PrintCashDailySummaryCommand.CanExecute(null));
+
+        var printTask = viewModel.PrintCashDailySummaryCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.IsBusy);
+        Assert.False(viewModel.PrintCashDailySummaryCommand.CanExecute(null));
+        printer.PrintCompletion.SetResult(Result.Success());
+        await printTask;
+
+        Assert.False(viewModel.IsBusy);
+        Assert.Equal(1, printer.PrintCount);
     }
 
     [Fact]
@@ -564,7 +600,12 @@ public sealed class SalesOperationsViewModelTests
             new ListUsersHandler(new EmptyIdentityStore(), authorization),
             heldCarts,
             user,
-            cart);
+            cart,
+            new PrintCashReportHandler(
+                receiptPrinter,
+                new MemoryPrinterSettingsStore(),
+                authorization),
+            clock);
     }
 
     private static PosCartViewModel CreateCart(ICurrentUser user, IAuthorizationService authorization)
@@ -633,6 +674,15 @@ public sealed class SalesOperationsViewModelTests
             ReprintCount++;
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class MemoryPrinterSettingsStore : IPrinterSettingsStore
+    {
+        public Task<PrinterSettings> GetAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new PrinterSettings("Thermal-80", 42, 19, 858));
+
+        public Task SaveAsync(PrinterSettings settings, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
     }
 
     private sealed class MemoryReceiptPrinter : IReceiptPrinter

@@ -615,6 +615,18 @@
   <data name="CashRemittancePrint" xml:space="preserve">
     <value>Imprimer le bordereau</value>
   </data>
+  <data name="CashDailySummaryTitle" xml:space="preserve">
+    <value>Récapitulatif de fin de journée</value>
+  </data>
+  <data name="CashDailySummaryPrint" xml:space="preserve">
+    <value>Imprimer le récapitulatif du jour</value>
+  </data>
+  <data name="CashReportPrintFailed" xml:space="preserve">
+    <value>L'impression du document de caisse a échoué</value>
+  </data>
+  <data name="CashReportPrintSuccess" xml:space="preserve">
+    <value>Document de caisse imprimé.</value>
+  </data>
   <data name="CashJournalTitle" xml:space="preserve">
     <value>Journal de la caisse du jour</value>
   </data>

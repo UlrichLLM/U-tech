@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Abstractions;
@@ -26,6 +24,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     private readonly CashRemittanceHandler _cashRemittanceHandler;
     private readonly CompleteSaleHandler _completeSaleHandler;
     private readonly PrintSaleReceiptHandler _printSaleReceiptHandler;
+    private readonly PrintCashReportHandler _printCashReportHandler;
     private readonly IssueInvoiceHandler _issueInvoiceHandler;
     private readonly IInvoiceFileDelivery _invoiceFileDelivery;
     private readonly ListPaymentMethodsHandler _paymentMethodsHandler;
@@ -36,6 +35,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     private readonly ListUsersHandler _listUsersHandler;
     private readonly HeldCartStore _heldCartStore;
     private readonly UTech.Application.Abstractions.ICurrentUser _currentUser;
+    private readonly IBusinessClock _businessClock;
     private readonly PosCartViewModel _posCart;
 
     public SalesOperationsViewModel(
@@ -56,7 +56,9 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         ListUsersHandler listUsersHandler,
         HeldCartStore heldCartStore,
         UTech.Application.Abstractions.ICurrentUser currentUser,
-        PosCartViewModel posCart)
+        PosCartViewModel posCart,
+        PrintCashReportHandler printCashReportHandler,
+        IBusinessClock businessClock)
     {
         _cashSessionHandler = cashSessionHandler;
         _closeCashSessionHandler = closeCashSessionHandler;
@@ -76,6 +78,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         _heldCartStore = heldCartStore;
         _currentUser = currentUser;
         _posCart = posCart;
+        _printCashReportHandler = printCashReportHandler;
+        _businessClock = businessClock;
         _posCart.Lines.CollectionChanged += OnCartLinesChanged;
         foreach (var denomination in CashDenominationCalculator.BanknoteDenominationsAr)
         {
@@ -139,6 +143,9 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
     [ObservableProperty]
     private string _cashRemittanceSlipText = string.Empty;
+
+    [ObservableProperty]
+    private CashRemittanceSlip? _cashRemittanceSlip;
 
     [ObservableProperty]
     private string _varianceReason = string.Empty;
@@ -262,6 +269,17 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     public bool HasCashJournal => CashJournal is not null;
 
     public bool HasCashRemittanceSlip => CashRemittanceSlipText.Length > 0;
+
+    public bool CanPrintCashRemittanceSlip =>
+        CashRemittanceSlip is not null
+        && !IsBusy
+        && !_currentUser.MustChangePassword
+        && Permissions.For(_currentUser.Role).Contains(Permission.ManageCashSession);
+
+    public bool CanPrintCashDailySummary =>
+        CashJournal is not null
+        && CanViewCurrentCashJournal
+        && !IsBusy;
 
     public int PendingCashRemittanceCount => PendingCashRemittances.Count;
 
@@ -662,7 +680,12 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             RequiresPreviousSessionClosure = session.Value.RequiresPreviousSessionClosure;
             SuccessMessage = Strings.CashCloseSuccess;
             ErrorMessage = result.Value.BackupError?.Message ?? string.Empty;
-            CashRemittanceSlipText = BuildCashRemittanceSlip(result.Value.RemittanceSlip);
+            CashRemittanceSlip = result.Value.RemittanceSlip;
+            CashRemittanceSlipText = TextPreviewRenderer.Render(
+                CashReportDocumentBuilder.BuildRemittanceSlip(
+                    result.Value.RemittanceSlip,
+                    CreateCashReportLabels(),
+                    ReceiptDocumentBuilder.DefaultColumns));
             CashJournal = null;
             CashJournalSales.Clear();
             await LoadPendingCashRemittancesAsync(CancellationToken.None);
@@ -672,6 +695,27 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    [RelayCommand(CanExecute = nameof(CanPrintCashRemittanceSlip))]
+    private Task PrintCashRemittanceSlipAsync() =>
+        CashRemittanceSlip is { } slip
+            ? PrintCashReportAsync(cancellationToken =>
+                _printCashReportHandler.PrintRemittanceSlipAsync(
+                    slip,
+                    CreateCashReportLabels(),
+                    cancellationToken))
+            : Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanPrintCashDailySummary))]
+    private Task PrintCashDailySummaryAsync() =>
+        CashJournal is { } summary
+            ? PrintCashReportAsync(cancellationToken =>
+                _printCashReportHandler.PrintDailySummaryAsync(
+                    summary,
+                    _businessClock.Today,
+                    CreateCashReportLabels(),
+                    cancellationToken))
+            : Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(CanRecordCashMovement))]
     private Task RecordCashExpenseAsync() => RecordCashMovementAsync(CashMovementType.Expense);
@@ -887,6 +931,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         CashJournalSales.Clear();
         CashJournal = null;
         PendingCashRemittances.Clear();
+        CashRemittanceSlip = null;
         CashRemittanceSlipText = string.Empty;
         Sellers.Clear();
         Sales.Clear();
@@ -911,6 +956,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     partial void OnIsBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(CanHoldCart));
+        OnPropertyChanged(nameof(CanPrintCashRemittanceSlip));
+        OnPropertyChanged(nameof(CanPrintCashDailySummary));
         OnPropertyChanged(nameof(CanReprintCurrentTicket));
         OnPropertyChanged(nameof(CanStartReprintCurrentTicket));
         OnPropertyChanged(nameof(CanCheckout));
@@ -926,6 +973,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         CloseCashSessionCommand.NotifyCanExecuteChanged();
         NotifyCashMovementCommands();
         ConfirmCashRemittanceCommand.NotifyCanExecuteChanged();
+        PrintCashRemittanceSlipCommand.NotifyCanExecuteChanged();
+        PrintCashDailySummaryCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnReceiptPreviewTextChanged(string value) =>
@@ -960,10 +1009,18 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(HasCashJournal));
         OnPropertyChanged(nameof(NoCashJournal));
+        OnPropertyChanged(nameof(CanPrintCashDailySummary));
+        PrintCashDailySummaryCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnCashRemittanceSlipTextChanged(string value) =>
         OnPropertyChanged(nameof(HasCashRemittanceSlip));
+
+    partial void OnCashRemittanceSlipChanged(CashRemittanceSlip? value)
+    {
+        OnPropertyChanged(nameof(CanPrintCashRemittanceSlip));
+        PrintCashRemittanceSlipCommand.NotifyCanExecuteChanged();
+    }
 
     partial void OnFloatLeftArChanged(long value) => InvalidateCashClosePreview();
 
@@ -1030,6 +1087,65 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             Strings.ReceiptTotal,
             Strings.ReceiptChange,
             Strings.ReceiptReference);
+
+    private static CashReportLabels CreateCashReportLabels() =>
+        new(
+            Strings.CashRemittanceSlipTitle,
+            Strings.CashDailySummaryTitle,
+            Strings.CashSlipDate,
+            Strings.CashSlipSession,
+            Strings.CashSlipSeller,
+            Strings.CashSlipOpeningFloat,
+            Strings.CashSlipExpected,
+            Strings.CashSlipCounted,
+            Strings.CashSlipVariance,
+            Strings.CashSlipVarianceReason,
+            Strings.CashSlipFloatLeft,
+            Strings.CashSlipRemittance,
+            Strings.CashSlipTickets,
+            Strings.CashSlipNoTickets,
+            Strings.CashSlipSellerSignature,
+            Strings.CashSlipOwnerSignature,
+            Strings.CashJournalCompletedCount,
+            Strings.CashJournalCancelledCount,
+            Strings.CashJournalSalesTotal,
+            Strings.CashJournalCashSales,
+            Strings.CashJournalMovements,
+            Strings.CashJournalOtherPayments);
+
+    private async Task PrintCashReportAsync(
+        Func<CancellationToken, Task<ReceiptPrintOutcome>> print)
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = string.Empty;
+        SuccessMessage = string.Empty;
+        ReceiptPreviewText = string.Empty;
+        ShowPrinterSettingsAction = false;
+        try
+        {
+            var outcome = await print(CancellationToken.None);
+            if (!outcome.IsSuccess)
+            {
+                ErrorMessage = outcome.Error.Code == "Printer.Unavailable"
+                    ? $"{Strings.CashReportPrintFailed}: {Strings.PrinterNotConfiguredMessage}"
+                    : $"{Strings.CashReportPrintFailed}: {outcome.Error.Message}";
+                ReceiptPreviewText = outcome.TextPreview ?? string.Empty;
+                ShowPrinterSettingsAction = outcome.Error.Code == "Printer.Unavailable";
+                return;
+            }
+
+            SuccessMessage = Strings.CashReportPrintSuccess;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     private void InvalidateCashClosePreview()
     {
@@ -1138,44 +1254,6 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         private int _count;
 
         public long DenominationAr { get; } = denominationAr;
-    }
-
-    private static string BuildCashRemittanceSlip(CashRemittanceSlip slip)
-    {
-        var culture = CultureInfo.GetCultureInfo("fr-FR");
-        var text = new StringBuilder()
-            .AppendLine(Strings.CashRemittanceSlipTitle)
-            .AppendLine(culture, $"{Strings.CashSlipDate}: {slip.BusinessDate:dd/MM/yyyy}")
-            .AppendLine(culture, $"{Strings.CashSlipSession}: {slip.CashSessionId}")
-            .AppendLine(culture, $"{Strings.CashSlipSeller}: {slip.SellerDisplayName}")
-            .AppendLine(culture, $"{Strings.CashSlipOpeningFloat}: {MoneyFormatter.FormatAriary(slip.OpeningFloatAr)}")
-            .AppendLine(culture, $"{Strings.CashSlipExpected}: {MoneyFormatter.FormatAriary(slip.ExpectedCashAr)}")
-            .AppendLine(culture, $"{Strings.CashSlipCounted}: {MoneyFormatter.FormatAriary(slip.CountedCashAr)}")
-            .AppendLine(culture, $"{Strings.CashSlipVariance}: {MoneyFormatter.FormatAriary(slip.VarianceAr)}");
-        if (slip.VarianceReason is { Length: > 0 } reason)
-        {
-            text.AppendLine(culture, $"{Strings.CashSlipVarianceReason}: {reason}");
-        }
-
-        text.AppendLine(culture, $"{Strings.CashSlipFloatLeft}: {MoneyFormatter.FormatAriary(slip.FloatLeftAr)}")
-            .AppendLine(culture, $"{Strings.CashSlipRemittance}: {MoneyFormatter.FormatAriary(slip.RemittanceAr)}")
-            .AppendLine(Strings.CashSlipTickets);
-        foreach (var ticketNumber in slip.TicketNumbers)
-        {
-            text.AppendLine(ticketNumber);
-        }
-
-        if (slip.TicketNumbers.Count == 0)
-        {
-            text.AppendLine(Strings.CashSlipNoTickets);
-        }
-
-        return text.AppendLine()
-            .AppendLine(Strings.CashSlipSellerSignature)
-        .AppendLine(Strings.CashSlipSignatureLine)
-            .AppendLine(Strings.CashSlipOwnerSignature)
-        .AppendLine(Strings.CashSlipSignatureLine)
-            .ToString();
     }
 
     private async Task LoadCurrentCashJournalAsync(CancellationToken cancellationToken)

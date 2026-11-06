@@ -182,6 +182,7 @@ public partial class App : System.Windows.Application
                 services.AddTransient<CashSessionHistoryHandler>();
                 services.AddTransient<CompleteSaleHandler>();
                 services.AddTransient<PrintSaleReceiptHandler>();
+                services.AddTransient<PrintCashReportHandler>();
                 services.AddTransient<IssueInvoiceHandler>();
                 services.AddTransient<ListPaymentMethodsHandler>();
                 services.AddTransient<HoldCartHandler>();

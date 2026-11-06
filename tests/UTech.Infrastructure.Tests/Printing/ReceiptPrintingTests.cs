@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using Shouldly;
+using UTech.Application.Features.Cash;
 using UTech.Application.Features.Printing;
 using UTech.Application.Features.Sales;
 using UTech.Infrastructure.Printing;
@@ -65,6 +66,61 @@ public sealed class ReceiptPrintingTests
 
         EscPosRenderer.Render(document, new ReceiptCodePage(19, 858))
             .ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Render_CashRemittanceSlip_MatchesEscPosGoldenBytes()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        var slip = new CashRemittanceSlip(
+            12,
+            new DateOnly(2026, 11, 5),
+            "Rivo",
+            20_000,
+            112_000,
+            111_000,
+            -1_000,
+            "Écart constaté",
+            20_000,
+            91_000,
+            ["T-2026-000001"]);
+        var document = CashReportDocumentBuilder.BuildRemittanceSlip(
+            slip,
+            new CashReportLabels(
+                "BORDEREAU DE REMISE",
+                "RECAPITULATIF DE FIN DE JOURNEE",
+                "Date",
+                "Session",
+                "Vendeur",
+                "Fond d'ouverture",
+                "Espèces attendues",
+                "Espèces comptées",
+                "Écart",
+                "Motif",
+                "Fond laissé",
+                "À remettre",
+                "Tickets",
+                "Aucun ticket",
+                "Signature vendeur",
+                "Signature propriétaire",
+                "Ventes validées",
+                "Ventes annulées",
+                "CA du jour",
+                "Espèces",
+                "Mouvements de caisse",
+                "Modes de paiement"),
+            42);
+        var actualHex = Convert.ToHexString(
+            EscPosRenderer.Render(document, new ReceiptCodePage(19, 858)));
+        var expectedHex = File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory,
+            "Golden",
+            "cash-remittance.hex.txt"))
+            .Replace(" ", string.Empty, StringComparison.Ordinal)
+            .Replace("\r", string.Empty, StringComparison.Ordinal)
+            .Replace("\n", string.Empty, StringComparison.Ordinal);
+
+        actualHex.ShouldBe(expectedHex);
     }
 
     [Fact]

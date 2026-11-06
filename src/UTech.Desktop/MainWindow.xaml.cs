@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using UTech.Desktop.Features.Identity;
@@ -198,32 +196,6 @@ public partial class MainWindow : Window
         var operations = _viewModel.SalesOperations
             ?? throw new InvalidOperationException("Sales operations are not registered.");
         operations.CancelSelectedSaleCommand.Execute(null);
-    }
-
-    private void OnPrintCashRemittance(object sender, RoutedEventArgs e)
-    {
-        var slip = _viewModel.SalesOperations?.CashRemittanceSlipText;
-        if (string.IsNullOrWhiteSpace(slip))
-        {
-            return;
-        }
-
-        var dialog = new PrintDialog();
-        if (dialog.ShowDialog() != true)
-        {
-            return;
-        }
-
-        var document = new FlowDocument(new Paragraph(new Run(slip)))
-        {
-            PageWidth = dialog.PrintableAreaWidth,
-            PageHeight = dialog.PrintableAreaHeight,
-            PagePadding = new Thickness(24),
-            ColumnWidth = dialog.PrintableAreaWidth
-        };
-        dialog.PrintDocument(
-            ((IDocumentPaginatorSource)document).DocumentPaginator,
-            Strings.CashRemittanceSlipTitle);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

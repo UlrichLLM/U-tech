@@ -440,6 +440,14 @@ public static class Strings
 
     public static string CashRemittancePrint => GetString(nameof(CashRemittancePrint));
 
+    public static string CashDailySummaryTitle => GetString(nameof(CashDailySummaryTitle));
+
+    public static string CashDailySummaryPrint => GetString(nameof(CashDailySummaryPrint));
+
+    public static string CashReportPrintFailed => GetString(nameof(CashReportPrintFailed));
+
+    public static string CashReportPrintSuccess => GetString(nameof(CashReportPrintSuccess));
+
     public static string CashJournalTitle => GetString(nameof(CashJournalTitle));
 
     public static string CashJournalNoSession => GetString(nameof(CashJournalNoSession));
