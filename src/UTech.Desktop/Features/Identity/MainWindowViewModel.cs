@@ -7,6 +7,7 @@ using UTech.Desktop.Features.Inventory;
 using UTech.Desktop.Features.Invoices;
 using UTech.Desktop.Features.Printing;
 using UTech.Desktop.Features.ReferenceData;
+using UTech.Desktop.Features.Reports;
 using UTech.Desktop.Features.Sales;
 using UTech.Desktop.Resources;
 using UTech.Domain.Identity;
@@ -32,7 +33,8 @@ public sealed partial class MainWindowViewModel(
     SalesOperationsViewModel? salesOperations = null,
     CashSessionHistoryViewModel? cashSessionHistory = null,
     PrinterSettingsViewModel? printerSettings = null,
-    ShopLogoViewModel? shopLogo = null) : ObservableObject
+    ShopLogoViewModel? shopLogo = null,
+    SalesReportViewModel? salesReport = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
 
@@ -53,6 +55,8 @@ public sealed partial class MainWindowViewModel(
     public PrinterSettingsViewModel? PrinterSettings { get; } = printerSettings;
 
     public ShopLogoViewModel? ShopLogo { get; } = shopLogo;
+
+    public SalesReportViewModel? SalesReport { get; } = salesReport;
 
     [ObservableProperty]
     private bool _isSetupRequired;
@@ -135,6 +139,8 @@ public sealed partial class MainWindowViewModel(
         IsAuthenticated
         && !IsPasswordChangeRequired
         && Permissions.For(userSession.Role).Contains(Permission.ViewSalesHistory);
+
+    public bool CanViewSalesReport => CanViewCashSessionHistory;
 
     public bool CanSell =>
         IsAuthenticated
@@ -244,6 +250,7 @@ public sealed partial class MainWindowViewModel(
             OnPropertyChanged(nameof(CanManageUsers));
             OnPropertyChanged(nameof(CanManagePrinterSettings));
             OnPropertyChanged(nameof(CanViewCashSessionHistory));
+            OnPropertyChanged(nameof(CanViewSalesReport));
             OnPropertyChanged(nameof(CanManageReferenceData));
             OnPropertyChanged(nameof(CanManageCatalog));
             OnPropertyChanged(nameof(CanViewCatalog));
@@ -265,6 +272,11 @@ public sealed partial class MainWindowViewModel(
                 if (CashSessionHistory is not null)
                 {
                     await CashSessionHistory.InitializeAsync(Users.ToArray(), CancellationToken.None);
+                }
+
+                if (SalesReport is not null)
+                {
+                    await SalesReport.LoadReportCommand.ExecuteAsync(null);
                 }
             }
 
@@ -475,6 +487,7 @@ public sealed partial class MainWindowViewModel(
             OnPropertyChanged(nameof(CanManageUsers));
             OnPropertyChanged(nameof(CanManagePrinterSettings));
             OnPropertyChanged(nameof(CanViewCashSessionHistory));
+            OnPropertyChanged(nameof(CanViewSalesReport));
             OnPropertyChanged(nameof(CanManageReferenceData));
             OnPropertyChanged(nameof(CanManageCatalog));
             OnPropertyChanged(nameof(CanViewCatalog));
@@ -496,6 +509,11 @@ public sealed partial class MainWindowViewModel(
                 if (CashSessionHistory is not null)
                 {
                     await CashSessionHistory.InitializeAsync(Users.ToArray(), CancellationToken.None);
+                }
+
+                if (SalesReport is not null)
+                {
+                    await SalesReport.LoadReportCommand.ExecuteAsync(null);
                 }
             }
 
@@ -545,6 +563,7 @@ public sealed partial class MainWindowViewModel(
         OnPropertyChanged(nameof(CanManageUsers));
         OnPropertyChanged(nameof(CanManagePrinterSettings));
         OnPropertyChanged(nameof(CanViewCashSessionHistory));
+        OnPropertyChanged(nameof(CanViewSalesReport));
         OnPropertyChanged(nameof(CanManageReferenceData));
         OnPropertyChanged(nameof(CanManageCatalog));
         OnPropertyChanged(nameof(CanViewCatalog));
@@ -558,6 +577,7 @@ public sealed partial class MainWindowViewModel(
         PosCart.Clear();
         SalesOperations?.ClearSessionData();
         CashSessionHistory?.Clear();
+        SalesReport?.Clear();
     }
 
     private async Task LoadUsersAsync(CancellationToken cancellationToken)

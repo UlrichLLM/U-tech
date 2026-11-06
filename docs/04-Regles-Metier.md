@@ -168,6 +168,8 @@ Tous filtrent sur `Sale.Status = Completed` et `Sale.BusinessDate`.
 
 Règles d'affichage : montants « 1 250 000 Ar », variations ▲▼ avec couleur **et** symbole, données vides → message explicite (jamais un graphique vide). Export CSV : séparateur `;`, encodage UTF-8 avec BOM (ouverture directe dans Excel).
 
+Pour les indicateurs M5-02, le panier moyen est arrondi à l'Ariary le plus proche, les demi-Ariary vers le haut. La comparaison en Ariary est `CA période − CA période précédente`; le pourcentage est `(écart / CA période précédente) × 100`, arrondi à deux décimales. Si le CA précédent vaut zéro, l'écart en Ariary reste affiché et le pourcentage est indiqué comme non comparable. La période précédente est la plage immédiatement antérieure ayant le même nombre de jours inclusifs; seules les ventes `Completed` sont agrégées.
+
 ## 8. Cas limites à tester obligatoirement
 
 1. Deux ventes quasi simultanées sur la dernière pièce en stock (la 2ᵉ doit échouer proprement).

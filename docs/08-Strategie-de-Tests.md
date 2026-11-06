@@ -106,6 +106,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - `ProductVariant.Create` : refus d'une taille hors référentiel de la catégorie.
 - `CashDueCalculator` : exemple chiffré de [[04-Regles-Metier]] §5.2 + variantes (paiement mixte, rendu de monnaie, sortie de caisse, annulation, écart positif/négatif, aucun mouvement).
 - `ReportingPeriodCalculator` : dates inclusives des périodes jour, semaine ISO (lundi→dimanche), mois, année et libre ; bornes de semaine, changement d'année, février bissextile et plages libres invalides.
+- `SalesPerformanceCalculator` / `GetSalesPerformanceHandler` : CA validé, comparaison en Ariary et pourcentage, moyenne half-up, CA précédent nul, permissions et période précédente contiguë de même durée.
 - `CompleteSaleHandler` : succès, stock insuffisant, produit inactif, caisse fermée, remise au-delà du plafond vendeur, paiement ≠ total, référence mobile money manquante.
 - **Permissions** : pour **chaque** cas d'usage, un test « Vendeur refusé » et « Propriétaire autorisé » (table de vérité de [[01-Vision-et-Perimetre]] §4, test paramétré).
 - `CancelSaleHandler` : Vendeur refusé, motif obligatoire, double annulation refusée, remise en stock, session clôturée (BR-35).
@@ -122,6 +123,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - **Migrations** : base vide → dernière version ; base *golden* N-1 → N sans perte ; sauvegarde automatique avant migration.
 - **Sauvegarde / restauration** : sauvegarde d'une base ouverte, restauration, intégrité (`PRAGMA integrity_check` = `ok`).
 - Requêtes de rapports : `SUM`/`GROUP BY` sur `long`, bornes de période (lundi→dimanche, fin de mois, année bissextile), fuseau (vente à 23 h 30 UTC = lendemain à Antananarivo).
+- M5-02 : agrégats SQLite réels vérifiant les dates de début/fin inclusives, l'exclusion des ventes annulées et hors période, et le rapprochement des montants et nombres de ventes.
 - Images produit : redimensionnement, chemin relatif, fichier absent toléré.
 - **ESC/POS** : golden bytes du ticket standard, ticket annulé, bordereau ; assainissement des chaînes hostiles.
 - **Spooler Windows** : `IWinspoolApi` est substitué par un faux pour vérifier l'ordre des appels, la fermeture des handles après échec et l'erreur stable `Printer.Unavailable`. Seuls les appels P/Invoke de `NativeWinspoolApi` restent « testé à l'achat ».
@@ -129,6 +131,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 
 ### Desktop (ViewModels)
 - `PosViewModel` : ajout/retrait de ligne, totaux, désactivation du bouton Encaisser sans caisse ouverte, mise en attente/reprise, message d'erreur de stock.
+- `SalesReportViewModel` : affichage owner-only, choix de période, date libre, valeurs CA/comparaison/panier moyen et état vide.
 - Visibilité des entrées de menu selon le rôle (basée sur les permissions, pas sur un `if` local).
 - Converters : montants, dates, états de stock.
 

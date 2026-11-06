@@ -12,6 +12,7 @@ using UTech.Application.Features.Sales;
 using UTech.Domain.Catalog;
 using UTech.Domain.Identity;
 using UTech.Domain.Inventory;
+using UTech.Domain.Reporting;
 using UTech.Infrastructure.Persistence;
 using UTech.Infrastructure.Persistence.Entities;
 using UTech.Infrastructure.Tests.Support;
@@ -650,6 +651,50 @@ public sealed class EfSalesStoreTests
         detail.Value.Lines[0].SkuSnapshot.ShouldNotBeNullOrWhiteSpace();
         detail.Value.Lines[0].UnitPriceAr.ShouldBe(25_000);
         detail.Value.Payments[0].ChangeAr.ShouldBe(5_000);
+    }
+
+    [Fact]
+    public async Task SalesPerformance_UsesOnlyCompletedSalesWithinBothInclusivePeriods()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var sessionId = await context.CashSessions
+            .Select(session => session.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var sales = new[]
+        {
+            CreateCashSale(sessionId, ownerId, "T-CURRENT-START", 100_000),
+            CreateCashSale(sessionId, ownerId, "T-CURRENT-END", 200_000),
+            CreateCashSale(sessionId, ownerId, "T-PREVIOUS-START", 50_000),
+            CreateCashSale(sessionId, ownerId, "T-CANCELLED", 900_000),
+            CreateCashSale(sessionId, ownerId, "T-OUTSIDE", 500_000)
+        };
+        sales[0].BusinessDate = new DateOnly(2026, 11, 5);
+        sales[1].BusinessDate = new DateOnly(2026, 11, 6);
+        sales[2].BusinessDate = new DateOnly(2026, 11, 3);
+        sales[3].BusinessDate = new DateOnly(2026, 11, 5);
+        sales[3].Status = "Cancelled";
+        sales[4].BusinessDate = new DateOnly(2026, 11, 2);
+        context.Sales.AddRange(sales);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var store = new EfSalesReportStore(context);
+        var current = new ReportingDateRange(
+            new DateOnly(2026, 11, 5),
+            new DateOnly(2026, 11, 6));
+        var previous = new ReportingDateRange(
+            new DateOnly(2026, 11, 3),
+            new DateOnly(2026, 11, 4));
+
+        var result = await store.GetCompletedSalesTotalsAsync(
+            current,
+            previous,
+            TestContext.Current.CancellationToken);
+
+        result.Current.ShouldBe(new SalesPeriodTotals(300_000, 2));
+        result.Previous.ShouldBe(new SalesPeriodTotals(50_000, 1));
     }
 
     [Fact]

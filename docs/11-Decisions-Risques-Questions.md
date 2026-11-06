@@ -69,6 +69,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | Q-15 | Position du recadrage des images produit | Recadrage carré centré, sans réglage manuel dans la v1 |
 | Q-16 | Quelles coupures physiques doivent être décomptées à la clôture ? | M3-05 propose 20 000, 10 000, 5 000, 2 000, 1 000, 500, 200 et 100 Ar; les pièces ne sont pas décomptées séparément. À confirmer avec le Propriétaire. |
 | Q-17 | Le libellé « DUPLICATA » convient-il pour chaque réimpression de ticket ? | Hypothèse à valider par le Propriétaire : imprimer « DUPLICATA » sur toute réimpression. Un ticket annulé porte aussi « *** ANNULE *** »; les lignes enregistrées au tarif de gros portent « (gros) ». |
+| Q-18 | Convention d'affichage du pourcentage de comparaison CA ? | M5-02 : période précédente contiguë de même durée inclusive; `(CA courant − CA précédent) / CA précédent × 100`, arrondi à deux décimales; si CA précédent = 0, afficher « Non comparable » et garder l'écart en Ariary. |
 
 ## 4. Veille réglementaire (à suivre pendant le projet)
 

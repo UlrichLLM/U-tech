@@ -448,6 +448,46 @@ public static class Strings
 
     public static string CashReportPrintSuccess => GetString(nameof(CashReportPrintSuccess));
 
+    public static string ReportDashboardTitle => GetString(nameof(ReportDashboardTitle));
+
+    public static string ReportPeriod => GetString(nameof(ReportPeriod));
+
+    public static string ReportPeriodDay => GetString(nameof(ReportPeriodDay));
+
+    public static string ReportPeriodWeek => GetString(nameof(ReportPeriodWeek));
+
+    public static string ReportPeriodMonth => GetString(nameof(ReportPeriodMonth));
+
+    public static string ReportPeriodYear => GetString(nameof(ReportPeriodYear));
+
+    public static string ReportPeriodCustom => GetString(nameof(ReportPeriodCustom));
+
+    public static string ReportReferenceDate => GetString(nameof(ReportReferenceDate));
+
+    public static string ReportFromDate => GetString(nameof(ReportFromDate));
+
+    public static string ReportToDate => GetString(nameof(ReportToDate));
+
+    public static string ReportRefresh => GetString(nameof(ReportRefresh));
+
+    public static string ReportRevenue => GetString(nameof(ReportRevenue));
+
+    public static string ReportPreviousRevenue => GetString(nameof(ReportPreviousRevenue));
+
+    public static string ReportRevenueChange => GetString(nameof(ReportRevenueChange));
+
+    public static string ReportRevenueChangePercent => GetString(nameof(ReportRevenueChangePercent));
+
+    public static string ReportAverageBasket => GetString(nameof(ReportAverageBasket));
+
+    public static string ReportNoSales => GetString(nameof(ReportNoSales));
+
+    public static string ReportNotComparable => GetString(nameof(ReportNotComparable));
+
+    public static string ReportInvalidReferenceDate => GetString(nameof(ReportInvalidReferenceDate));
+
+    public static string ReportInvalidCustomPeriod => GetString(nameof(ReportInvalidCustomPeriod));
+
     public static string CashJournalTitle => GetString(nameof(CashJournalTitle));
 
     public static string CashJournalNoSession => GetString(nameof(CashJournalNoSession));

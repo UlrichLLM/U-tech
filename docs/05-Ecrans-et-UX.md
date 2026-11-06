@@ -53,6 +53,8 @@ Barre latérale (NavigationView maison, icônes Segoe Fluent) : les entrées **n
 | **Paramètres** | Owner | Boutique, imprimante + test, sauvegarde/restauration, remise max vendeur | SYS-* |
 | **Journal d'audit** | Owner | Filtres date/utilisateur/action | SYS-02 |
 
+**Tableau de bord (M5-02)** : le Propriétaire voit le CA, le CA de la période précédente de même durée, l'écart en Ariary et en pourcentage, ainsi que le panier moyen. Les périodes jour/semaine/mois/année utilisent une date de référence; « Personnalisée » demande deux dates inclusives. Les mesures ne comptent que les ventes validées. Sans vente, l'écran affiche un message explicite; si le CA précédent est nul, le pourcentage indique « Non comparable ».
+
 ## 3. Écran Caisse — maquette
 
 ```text
@@ -129,6 +131,10 @@ Connecté comme Vendeur, saisir le total compté et le fond laissé dans l'écra
 ### Vérification manuelle M4-06
 
 Avec une imprimante configurée, imprimer le récapitulatif du journal courant et comparer les ventes validées/annulées, le chiffre d'affaires, les montants par mode, les mouvements et les espèces attendues. Clôturer ensuite la session et imprimer le bordereau; vérifier la date, la session, le vendeur, le fond, les espèces attendues/comptées, l'écart, le montant à remettre, les tickets et les signatures. Sans imprimante configurée, vérifier le message et l'aperçu texte, puis ouvrir Paramètres imprimante comme Propriétaire. La validation sur matériel réel reste à effectuer après l'achat de l'imprimante.
+
+### Vérification manuelle du tableau de bord (M5-02)
+
+Connecté comme Propriétaire, vérifier le CA du jour, choisir une semaine/mois/année et confirmer les bornes, puis essayer une plage personnalisée. Comparer les ventes validées à l'historique et confirmer qu'une vente annulée ne change pas le CA ni le panier moyen. Vérifier l'écart courant/précédent en Ariary et en pourcentage, l'affichage « Non comparable » quand la période précédente n'a aucun CA, puis se connecter comme Vendeur et confirmer que le tableau de bord n'est pas visible. Cette recette Windows n'a pas encore été exécutée.
 
 **Impression des tickets (M4-04)** : après l'enregistrement réussi de la vente, le ticket est imprimé à partir des données persistées. En cas d'échec, la vente reste validée et l'erreur est affichée; le bouton « Réimprimer le ticket courant » et `Ctrl+P` relancent l'impression. L'autorisation et la lecture du ticket sont contrôlées dans Application, et le Vendeur est limité à ses ventes. La vérification manuelle avec une imprimante physique n'a pas été exécutée.
 

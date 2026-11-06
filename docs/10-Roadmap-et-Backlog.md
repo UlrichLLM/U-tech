@@ -113,7 +113,7 @@ flowchart LR
 ## M5 — Dashboard et rapports
 
 - [x] M5-01 Services de période (jour/semaine ISO/mois/année/libre) testés aux bornes — M
-- [ ] M5-02 CA + comparaison période précédente + panier moyen — M
+- [x] M5-02 CA + comparaison période précédente + panier moyen — M
 - [ ] M5-03 **Produit le plus vendu** (quantité / CA, filtres) — M
 - [ ] M5-04 Ventes par catégorie / vendeur / mode de paiement, marge, stock mort — M
 - [ ] M5-05 Graphiques (spike de choix de bibliothèque → ADR-011) — M
@@ -122,6 +122,8 @@ flowchart LR
 **Acceptation M5** : jeu de données de référence (fixtures) → chiffres identiques à un calcul indépendant ; vente à 23 h 30 UTC comptée au bon jour ; ventes annulées exclues.
 
 **Vérification M5-01** : `ReportingPeriodCalculator` produit des bornes inclusives pour les périodes jour, semaine ISO (lundi→dimanche), mois, année et libre. Les 11 tests couvrent les bornes du lundi/dimanche, une semaine traversant l'année civile, février bissextile, les bornes libres, les plages inversées/incomplètes, un enum invalide et le débordement à `DateOnly.MaxValue`. Le rouge TDD a été constaté au build : l'espace de noms `UTech.Domain.Reporting` manquait avant l'implémentation. Après compilation, le runner xUnit v3 ciblé (`-class "UTech.Domain.Tests.Reporting.ReportingPeriodCalculatorTests"`) a réussi, puis `scripts/verify.ps1` est VERT : build 0 avertissement/0 erreur, 499 tests réussis, 0 échec/ignoré; couverture lignes Domain/Application/Infrastructure/Desktop : 96,5 % / 97,1 % / 95,1 % / 83,6 %, branches Domain/Application : 100,0 % / 94,7 %; aucun fichier source orphelin. `NativeWinspoolApi` reste le seul code à 0 % (« testé à l'achat »), déjà justifié dans le registre.
+
+**Vérification M5-02** : recherche anti-doublon sur `Revenue`, `Turnover`, `AverageBasket`, `SalesReport`, `CompletedSales` : aucun indicateur de performance n'existait; le calcul réutilise `ReportingDateRange`, `Permission.ViewSalesHistory` et `MoneyFormatter`. `SalesPerformanceCalculator` fournit CA, comparaison en Ariary/pourcentage et panier moyen arrondi half-up. `EfSalesReportStore` regroupe en une requête les ventes `Completed` par date métier; un test SQLite réel vérifie les bornes inclusives et exclut annulations/hors période. Le handler réserve le rapport au Propriétaire et compare avec la plage immédiatement précédente de même nombre de jours; le tableau de bord propose jour/semaine/mois/année/plage libre et affiche explicitement l'absence de ventes et un pourcentage « Non comparable » si la base précédente est nulle. Le rouge TDD a été constaté avant l'implémentation (symboles Domain manquants), puis les tests ciblés Domain/Application/SQLite/ViewModel sont passés. `scripts/verify.ps1` est VERT : build 0 avertissement/0 erreur, 517 tests réussis, 0 échec/ignoré; couverture lignes Domain/Application/Infrastructure/Desktop : 96,7 % / 97,2 % / 95,1 % / 82,5 %, branches Domain/Application : 100,0 % / 94,7 %; aucun fichier source orphelin. `NativeWinspoolApi` reste seul à 0 % avec justification « testé à l'achat ». La recette manuelle du tableau de bord Windows reste à effectuer; M5-03 n'est pas commencé.
 
 ## M6 — Sauvegarde, durcissement, livraison
 

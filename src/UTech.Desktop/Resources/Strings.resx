@@ -627,6 +627,66 @@
   <data name="CashReportPrintSuccess" xml:space="preserve">
     <value>Document de caisse imprimé.</value>
   </data>
+  <data name="ReportDashboardTitle" xml:space="preserve">
+    <value>Tableau de bord</value>
+  </data>
+  <data name="ReportPeriod" xml:space="preserve">
+    <value>Période</value>
+  </data>
+  <data name="ReportPeriodDay" xml:space="preserve">
+    <value>Jour</value>
+  </data>
+  <data name="ReportPeriodWeek" xml:space="preserve">
+    <value>Semaine</value>
+  </data>
+  <data name="ReportPeriodMonth" xml:space="preserve">
+    <value>Mois</value>
+  </data>
+  <data name="ReportPeriodYear" xml:space="preserve">
+    <value>Année</value>
+  </data>
+  <data name="ReportPeriodCustom" xml:space="preserve">
+    <value>Personnalisée</value>
+  </data>
+  <data name="ReportReferenceDate" xml:space="preserve">
+    <value>Date de référence</value>
+  </data>
+  <data name="ReportFromDate" xml:space="preserve">
+    <value>Du</value>
+  </data>
+  <data name="ReportToDate" xml:space="preserve">
+    <value>Au</value>
+  </data>
+  <data name="ReportRefresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="ReportRevenue" xml:space="preserve">
+    <value>Chiffre d'affaires</value>
+  </data>
+  <data name="ReportPreviousRevenue" xml:space="preserve">
+    <value>Période précédente</value>
+  </data>
+  <data name="ReportRevenueChange" xml:space="preserve">
+    <value>Évolution en Ariary</value>
+  </data>
+  <data name="ReportRevenueChangePercent" xml:space="preserve">
+    <value>Évolution en pourcentage</value>
+  </data>
+  <data name="ReportAverageBasket" xml:space="preserve">
+    <value>Panier moyen</value>
+  </data>
+  <data name="ReportNoSales" xml:space="preserve">
+    <value>Aucune vente validée sur cette période.</value>
+  </data>
+  <data name="ReportNotComparable" xml:space="preserve">
+    <value>Non comparable</value>
+  </data>
+  <data name="ReportInvalidReferenceDate" xml:space="preserve">
+    <value>Choisissez une date de référence.</value>
+  </data>
+  <data name="ReportInvalidCustomPeriod" xml:space="preserve">
+    <value>Choisissez deux dates valides; la date de début doit précéder ou égaler la date de fin.</value>
+  </data>
   <data name="CashJournalTitle" xml:space="preserve">
     <value>Journal de la caisse du jour</value>
   </data>
