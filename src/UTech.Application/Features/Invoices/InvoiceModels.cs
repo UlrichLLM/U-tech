@@ -30,7 +30,8 @@ public sealed record InvoiceData(
     long TotalAr,
     bool IsCancelled,
     IReadOnlyList<InvoiceLine> Lines,
-    IReadOnlyList<InvoicePayment> Payments);
+    IReadOnlyList<InvoicePayment> Payments,
+    byte[]? ShopLogoBytes = null);
 
 public sealed record InvoiceDocument(InvoiceData Invoice, string TotalInWords);
 

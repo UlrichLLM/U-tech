@@ -850,6 +850,9 @@ namespace UTech.Infrastructure.Persistence.Migrations
                         .HasMaxLength(240)
                         .HasColumnType("TEXT");
 
+                    b.Property<byte[]>("ShopLogoBytes")
+                        .HasColumnType("BLOB");
+
                     b.Property<string>("ShopName")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -1203,6 +1206,9 @@ namespace UTech.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("InvoiceLogoBytes")
+                        .HasColumnType("BLOB");
 
                     b.Property<int>("LowStockDefault")
                         .HasColumnType("INTEGER");

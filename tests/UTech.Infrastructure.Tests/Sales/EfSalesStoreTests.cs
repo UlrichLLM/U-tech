@@ -1060,10 +1060,19 @@ public sealed class EfSalesStoreTests
         sale.IsSuccess.ShouldBeTrue();
         var store = new EfInvoiceStore(context, new EfNumberSequence(context));
         var customer = new InvoiceCustomerDetails("Client test", null, null);
+        var logo = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC");
+        var shopSettings = await context.ShopSettings.SingleAsync(TestContext.Current.CancellationToken);
+        shopSettings.InvoiceLogoBytes = logo;
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var first = await store.CreateOrGetAsync(
             sale.Value.Id, customer, ownerId, true, BusinessDate, AtUtc,
             TestContext.Current.CancellationToken);
+        first.Value.ShopLogoBytes.ShouldBe(logo);
+
+        shopSettings.InvoiceLogoBytes = [1, 2, 3];
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         var second = await store.CreateOrGetAsync(
             sale.Value.Id, customer, ownerId, true, BusinessDate, AtUtc,
             TestContext.Current.CancellationToken);
@@ -1072,6 +1081,7 @@ public sealed class EfSalesStoreTests
         second.IsSuccess.ShouldBeTrue();
         first.Value.Number.ShouldBe("F-2026-00001");
         second.Value.Id.ShouldBe(first.Value.Id);
+        second.Value.ShopLogoBytes.ShouldBe(logo);
         (await context.Invoices.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
         (await context.AuditLogs.CountAsync(
             log => log.Action == "InvoiceIssued",

@@ -78,6 +78,7 @@ public sealed class EfInvoiceStore(
                 ShopPhone = settings.Phone,
                 ShopNif = settings.Nif,
                 ShopStat = settings.Stat,
+                ShopLogoBytes = settings.InvoiceLogoBytes?.ToArray(),
                 SubtotalAr = sale.SubtotalAr,
                 DiscountAr = sale.DiscountAr,
                 TotalAr = sale.TotalAr
@@ -164,7 +165,8 @@ public sealed class EfInvoiceStore(
             invoice.TotalAr,
             isCancelled,
             lines,
-            payments);
+            payments,
+            invoice.ShopLogoBytes?.ToArray());
     }
 
     private void AddAudit(

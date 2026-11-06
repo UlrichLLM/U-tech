@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 using Shouldly;
 using UglyToad.PdfPig;
@@ -60,6 +61,20 @@ public sealed class InvoicePdfGoldenTests
         var expectedText = File.ReadAllText(
             Path.Combine(AppContext.BaseDirectory, "Golden", "invoice-shop-identifiers.txt"));
         extractedText.ShouldBe(Normalize([expectedText]));
+    }
+
+    [Fact]
+    public void Render_WhenShopLogoIsConfigured_EmbedsLogoImage()
+    {
+        var logo = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC");
+        var invoice = CreateInvoice(isCancelled: false) with { ShopLogoBytes = logo };
+
+        var result = new QuestPdfInvoiceRenderer().Render(
+            new InvoiceDocument(invoice, AmountToWordsFr.ToWords(invoice.TotalAr)));
+
+        result.IsSuccess.ShouldBeTrue();
+        Encoding.Latin1.GetString(result.Value).ShouldContain("/Subtype /Image");
     }
 
     private static InvoiceData CreateInvoice(

@@ -63,7 +63,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | Q-09 | Une seule caisse physique ? Plusieurs postes ? | Un poste, une caisse |
 | Q-10 | Prix d'achat renseigné produit par produit ? | Optionnel ; marges calculées seulement si présent |
 | Q-11 | Année fiscale = année civile ? | Oui |
-| Q-12 | Logo et nom commercial de la boutique | Saisis dans l'assistant de 1ʳᵉ exécution |
+| Q-12 | Logo et nom commercial de la boutique | Nom commercial saisi à la première configuration; logo PNG/JPEG sélectionnable ensuite dans Paramètres par le Propriétaire |
 | Q-13 | Délai d'inactivité avant verrouillage automatique | 10 minutes, désactivable |
 | Q-14 | Fond de caisse habituel / laissé le soir | Fond laissé = fond d'ouverture par défaut |
 | Q-15 | Position du recadrage des images produit | Recadrage carré centré, sans réglage manuel dans la v1 |

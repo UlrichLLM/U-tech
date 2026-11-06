@@ -674,6 +674,28 @@ public static class Strings
 
     public static string PrinterSettingsSaved => GetString(nameof(PrinterSettingsSaved));
 
+    public static string ShopLogoTitle => GetString(nameof(ShopLogoTitle));
+
+    public static string ShopLogoChoose => GetString(nameof(ShopLogoChoose));
+
+    public static string ShopLogoRemove => GetString(nameof(ShopLogoRemove));
+
+    public static string ShopLogoConfigured => GetString(nameof(ShopLogoConfigured));
+
+    public static string ShopLogoMissing => GetString(nameof(ShopLogoMissing));
+
+    public static string ShopLogoSaved => GetString(nameof(ShopLogoSaved));
+
+    public static string ShopLogoRemoved => GetString(nameof(ShopLogoRemoved));
+
+    public static string ShopLogoFileFilter => GetString(nameof(ShopLogoFileFilter));
+
+    public static string ShopLogoDialogTitle => GetString(nameof(ShopLogoDialogTitle));
+
+    public static string ShopLogoTooLarge => GetString(nameof(ShopLogoTooLarge));
+
+    public static string ShopLogoReadFailed => GetString(nameof(ShopLogoReadFailed));
+
     public static string PrinterTestTitle => GetString(nameof(PrinterTestTitle));
 
     public static string PrinterTestAccents => GetString(nameof(PrinterTestAccents));

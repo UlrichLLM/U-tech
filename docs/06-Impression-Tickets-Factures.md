@@ -119,7 +119,7 @@ Le document présente la boutique et les coordonnées disponibles, numéro/date,
 
 Tests exécutés : `AmountToWordsFrTests`, `IssueInvoiceHandlerTests`, `InvoiceTextSanitizerTests`, `InvoicePersistenceTests`, les tests d'intégration `EfSalesStoreTests` et les golden files de texte PDF extraits par PdfPig. L'extraction compare le texte aux fichiers `invoice-standard.txt`, `invoice-cancelled.txt` et `invoice-shop-identifiers.txt`, sans comparer les octets du PDF. PdfPig est réservé au projet de tests (Apache-2.0; ADR-007).
 
-**Limite restante avant validation de M4-05** : `ShopSettings` ne contient pas de logo et aucun écran ne permet d'en configurer un. Le PDF rend les champs boutique existants mais pas d'image de logo; il faut ajouter/configurer ce support ou obtenir l'accord du Propriétaire pour l'omettre. La recette manuelle du dialogue, de l'enregistrement « Enregistrer sous… » et de l'ouverture PDF n'a pas été exécutée.
+Le logo peut être choisi par le Propriétaire dans le panneau Paramètres au format PNG/JPEG (2 Mo maximum). Les octets sont validés à la frontière Application, décodés par WPF avant enregistrement, stockés dans `ShopSettings` et copiés dans `Invoices` dans la même transaction que l'émission; une réimpression conserve donc le logo original. La migration additive `PersistInvoiceLogo` ajoute les deux colonnes BLOB nullables sans altérer les migrations livrées. Le test SQLite vérifie les colonnes, l'aller-retour sur une base antérieure et l'instantané du logo, tandis que le test PDF vérifie l'image intégrée. Recette manuelle de la sélection du logo, du dialogue « Enregistrer sous… » et de l'ouverture PDF non exécutée.
 
 ## 8. Autres documents imprimables
 

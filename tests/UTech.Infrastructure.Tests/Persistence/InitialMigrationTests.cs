@@ -66,6 +66,17 @@ public sealed class InitialMigrationTests
     }
 
     [Fact]
+    public async Task InitializeAsync_CreatesLogoStorageForShopAndInvoiceSnapshots()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        await using var context = database.CreateContext();
+
+        (await ColumnExistsAsync(context, "ShopSettings", "InvoiceLogoBytes")).ShouldBeTrue();
+        (await ColumnExistsAsync(context, "Invoices", "ShopLogoBytes")).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task PrinterSettingsStore_RoundTripsSettingsThroughMigratedSqliteDatabase()
     {
         await using var database = new SqliteTestDatabase();
@@ -86,6 +97,25 @@ public sealed class InitialMigrationTests
     }
 
     [Fact]
+    public async Task ShopLogoStore_RoundTripsLogoBytesThroughMigratedSqliteDatabase()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var logo = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC");
+
+        await using (var context = database.CreateContext())
+        {
+            await new EfShopLogoStore(context).SaveAsync(logo, TestContext.Current.CancellationToken);
+        }
+
+        await using var verifyContext = database.CreateContext();
+        var loaded = await new EfShopLogoStore(verifyContext).GetAsync(TestContext.Current.CancellationToken);
+
+        loaded.ShouldBe(logo);
+    }
+
+    [Fact]
     public async Task Migrate_FromCashSchema_AddsPrinterSettingsWithoutLosingShopSettings()
     {
         await using var database = new SqliteTestDatabase();
@@ -103,6 +133,28 @@ public sealed class InitialMigrationTests
 
         settings.ShouldBe(new PrinterSettings(null, 42, 19, 858));
         (await verifyContext.ShopSettings.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Migrate_FromInvoiceSchema_PreservesShopProfileAndAddsLogoSnapshots()
+    {
+        await using var database = new SqliteTestDatabase();
+        await using (var context = database.CreateContext())
+        {
+            await context.Database.MigrateAsync(
+                "20261106135439_AddInvoices",
+                TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlRawAsync(
+                "UPDATE ShopSettings SET ShopName = 'Boutique existante' WHERE Id = 1",
+                TestContext.Current.CancellationToken);
+            await context.Database.MigrateAsync(TestContext.Current.CancellationToken);
+        }
+
+        await using var migratedContext = database.CreateContext();
+        var settings = await migratedContext.ShopSettings.SingleAsync(TestContext.Current.CancellationToken);
+        settings.ShopName.ShouldBe("Boutique existante");
+        settings.InvoiceLogoBytes.ShouldBeNull();
+        (await ColumnExistsAsync(migratedContext, "Invoices", "ShopLogoBytes")).ShouldBeTrue();
     }
 
     [Fact]

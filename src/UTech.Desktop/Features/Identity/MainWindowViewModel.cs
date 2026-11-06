@@ -4,6 +4,7 @@ using UTech.Application.Abstractions;
 using UTech.Application.Features.Identity;
 using UTech.Desktop.Features.Catalog;
 using UTech.Desktop.Features.Inventory;
+using UTech.Desktop.Features.Invoices;
 using UTech.Desktop.Features.Printing;
 using UTech.Desktop.Features.ReferenceData;
 using UTech.Desktop.Features.Sales;
@@ -30,7 +31,8 @@ public sealed partial class MainWindowViewModel(
     PosCartViewModel posCart,
     SalesOperationsViewModel? salesOperations = null,
     CashSessionHistoryViewModel? cashSessionHistory = null,
-    PrinterSettingsViewModel? printerSettings = null) : ObservableObject
+    PrinterSettingsViewModel? printerSettings = null,
+    ShopLogoViewModel? shopLogo = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
 
@@ -49,6 +51,8 @@ public sealed partial class MainWindowViewModel(
     public CashSessionHistoryViewModel? CashSessionHistory { get; } = cashSessionHistory;
 
     public PrinterSettingsViewModel? PrinterSettings { get; } = printerSettings;
+
+    public ShopLogoViewModel? ShopLogo { get; } = shopLogo;
 
     [ObservableProperty]
     private bool _isSetupRequired;
@@ -251,6 +255,11 @@ public sealed partial class MainWindowViewModel(
                 if (PrinterSettings is not null)
                 {
                     await PrinterSettings.InitializeAsync(CancellationToken.None);
+                }
+
+                if (ShopLogo is not null)
+                {
+                    await ShopLogo.InitializeAsync(CancellationToken.None);
                 }
 
                 if (CashSessionHistory is not null)
@@ -479,6 +488,11 @@ public sealed partial class MainWindowViewModel(
                     await PrinterSettings.InitializeAsync(CancellationToken.None);
                 }
 
+                if (ShopLogo is not null)
+                {
+                    await ShopLogo.InitializeAsync(CancellationToken.None);
+                }
+
                 if (CashSessionHistory is not null)
                 {
                     await CashSessionHistory.InitializeAsync(Users.ToArray(), CancellationToken.None);
@@ -537,6 +551,7 @@ public sealed partial class MainWindowViewModel(
         OnPropertyChanged(nameof(CanManageInventory));
         ReferenceData.Clear();
         PrinterSettings?.Clear();
+        ShopLogo?.Clear();
         CatalogProduct.Clear();
         ProductList.Clear();
         Inventory.Clear();

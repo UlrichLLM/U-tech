@@ -28,6 +28,8 @@ public sealed class InvoiceRecord
 
     public string? ShopStat { get; set; }
 
+    public byte[]? ShopLogoBytes { get; set; }
+
     public long SubtotalAr { get; set; }
 
     public long DiscountAr { get; set; }

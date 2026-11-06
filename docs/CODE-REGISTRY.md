@@ -77,8 +77,10 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `PrinterSettings`, `PrinterSettingsHandler`, `TestReceiptPrinterHandler` | `UTech.Application/Features/Printing` | Valide et persiste les paramètres imprimante; protège l'impression de test par `ManageShopSettings` | `PrinterSettingsHandlerTests`, `TestReceiptPrinterHandlerTests`, `PrinterSettingsViewModelTests` | ACTIF |
 | `ReceiptPrintData`, `ReceiptPrintOutcome`, `PrintSaleReceiptHandler` | `UTech.Application/Features/Printing` | Autorise `ReprintCurrentTicket`, prépare aperçu/duplicata à partir du ticket persisté et journalise les réimpressions | `PrintSaleReceiptHandlerTests` | ACTIF |
 | `IInvoiceStore`, `IInvoicePdfRenderer`, `IInvoiceFileDelivery` | `UTech.Application/Abstractions` | Ports de facture SQLite, rendu PDF et livraison locale Enregistrer sous/ouverture | `IssueInvoiceHandlerTests`, `EfSalesStoreTests`, `SalesOperationsViewModelTests` | ACTIF |
+| `IShopLogoStore` | `UTech.Application/Abstractions` | Lit et persiste le logo de facture configuré par le Propriétaire | `ShopLogoHandlerTests`, `InitialMigrationTests` | ACTIF |
 | `InvoiceCustomerDetails`, `InvoiceLine`, `InvoicePayment`, `InvoiceData`, `InvoiceDocument`, `InvoicePdfFile` | `UTech.Application/Features/Invoices` | Données client assainies et instantanés immuables de facture/document/PDF | `IssueInvoiceHandlerTests`, `InvoiceTextSanitizerTests`, `InvoicePdfGoldenTests` | ACTIF |
 | `AmountToWordsFr`, `InvoiceTextSanitizer`, `IssueInvoiceHandler` | `UTech.Application/Features/Invoices` | Convertit un montant Ariary en lettres, assainit les champs client, vérifie les droits et orchestre l'émission PDF | `AmountToWordsFrTests`, `InvoiceTextSanitizerTests`, `InvoicePermissionTests`, `IssueInvoiceHandlerTests` | ACTIF |
+| `ShopLogoHandler` | `UTech.Application/Features/Invoices` | Autorise la gestion Propriétaire et valide le type/taille du logo boutique | `ShopLogoHandlerTests` | ACTIF |
 | `InventoryQuery`, `StockMovementQuery`, modèles paginés et `RecordStockMovementCommand` | `UTech.Application/Features/Inventory` | Filtres, résultats d'inventaire/historique et commande de réception ou d'ajustement motivé | `InventoryHandlerTests`, `EfInventoryStoreTests` | ACTIF |
 | `InventoryHandler` | `UTech.Application/Features/Inventory` | Exige `ManageInventory`, valide les opérations, l'historique et les alertes stock bas | `InventoryHandlerTests` | ACTIF |
 
@@ -118,9 +120,12 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `SqliteCashSessionBackup`, `SqliteDatabaseBackup` | `UTech.Infrastructure/Persistence` | Sauvegarde SQLite après clôture et mécanisme de copie partagé avec les sauvegardes pré-migration | `EfSalesStoreTests`, `SqliteMigrationCoordinatorTests` | ACTIF |
 | `EfNumberSequence` | `UTech.Infrastructure/Persistence` | Compteurs ticket/facture annuels transactionnels sans réutilisation après commit | `EfSalesStoreTests` | ACTIF |
 | `InvoiceRecord`, `InvoiceLineRecord`, `InvoicePaymentRecord` | `UTech.Infrastructure/Persistence/Entities` | Entête, lignes et paiements d'une facture unique liée à une vente | `InvoicePersistenceTests`, `EfSalesStoreTests` | ACTIF |
+| `ShopSettings.InvoiceLogoBytes`, `InvoiceRecord.ShopLogoBytes` | `UTech.Infrastructure/Persistence/Entities` | Stocke le logo de la boutique et son instantané immuable par facture | `InitialMigrationTests`, `EfSalesStoreTests` | ACTIF |
+| `EfShopLogoStore` | `UTech.Infrastructure/Persistence` | Persiste le logo courant de boutique dans SQLite | `InitialMigrationTests` | ACTIF |
 | `EfInvoiceStore` | `UTech.Infrastructure/Persistence` | Crée/retrouve les factures dans la transaction de séquence, contrôle la portée vendeur et journalise émission/réimpression | `InvoicePersistenceTests`, `EfSalesStoreTests` | ACTIF |
 | `AddInvoices` | `UTech.Infrastructure/Persistence/Migrations` | Ajoute les tables facture/lignes/paiements, index unique vente/numéro et contraintes sans modifier les migrations antérieures | `InvoicePersistenceTests`, `EfSalesStoreTests` | ACTIF |
-| `QuestPdfInvoiceRenderer` | `UTech.Infrastructure/Printing` | Rend une facture PDF A4 sans TVA, avec champs conditionnels et montant en lettres, QuestPDF Community | `InvoicePdfGoldenTests` | ACTIF |
+| `PersistInvoiceLogo` | `UTech.Infrastructure/Persistence/Migrations` | Ajoute le logo BLOB à la boutique et l'instantané BLOB par facture sans altérer les migrations antérieures | `InitialMigrationTests` | ACTIF |
+| `QuestPdfInvoiceRenderer` | `UTech.Infrastructure/Printing` | Rend une facture PDF A4 sans TVA, avec image de logo optionnelle, champs conditionnels et montant en lettres, QuestPDF Community | `InvoicePdfGoldenTests` | ACTIF |
 | `SqliteMigrationCoordinator` | `UTech.Infrastructure/Persistence` | Sauvegarde la base SQLite avant les migrations en attente et restaure le snapshot si la migration échoue | `SqliteMigrationCoordinatorTests` | ACTIF |
 | `AddSalesAndCashSessions` | `UTech.Infrastructure/Persistence/Migrations` | Ajoute le schéma caisse/ventes/paiements/annulations/mouvements sans modifier les migrations livrées | `EfSalesStoreTests` | ACTIF |
 | `CloseCashSession` | `UTech.Infrastructure/Persistence/Migrations` | Ajoute les champs d'instantané de clôture à la session sans modifier les migrations livrées | `EfSalesStoreTests` | ACTIF |
@@ -144,6 +149,7 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `PaymentEntryViewModel`, `PaymentDialogViewModel`, `PaymentWindow` | `UTech.Desktop/Features/Sales` | Fenêtre de paiement mixte, montant remis/rendu, référence et demande de facture A4 | `PaymentDialogViewModelTests`, `StringsTests` | ACTIF |
 | `SalesOperationsViewModel`, `CashDenominationCountViewModel` | `UTech.Desktop/Features/Sales` | Journal/mouvements caisse, paiement/historique, impression ticket, émission PDF et commande de réessai non réentrante | `SalesOperationsViewModelTests`, `PaymentDialogViewModelTests` | ACTIF |
 | `InvoiceCustomerWindow`, `LocalInvoiceFileDelivery` | `UTech.Desktop/Features/Invoices` | Saisie française du client et sauvegarde locale puis ouverture du PDF par l'application Windows par défaut | `SalesOperationsViewModelTests` | ACTIF |
+| `ShopLogoViewModel` | `UTech.Desktop/Features/Invoices` | Expose l'état de configuration du logo, l'enregistrement et le retrait dans les Paramètres propriétaire | `ShopLogoViewModelTests` | ACTIF |
 | `CashSessionHistoryViewModel` | `UTech.Desktop/Features/Sales` | Filtres date/vendeur, navigation paginée et état du registre propriétaire des caisses et remises | `CashSessionHistoryViewModelTests` | ACTIF |
 | `PrinterSettingsViewModel` | `UTech.Desktop/Features/Printing` | Charge les files Windows et réglages; enregistre et lance une page test EAN-13 réservée au Propriétaire | `PrinterSettingsViewModelTests`, `MainWindowViewModelTests` | ACTIF |
 | `CatalogColorChoice`, `CatalogSizeChoice` | `UTech.Desktop/Features/Catalog` | Sélections de couleurs et tailles dans la matrice de variantes | `CatalogProductViewModelTests` | ACTIF |
@@ -152,7 +158,6 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 
 | Symbole | Rôle | Statut |
 |---|---|---|
-| Sélection et instantané du logo boutique pour facture | Configure et préserve le logo au moment de l'émission | PLANIFIÉ |
 | `SqliteBackupService` | Sauvegarde/restauration SQLite | PLANIFIÉ |
 
 ## Journal des suppressions

@@ -966,6 +966,39 @@
   <data name="PrinterSettingsSaved" xml:space="preserve">
     <value>Les paramètres de l'imprimante sont enregistrés.</value>
   </data>
+  <data name="ShopLogoTitle" xml:space="preserve">
+    <value>Logo des factures</value>
+  </data>
+  <data name="ShopLogoChoose" xml:space="preserve">
+    <value>Choisir un logo (PNG ou JPEG)</value>
+  </data>
+  <data name="ShopLogoRemove" xml:space="preserve">
+    <value>Retirer le logo</value>
+  </data>
+  <data name="ShopLogoConfigured" xml:space="preserve">
+    <value>Un logo est configuré pour les prochaines factures.</value>
+  </data>
+  <data name="ShopLogoMissing" xml:space="preserve">
+    <value>Aucun logo n'est configuré.</value>
+  </data>
+  <data name="ShopLogoSaved" xml:space="preserve">
+    <value>Le logo des prochaines factures est enregistré.</value>
+  </data>
+  <data name="ShopLogoRemoved" xml:space="preserve">
+    <value>Le logo a été retiré des prochaines factures.</value>
+  </data>
+  <data name="ShopLogoFileFilter" xml:space="preserve">
+    <value>Images PNG ou JPEG|*.png;*.jpg;*.jpeg</value>
+  </data>
+  <data name="ShopLogoDialogTitle" xml:space="preserve">
+    <value>Choisir le logo de la boutique</value>
+  </data>
+  <data name="ShopLogoTooLarge" xml:space="preserve">
+    <value>Le logo ne doit pas dépasser 2 Mo.</value>
+  </data>
+  <data name="ShopLogoReadFailed" xml:space="preserve">
+    <value>Le fichier logo n'a pas pu être lu.</value>
+  </data>
   <data name="PrinterTestTitle" xml:space="preserve">
     <value>TEST D'IMPRESSION U-TECH</value>
   </data>

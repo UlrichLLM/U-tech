@@ -155,6 +155,7 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
             entity.Property(settings => settings.Phone).HasMaxLength(40);
             entity.Property(settings => settings.Nif).HasMaxLength(40);
             entity.Property(settings => settings.Stat).HasMaxLength(40);
+            entity.Property(settings => settings.InvoiceLogoBytes).HasColumnType("BLOB");
             entity.Property(settings => settings.PrinterName).HasMaxLength(256);
             entity.HasData(new ShopSettings
             {
@@ -519,6 +520,7 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
             entity.Property(invoice => invoice.ShopPhone).HasMaxLength(40);
             entity.Property(invoice => invoice.ShopNif).HasMaxLength(40);
             entity.Property(invoice => invoice.ShopStat).HasMaxLength(40);
+            entity.Property(invoice => invoice.ShopLogoBytes).HasColumnType("BLOB");
             entity.ToTable(table => table.HasCheckConstraint(
                 "CK_Invoices_Amounts",
                 "SubtotalAr >= 0 AND DiscountAr >= 0 AND TotalAr >= 0 AND TotalAr = SubtotalAr - DiscountAr"));

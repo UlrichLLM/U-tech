@@ -906,6 +906,32 @@
                                            FontSize="24"
                                            FontWeight="SemiBold"
                                            Margin="0,0,0,12" />
+                                <TextBlock Text="{x:Static resources:Strings.ShopLogoTitle}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Margin="0,8,0,8" />
+                                <TextBlock Text="{Binding ShopLogo.StatusMessage}"
+                                           Margin="0,0,0,8" />
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Content="{x:Static resources:Strings.ShopLogoChoose}"
+                                            Click="OnChooseShopLogoClick"
+                                            IsEnabled="{Binding ShopLogo.CanChooseLogo}"
+                                            MinHeight="44"
+                                            Margin="0,0,8,8" />
+                                    <Button Content="{x:Static resources:Strings.ShopLogoRemove}"
+                                            Command="{Binding ShopLogo.RemoveCommand}"
+                                            IsEnabled="{Binding ShopLogo.CanRemoveLogo}"
+                                            MinHeight="44"
+                                            Margin="0,0,8,8" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ShopLogo.ErrorMessage}"
+                                           Foreground="Firebrick"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4" />
+                                <TextBlock Text="{Binding ShopLogo.SuccessMessage}"
+                                           Foreground="DarkGreen"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4" />
                                 <TextBlock Text="{x:Static resources:Strings.PrinterSettingsName}" />
                                 <ComboBox ItemsSource="{Binding PrinterSettings.InstalledPrinters}"
                                           SelectedItem="{Binding PrinterSettings.PrinterName, UpdateSourceTrigger=PropertyChanged}"

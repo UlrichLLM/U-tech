@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using UTech.Desktop.Features.Identity;
 using UTech.Desktop.Features.Invoices;
@@ -63,6 +65,52 @@ public partial class MainWindow : Window
 
     private void OnClearProductImage(object sender, RoutedEventArgs e) =>
         _viewModel.CatalogProduct.ClearImage();
+
+    private async void OnChooseShopLogoClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Strings.ShopLogoDialogTitle,
+            Filter = Strings.ShopLogoFileFilter,
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        var shopLogo = _viewModel.ShopLogo
+            ?? throw new InvalidOperationException("Shop logo settings are not registered.");
+        try
+        {
+            if (new FileInfo(dialog.FileName).Length > 2 * 1024 * 1024)
+            {
+                shopLogo.ErrorMessage = Strings.ShopLogoTooLarge;
+                return;
+            }
+
+            var logoBytes = await File.ReadAllBytesAsync(dialog.FileName);
+            using var stream = new MemoryStream(logoBytes, writable: false);
+            _ = BitmapDecoder.Create(
+                stream,
+                BitmapCreateOptions.PreservePixelFormat,
+                BitmapCacheOption.OnLoad);
+            await shopLogo.SaveLogoAsync(logoBytes);
+        }
+        catch (IOException)
+        {
+            shopLogo.ErrorMessage = Strings.ShopLogoReadFailed;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            shopLogo.ErrorMessage = Strings.ShopLogoReadFailed;
+        }
+        catch (NotSupportedException)
+        {
+            shopLogo.ErrorMessage = Strings.ShopLogoReadFailed;
+        }
+    }
 
     private void OnOpenPrinterSettingsClick(object sender, RoutedEventArgs e) =>
         PrinterSettingsPanel.BringIntoView();

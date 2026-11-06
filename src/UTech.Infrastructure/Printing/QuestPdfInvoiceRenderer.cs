@@ -44,6 +44,11 @@ public sealed class QuestPdfInvoiceRenderer : IInvoicePdfRenderer
                         }
 
                         column.Item().Text(invoice.ShopName).FontSize(18).Bold();
+                        if (invoice.ShopLogoBytes is { Length: > 0 })
+                        {
+                            column.Item().Height(72).Image(invoice.ShopLogoBytes).FitArea();
+                        }
+
                         AddIfPresent(column, invoice.ShopAddress);
                         AddIfPresent(column, invoice.ShopPhone);
                         AddIfPresent(column, invoice.ShopNif is { Length: > 0 } ? $"NIF : {invoice.ShopNif}" : null);

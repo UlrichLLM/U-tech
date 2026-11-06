@@ -148,6 +148,7 @@ public partial class App : System.Windows.Application
                 services.AddScoped<ICashRemittanceStore, EfCashRemittanceStore>();
                 services.AddScoped<ICashSessionBackup, SqliteCashSessionBackup>();
                 services.AddScoped<IPrinterSettingsStore, EfPrinterSettingsStore>();
+                services.AddScoped<IShopLogoStore, EfShopLogoStore>();
                 services.AddSingleton<IInstalledPrinterCatalog, WindowsPrinterCatalog>();
                 services.AddScoped<IReceiptTransport, RawSpoolerTransport>();
                 services.AddScoped<IReceiptPrinter, EscPosReceiptPrinter>();
@@ -163,6 +164,8 @@ public partial class App : System.Windows.Application
                 services.AddTransient<ResetUserPasswordHandler>();
                 services.AddTransient<CompletePasswordChangeHandler>();
                 services.AddTransient<PrinterSettingsHandler>();
+                services.AddTransient<ShopLogoHandler>();
+                services.AddTransient<ShopLogoViewModel>();
                 services.AddTransient<TestReceiptPrinterHandler>();
                 services.AddTransient<ReferenceDataHandler>();
                 services.AddTransient<ReferenceDataViewModel>();
