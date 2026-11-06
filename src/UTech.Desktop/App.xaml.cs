@@ -1,0 +1,226 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Serilog;
+using UTech.Application.Abstractions;
+using UTech.Application.Authorization;
+using UTech.Application.Features.Cash;
+using UTech.Application.Features.Catalog;
+using UTech.Application.Features.Identity;
+using UTech.Application.Features.Inventory;
+using UTech.Application.Features.Printing;
+using UTech.Application.Features.ReferenceData;
+using UTech.Application.Features.Sales;
+using UTech.Application.Security;
+using UTech.Application.Time;
+using UTech.Desktop.Features.Catalog;
+using UTech.Desktop.Features.Identity;
+using UTech.Desktop.Features.Inventory;
+using UTech.Desktop.Features.Printing;
+using UTech.Desktop.Features.ReferenceData;
+using UTech.Desktop.Features.Sales;
+using UTech.Desktop.Resources;
+using UTech.Infrastructure.Images;
+using UTech.Infrastructure.Persistence;
+using UTech.Infrastructure.Printing;
+using UTech.Infrastructure.Security;
+
+namespace UTech.Desktop;
+
+public partial class App : System.Windows.Application
+{
+    private const string MutexName = "U-tech-Desktop-SingleInstance";
+    private static readonly Mutex InstanceMutex = new(false, MutexName);
+    private bool _ownsInstanceMutex;
+    private IHost? _host;
+    private IServiceScope? _windowScope;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        if (!InstanceMutex.WaitOne(TimeSpan.Zero))
+        {
+            MessageBox.Show(
+                Strings.AnotherInstanceRunning,
+                Strings.ApplicationName,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            Shutdown();
+            return;
+        }
+
+        _ownsInstanceMutex = true;
+        try
+        {
+            ConfigureLogging();
+            DispatcherUnhandledException += OnDispatcherUnhandledException;
+            _host = CreateHost();
+            await _host.StartAsync();
+
+            await using (var context = _host.Services.GetRequiredService<UTechDbContext>())
+            {
+                await _host.Services.GetRequiredService<SqliteMigrationCoordinator>()
+                    .MigrateAsync(context, CancellationToken.None);
+            }
+
+            _windowScope = _host.Services.CreateScope();
+            var mainWindow = _windowScope.ServiceProvider.GetRequiredService<MainWindow>();
+            await mainWindow.InitializeAsync(CancellationToken.None);
+            MainWindow = mainWindow;
+            mainWindow.Show();
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "Application startup failed");
+            MessageBox.Show(
+                Strings.StartupFailed,
+                Strings.ApplicationName,
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    protected override async void OnExit(ExitEventArgs e)
+    {
+        if (_host is not null)
+        {
+            await _host.StopAsync();
+            _windowScope?.Dispose();
+            _host.Dispose();
+        }
+
+        Log.CloseAndFlush();
+        if (_ownsInstanceMutex)
+        {
+            InstanceMutex.ReleaseMutex();
+            _ownsInstanceMutex = false;
+        }
+
+        InstanceMutex.Dispose();
+        base.OnExit(e);
+    }
+
+    private static IHost CreateHost()
+    {
+        var host = Host.CreateDefaultBuilder()
+            .UseSerilog()
+            .ConfigureServices((_, services) =>
+            {
+                var dataDirectory = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "U-tech",
+                    "data");
+                Directory.CreateDirectory(dataDirectory);
+
+                services.AddSingleton(TimeProvider.System);
+                services.AddSingleton<IBusinessClock, BusinessClock>();
+                services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+                services.AddSingleton<UserSession>();
+                services.AddSingleton<ICurrentUser>(provider => provider.GetRequiredService<UserSession>());
+                services.AddSingleton<SqliteConnectionInterceptor>();
+                services.AddSingleton<SqliteMigrationCoordinator>();
+                services.AddDbContext<UTechDbContext>((provider, options) =>
+                {
+                    options.UseSqlite($"Data Source={Path.Combine(dataDirectory, "utech.db")}");
+                    options.AddInterceptors(provider.GetRequiredService<SqliteConnectionInterceptor>());
+                });
+                services.AddTransient<IAuthorizationService, AuthorizationService>();
+                services.AddScoped<IIdentityStore, EfIdentityStore>();
+                services.AddScoped<IReferenceDataStore, EfReferenceDataStore>();
+                services.AddScoped<ICatalogStore, EfCatalogStore>();
+                services.AddScoped<IProductLifecycleStore, EfCatalogStore>();
+                services.AddScoped<IInventoryStore, EfInventoryStore>();
+                services.AddScoped<ICartDiscountPolicyStore, EfCartDiscountPolicyStore>();
+                services.AddScoped<ISalesStore, EfSalesStore>();
+                services.AddScoped<IReceiptStore, EfReceiptStore>();
+                services.AddScoped<ICashSessionStore, EfCashSessionStore>();
+                services.AddScoped<ICashSessionHistoryStore, EfCashSessionHistoryStore>();
+                services.AddScoped<ICashRemittanceStore, EfCashRemittanceStore>();
+                services.AddScoped<ICashSessionBackup, SqliteCashSessionBackup>();
+                services.AddScoped<IPrinterSettingsStore, EfPrinterSettingsStore>();
+                services.AddSingleton<IInstalledPrinterCatalog, WindowsPrinterCatalog>();
+                services.AddScoped<IReceiptTransport, RawSpoolerTransport>();
+                services.AddScoped<IReceiptPrinter, EscPosReceiptPrinter>();
+                services.AddScoped<INumberSequence, EfNumberSequence>();
+                services.AddSingleton<IProductImageStorage>(
+                    _ => new ProductImageStorage(dataDirectory));
+                services.AddTransient<SetupOwnerHandler>();
+                services.AddTransient<SignInHandler>();
+                services.AddTransient<ListUsersHandler>();
+                services.AddTransient<CreateUserHandler>();
+                services.AddTransient<DeactivateUserHandler>();
+                services.AddTransient<ChangeUserRoleHandler>();
+                services.AddTransient<ResetUserPasswordHandler>();
+                services.AddTransient<CompletePasswordChangeHandler>();
+                services.AddTransient<PrinterSettingsHandler>();
+                services.AddTransient<TestReceiptPrinterHandler>();
+                services.AddTransient<ReferenceDataHandler>();
+                services.AddTransient<ReferenceDataViewModel>();
+                services.AddTransient<CreateProductHandler>();
+                services.AddTransient<ListProductsHandler>();
+                services.AddTransient<ProductLifecycleHandler>();
+                services.AddTransient<InventoryHandler>();
+                services.AddTransient<GetCartDiscountPolicyHandler>();
+                services.AddTransient<OpenCashSessionHandler>();
+                services.AddTransient<CloseCashSessionHandler>();
+                services.AddTransient<RecordCashMovementHandler>();
+                services.AddTransient<CashJournalHandler>();
+                services.AddTransient<CashRemittanceHandler>();
+                services.AddTransient<CashSessionHistoryHandler>();
+                services.AddTransient<CompleteSaleHandler>();
+                services.AddTransient<PrintSaleReceiptHandler>();
+                services.AddTransient<ListPaymentMethodsHandler>();
+                services.AddTransient<HoldCartHandler>();
+                services.AddTransient<ResumeHeldCartHandler>();
+                services.AddTransient<CancelSaleHandler>();
+                services.AddTransient<SalesHistoryHandler>();
+                services.AddTransient<CatalogProductViewModel>();
+                services.AddScoped<ProductListViewModel>();
+                services.AddTransient<InventoryViewModel>();
+                services.AddScoped<PosCartViewModel>();
+                services.AddScoped<HeldCartStore>();
+                services.AddScoped<SalesOperationsViewModel>();
+                services.AddTransient<CashSessionHistoryViewModel>();
+                services.AddTransient<PrinterSettingsViewModel>();
+                services.AddTransient<MainWindowViewModel>();
+                services.AddTransient<MainWindow>();
+            })
+            .Build();
+
+        return host;
+    }
+
+    private static void ConfigureLogging()
+    {
+        var logDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "U-tech",
+            "logs");
+        Directory.CreateDirectory(logDirectory);
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.File(
+                Path.Combine(logDirectory, "utech-.log"),
+                formatProvider: System.Globalization.CultureInfo.InvariantCulture,
+                rollingInterval: RollingInterval.Day)
+            .CreateLogger();
+    }
+
+    private static void OnDispatcherUnhandledException(
+        object sender,
+        DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log.Error(e.Exception, "Unhandled desktop exception");
+        MessageBox.Show(
+            Strings.UnexpectedError,
+            Strings.ApplicationName,
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        e.Handled = true;
+    }
+}

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UTech.Application/UTech.Application.csproj" />
+    <Project Path="src/UTech.Desktop/UTech.Desktop.csproj" />
+    <Project Path="src/UTech.Domain/UTech.Domain.csproj" />
+    <Project Path="src/UTech.Infrastructure/UTech.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UTech.Application.Tests/UTech.Application.Tests.csproj" />
+    <Project Path="tests/UTech.Architecture.Tests/UTech.Architecture.Tests.csproj" />
+    <Project Path="tests/UTech.Desktop.Tests/UTech.Desktop.Tests.csproj" />
+    <Project Path="tests/UTech.Domain.Tests/UTech.Domain.Tests.csproj" />
+    <Project Path="tests/UTech.Infrastructure.Tests/UTech.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

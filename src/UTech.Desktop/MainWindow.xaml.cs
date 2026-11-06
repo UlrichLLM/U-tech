@@ -1,0 +1,166 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using Microsoft.Win32;
+using UTech.Desktop.Features.Identity;
+using UTech.Desktop.Features.Sales;
+using UTech.Desktop.Resources;
+
+namespace UTech.Desktop;
+
+public partial class MainWindow : Window
+{
+    private readonly MainWindowViewModel _viewModel;
+
+    public MainWindow(MainWindowViewModel viewModel)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = viewModel;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    public Task InitializeAsync(CancellationToken cancellationToken) =>
+        _viewModel.InitializeAsync(cancellationToken);
+
+    private void OnSetupPasswordChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.Password = SetupPassword.Password;
+
+    private void OnSetupPasswordConfirmationChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.PasswordConfirmation = SetupPasswordConfirmation.Password;
+
+    private void OnLoginPasswordChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.Password = LoginPassword.Password;
+
+    private void OnNewAccountPasswordChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.NewUserPassword = NewAccountPassword.Password;
+
+    private void OnTemporaryPasswordChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.TemporaryPassword = TemporaryPassword.Password;
+
+    private void OnNewPasswordChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.NewPassword = NewPassword.Password;
+
+    private void OnNewPasswordConfirmationChanged(object sender, RoutedEventArgs e) =>
+        _viewModel.NewPasswordConfirmation = NewPasswordConfirmation.Password;
+
+    private void OnChooseProductImage(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Strings.ProductImageDialogTitle,
+            Filter = Strings.ProductImageFileFilter,
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) == true)
+        {
+            _viewModel.CatalogProduct.SelectImage(dialog.FileName);
+        }
+    }
+
+    private void OnClearProductImage(object sender, RoutedEventArgs e) =>
+        _viewModel.CatalogProduct.ClearImage();
+
+    private async void OnCheckoutClick(object sender, RoutedEventArgs e)
+    {
+        var operations = _viewModel.SalesOperations
+            ?? throw new InvalidOperationException("Sales operations are not registered.");
+        var methods = await operations.GetPaymentMethodsAsync(CancellationToken.None);
+        if (!methods.IsSuccess)
+        {
+            operations.ErrorMessage = methods.Error.Message;
+            return;
+        }
+
+        var paymentViewModel = new PaymentDialogViewModel(_viewModel.PosCart.TotalAriary, methods.Value);
+        var dialog = new PaymentWindow(paymentViewModel) { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            await operations.CompleteSaleAsync(paymentViewModel.Payments, CancellationToken.None);
+        }
+    }
+
+    private void OnCancelSaleClick(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(
+                this,
+                Strings.ConfirmSaleCancellation,
+                Strings.HistoryCancelSale,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        var operations = _viewModel.SalesOperations
+            ?? throw new InvalidOperationException("Sales operations are not registered.");
+        operations.CancelSelectedSaleCommand.Execute(null);
+    }
+
+    private void OnPrintCashRemittance(object sender, RoutedEventArgs e)
+    {
+        var slip = _viewModel.SalesOperations?.CashRemittanceSlipText;
+        if (string.IsNullOrWhiteSpace(slip))
+        {
+            return;
+        }
+
+        var dialog = new PrintDialog();
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var document = new FlowDocument(new Paragraph(new Run(slip)))
+        {
+            PageWidth = dialog.PrintableAreaWidth,
+            PageHeight = dialog.PrintableAreaHeight,
+            PagePadding = new Thickness(24),
+            ColumnWidth = dialog.PrintableAreaWidth
+        };
+        dialog.PrintDocument(
+            ((IDocumentPaginatorSource)document).DocumentPaginator,
+            Strings.CashRemittanceSlipTitle);
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.Password) && _viewModel.Password.Length == 0)
+        {
+            SetupPassword.Clear();
+            LoginPassword.Clear();
+        }
+
+        if (e.PropertyName == nameof(MainWindowViewModel.PasswordConfirmation)
+            && _viewModel.PasswordConfirmation.Length == 0)
+        {
+            SetupPasswordConfirmation.Clear();
+        }
+
+        if (e.PropertyName == nameof(MainWindowViewModel.NewUserPassword)
+            && _viewModel.NewUserPassword.Length == 0)
+        {
+            NewAccountPassword.Clear();
+        }
+
+        if (e.PropertyName == nameof(MainWindowViewModel.TemporaryPassword)
+            && _viewModel.TemporaryPassword.Length == 0)
+        {
+            TemporaryPassword.Clear();
+        }
+
+        if (e.PropertyName == nameof(MainWindowViewModel.NewPassword)
+            && _viewModel.NewPassword.Length == 0)
+        {
+            NewPassword.Clear();
+        }
+
+        if (e.PropertyName == nameof(MainWindowViewModel.NewPasswordConfirmation)
+            && _viewModel.NewPasswordConfirmation.Length == 0)
+        {
+            NewPasswordConfirmation.Clear();
+        }
+    }
+}

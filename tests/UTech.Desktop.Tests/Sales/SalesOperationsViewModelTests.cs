@@ -1,0 +1,793 @@
+using UTech.Application.Abstractions;
+using UTech.Application.Authorization;
+using UTech.Application.Features.Cash;
+using UTech.Application.Features.Catalog;
+using UTech.Application.Features.Identity;
+using UTech.Application.Features.Printing;
+using UTech.Application.Features.Sales;
+using UTech.Desktop.Features.Catalog;
+using UTech.Desktop.Features.Sales;
+using UTech.Desktop.Resources;
+using UTech.Domain.Cash;
+using UTech.Domain.Common;
+using UTech.Domain.Identity;
+
+namespace UTech.Desktop.Tests.Sales;
+
+public sealed class SalesOperationsViewModelTests
+{
+    [Fact]
+    public async Task CompleteSale_PrintsOnlyAfterSaleStoreCompletesAndKeepsTicketReprintable()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore
+        {
+            CheckoutSnapshot = new CheckoutSnapshot(
+                7,
+                new DateOnly(2026, 11, 5),
+                false,
+                [new SaleVariantSnapshot(
+                    1,
+                    true,
+                    true,
+                    "SKU-1",
+                    "Produit · Noir · M",
+                    "Produit",
+                    "Noir · M",
+                    2,
+                    25_000,
+                    20_000,
+                    null,
+                    null)],
+                [new SalePaymentMethodSnapshot(1, true, false, true)])
+        };
+        var receiptStore = new MemoryReceiptStore(() => salesStore.CompletedSaleCount);
+        var receiptPrinter = new MemoryReceiptPrinter
+        {
+            PrintResult = Result.Failure(new Error("Printing.Failed", "Impression indisponible."))
+        };
+        var cart = CreateCart(user, authorization);
+        cart.LoadHeldCart(new HeldCart(
+            Guid.NewGuid(),
+            [new HeldCartLine(1, 1, 0, 0, "Produit", "Noir · M", 25_000, 20_000, 2)],
+            0,
+            0,
+            new DateTime(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc)));
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            salesStore,
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            cart,
+            receiptStore: receiptStore,
+            receiptPrinter: receiptPrinter);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await viewModel.OpenCashSessionCommand.ExecuteAsync(null);
+        await viewModel.CompleteSaleAsync(
+            [new SalePayment(1, 25_000, 25_000, null)],
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, receiptStore.ReadCount);
+        Assert.Equal(1, receiptStore.CompletedSaleCountAtRead);
+        Assert.Equal(1, receiptStore.LastSaleId);
+        Assert.Equal("T-2026-000001", viewModel.CurrentTicketNumber);
+        Assert.True(viewModel.CanReprintCurrentTicket);
+        Assert.Contains("Impression indisponible", viewModel.ErrorMessage, StringComparison.Ordinal);
+        Assert.Contains("Vente enregistrée", viewModel.SuccessMessage, StringComparison.Ordinal);
+        Assert.Empty(cart.Lines);
+
+        receiptPrinter.PrintResult = Result.Success();
+        await viewModel.ReprintCurrentTicketCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, receiptStore.ReadCount);
+        Assert.Equal(2, receiptPrinter.PrintCount);
+
+        salesStore.SaveOutcome = CompleteSaleSaveOutcome.CashSessionClosed;
+        cart.LoadHeldCart(new HeldCart(
+            Guid.NewGuid(),
+            [new HeldCartLine(1, 1, 0, 0, "Produit", "Noir · M", 25_000, 20_000, 2)],
+            0,
+            0,
+            new DateTime(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc)));
+        await viewModel.CompleteSaleAsync(
+            [new SalePayment(1, 25_000, 25_000, null)],
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, receiptStore.ReadCount);
+        Assert.Equal(2, receiptPrinter.PrintCount);
+    }
+
+    [Fact]
+    public async Task InitializeSeller_ShowsCashStateAndDoesNotExposeOwnerHistory()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore();
+        var cashStore = new MemoryCashSessionStore();
+        var heldCarts = new HeldCartStore();
+        var cart = CreateCart(user, authorization);
+        var viewModel = CreateViewModel(
+            user, authorization, salesStore, cashStore, heldCarts, cart);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(viewModel.HasOpenCashSession);
+        Assert.True(viewModel.CanOpenCashSession);
+        Assert.False(viewModel.CanCheckout);
+        Assert.False(viewModel.CanViewHistory);
+        Assert.False(viewModel.CanCancelSale);
+        Assert.Single(viewModel.PaymentMethods);
+        Assert.Equal(0, salesStore.HistoryReadCount);
+        Assert.True(viewModel.NoHeldCarts);
+        Assert.True(viewModel.NoSales);
+    }
+
+    [Fact]
+    public async Task OpenCashSession_SetsStateAndClearSessionRemovesHeldCartData()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore();
+        var cashStore = new MemoryCashSessionStore();
+        var heldCarts = new HeldCartStore();
+        var cart = CreateCart(user, authorization);
+        var viewModel = CreateViewModel(
+            user, authorization, salesStore, cashStore, heldCarts, cart);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await viewModel.OpenCashSessionCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.HasOpenCashSession);
+        Assert.False(viewModel.CanOpenCashSession);
+        Assert.Equal(0, cashStore.LastOpeningFloat);
+        Assert.Equal("La session de caisse est ouverte.", viewModel.SuccessMessage);
+
+        heldCarts.Hold(new HeldCart(
+            Guid.NewGuid(),
+            [new HeldCartLine(1, 1, 0, 0)],
+            0,
+            0,
+            new DateTime(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc)));
+        viewModel.ClearSessionData();
+
+        Assert.False(viewModel.HasOpenCashSession);
+        Assert.Empty(viewModel.HeldCarts);
+        Assert.Empty(heldCarts.List());
+        Assert.Empty(viewModel.PaymentMethods);
+    }
+
+    [Fact]
+    public async Task RecordCashExpense_UpdatesJournalAndClearsMovementInputs()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var cashStore = new MemoryCashSessionStore();
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            new MemorySalesStore(),
+            cashStore,
+            new HeldCartStore(),
+            CreateCart(user, authorization));
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await viewModel.OpenCashSessionCommand.ExecuteAsync(null);
+        viewModel.CashMovementAmountAr = 3_000;
+        viewModel.CashMovementReason = "Transport";
+
+        await viewModel.RecordCashExpenseCommand.ExecuteAsync(null);
+
+        Assert.Equal(CashMovementType.Expense, cashStore.LastMovementType);
+        Assert.Equal(3_000, cashStore.LastMovementAmountAr);
+        Assert.Equal("Transport", cashStore.LastMovementReason);
+        Assert.Equal(0, viewModel.CashMovementAmountAr);
+        Assert.Empty(viewModel.CashMovementReason);
+        Assert.Equal("Le mouvement de caisse est enregistré.", viewModel.SuccessMessage);
+    }
+
+    [Fact]
+    public async Task InitializePreviousDaySession_ShowsAlertAndBlocksOpeningAndCheckout()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore();
+        var cashStore = new MemoryCashSessionStore { RequiresPreviousSessionClosure = true };
+        var viewModel = CreateViewModel(
+            user, authorization, salesStore, cashStore, new HeldCartStore(), CreateCart(user, authorization));
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(viewModel.RequiresPreviousSessionClosure);
+        Assert.False(viewModel.HasOpenCashSession);
+        Assert.False(viewModel.CanOpenCashSession);
+        Assert.False(viewModel.CanCheckout);
+    }
+
+    [Fact]
+    public async Task InitializeSellerLoadsCurrentCashJournalWithoutOwnerHistory()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore();
+        var cashStore = new MemoryCashSessionStore
+        {
+            IsOpen = true,
+            Journal = new CashJournalSummary(
+                [
+                    new CashJournalSale(
+                        "T-1",
+                        new DateTime(2026, 11, 5, 8, 15, 0, DateTimeKind.Utc),
+                        25_000,
+                        false,
+                        20_000,
+                        new Dictionary<string, long> { ["MVola"] = 5_000 },
+                        20_000)
+                ],
+                10_000,
+                20_000,
+                new Dictionary<string, long> { ["MVola"] = 5_000 },
+                5_000,
+                0,
+                30_000,
+                1,
+                0,
+                25_000)
+        };
+        var viewModel = CreateViewModel(
+            user, authorization, salesStore, cashStore, new HeldCartStore(), CreateCart(user, authorization));
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(viewModel.CanViewCurrentCashJournal);
+        Assert.Single(viewModel.CashJournalSales);
+        Assert.Equal("T-1", viewModel.CashJournalSales[0].TicketNumber);
+        Assert.Equal(20_000, viewModel.CashJournalSales[0].CumulativeCashSalesAr);
+        Assert.Equal(5_000, viewModel.CashJournal?.OtherPaymentsTotalAr);
+        Assert.Equal(0, salesStore.HistoryReadCount);
+        Assert.False(viewModel.CanViewHistory);
+    }
+
+    [Fact]
+    public async Task ClosePreviousDaySession_AllowsOpeningCurrentDaySession()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore();
+        var cashStore = new MemoryCashSessionStore
+        {
+            RequiresPreviousSessionClosure = true,
+            CloseSnapshot = new CashSessionCloseSnapshot(7, 20_000, [], [])
+        };
+        var viewModel = CreateViewModel(
+            user, authorization, salesStore, cashStore, new HeldCartStore(), CreateCart(user, authorization));
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.CashDenominationCounts.Single(item => item.DenominationAr == 20_000).Count = 1;
+        viewModel.FloatLeftAr = 20_000;
+        await viewModel.RefreshCashClosePreviewCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.CanCloseCashSession);
+        Assert.Equal(20_000, viewModel.CashClosePreview?.ExpectedCashAr);
+
+        await viewModel.CloseCashSessionCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.RequiresPreviousSessionClosure);
+        Assert.False(viewModel.HasOpenCashSession);
+        Assert.True(viewModel.CanOpenCashSession);
+        Assert.Equal(0, cashStore.LastRemittanceAr);
+        Assert.True(viewModel.HasCashRemittanceSlip);
+        Assert.Contains("T-2026-000001", viewModel.CashRemittanceSlipText);
+        Assert.Contains(
+            $"{Strings.CashSlipExpected}: {MoneyFormatter.FormatAriary(20_000)}",
+            viewModel.CashRemittanceSlipText);
+    }
+
+    [Fact]
+    public async Task CloseCashSession_RefreshesOwnerPendingRemittanceBadge()
+    {
+        var user = new TestCurrentUser(Role.Owner);
+        var authorization = new AuthorizationService(user);
+        var remittances = new MemoryCashRemittanceStore();
+        var cashStore = new MemoryCashSessionStore
+        {
+            RequiresPreviousSessionClosure = true,
+            CloseSnapshot = new CashSessionCloseSnapshot(7, 20_000, [], [])
+        };
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            new MemorySalesStore(),
+            cashStore,
+            new HeldCartStore(),
+            CreateCart(user, authorization),
+            remittances);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.CashDenominationCounts.Single(item => item.DenominationAr == 20_000).Count = 1;
+        await viewModel.RefreshCashClosePreviewCommand.ExecuteAsync(null);
+        await viewModel.CloseCashSessionCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, remittances.ReadCount);
+    }
+
+    [Fact]
+    public async Task InitializeSeller_DoesNotLoadOrExposePendingRemittances()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var remittances = new MemoryCashRemittanceStore();
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            new MemorySalesStore(),
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            CreateCart(user, authorization),
+            remittances);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(viewModel.CanConfirmRemittances);
+        Assert.Equal(0, viewModel.PendingCashRemittanceCount);
+        Assert.Equal(0, remittances.ReadCount);
+    }
+
+    [Fact]
+    public async Task InitializeOwner_ShowsPendingBadgeAndConfirmationRemovesItem()
+    {
+        var user = new TestCurrentUser(Role.Owner);
+        var authorization = new AuthorizationService(user);
+        var remittances = new MemoryCashRemittanceStore();
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            new MemorySalesStore(),
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            CreateCart(user, authorization),
+            remittances);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(viewModel.CanConfirmRemittances);
+        Assert.Equal(1, viewModel.PendingCashRemittanceCount);
+        Assert.True(viewModel.HasPendingCashRemittances);
+        await viewModel.ConfirmCashRemittanceCommand.ExecuteAsync(viewModel.PendingCashRemittances[0]);
+
+        Assert.Equal(0, viewModel.PendingCashRemittanceCount);
+        Assert.False(viewModel.HasPendingCashRemittances);
+        Assert.Equal(1, remittances.ConfirmationCount);
+    }
+
+    private static SalesOperationsViewModel CreateViewModel(
+        ICurrentUser user,
+        IAuthorizationService authorization,
+        MemorySalesStore salesStore,
+        MemoryCashSessionStore cashStore,
+        HeldCartStore heldCarts,
+        PosCartViewModel cart,
+        MemoryCashRemittanceStore? remittanceStore = null,
+        MemoryReceiptStore? receiptStore = null,
+        MemoryReceiptPrinter? receiptPrinter = null)
+    {
+        remittanceStore ??= new MemoryCashRemittanceStore();
+        receiptStore ??= new MemoryReceiptStore(() => salesStore.CompletedSaleCount);
+        receiptPrinter ??= new MemoryReceiptPrinter();
+        var clock = new FixedClock();
+        var discountPolicy = new GetCartDiscountPolicyHandler(
+            new MemoryDiscountStore(),
+            authorization,
+            user);
+        var completeSale = new CompleteSaleHandler(
+            salesStore,
+            authorization,
+            user,
+            clock,
+            discountPolicy);
+        return new SalesOperationsViewModel(
+            new OpenCashSessionHandler(cashStore, authorization, user, clock),
+            new CloseCashSessionHandler(
+                cashStore,
+                new MemoryCashSessionBackup(),
+                authorization,
+                user,
+                clock),
+            new RecordCashMovementHandler(cashStore, authorization, user, clock),
+            new CashJournalHandler(cashStore, authorization, clock),
+            new CashRemittanceHandler(remittanceStore, authorization, user, clock),
+            completeSale,
+            new PrintSaleReceiptHandler(
+                receiptStore,
+                receiptPrinter,
+                authorization,
+                user),
+            new ListPaymentMethodsHandler(salesStore, authorization),
+            new HoldCartHandler(heldCarts, authorization, clock),
+            new ResumeHeldCartHandler(heldCarts, salesStore, authorization, clock),
+            new CancelSaleHandler(salesStore, authorization, user, clock),
+            new SalesHistoryHandler(salesStore, authorization),
+            new ListUsersHandler(new EmptyIdentityStore(), authorization),
+            heldCarts,
+            user,
+            cart);
+    }
+
+    private static PosCartViewModel CreateCart(ICurrentUser user, IAuthorizationService authorization)
+    {
+        var catalog = new EmptyCatalogStore();
+        var imageStorage = new EmptyImageStorage();
+        var productList = new ProductListViewModel(
+            new ListProductsHandler(catalog, authorization),
+            new ProductLifecycleHandler(catalog, authorization, user, new FixedClock()),
+            imageStorage);
+        var policy = new GetCartDiscountPolicyHandler(
+            new MemoryDiscountStore(),
+            authorization,
+            user);
+        return new PosCartViewModel(productList, policy);
+    }
+
+    private sealed class TestCurrentUser(Role role) : ICurrentUser
+    {
+        public long Id => 42;
+
+        public Role Role { get; } = role;
+
+        public bool MustChangePassword => false;
+    }
+
+    private sealed class MemoryReceiptStore(Func<int> completedSaleCount) : IReceiptStore
+    {
+        public int ReadCount { get; private set; }
+        public int CompletedSaleCountAtRead { get; private set; }
+        public long LastSaleId { get; private set; }
+
+        public Task<ReceiptPrintData?> GetAsync(
+            long saleId,
+            long actorUserId,
+            bool isOwner,
+            CancellationToken cancellationToken)
+        {
+            ReadCount++;
+            LastSaleId = saleId;
+            CompletedSaleCountAtRead = completedSaleCount();
+            return Task.FromResult<ReceiptPrintData?>(new ReceiptPrintData(
+                new ReceiptSaleData(
+                    new ReceiptShopData("Boutique U", null, null, null, null),
+                    "T-2026-000001",
+                    new DateOnly(2026, 11, 5),
+                    new TimeOnly(11, 0),
+                    "Vendeur",
+                    25_000,
+                    0,
+                    25_000,
+                    [new ReceiptLineData("Produit", 1, 25_000, 25_000)],
+                    [new ReceiptPaymentData("Espèces", 25_000, true, 25_000, 0, null)],
+                    null),
+                new PrinterSettings("Thermal-80", 42, 19, 858)));
+        }
+    }
+
+    private sealed class MemoryReceiptPrinter : IReceiptPrinter
+    {
+        public int PrintCount { get; private set; }
+        public Result PrintResult { get; set; } = Result.Success();
+
+        public Task<Result> PrintAsync(
+            ReceiptDocument document,
+            PrinterSettings settings,
+            CancellationToken cancellationToken)
+        {
+            PrintCount++;
+            return Task.FromResult(PrintResult);
+        }
+    }
+
+    private sealed class FixedClock : IBusinessClock
+    {
+        public DateTime UtcNow => new(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc);
+
+        public DateOnly Today => new(2026, 11, 5);
+
+        public DateOnly ToBusinessDate(DateTime utc) => DateOnly.FromDateTime(utc);
+    }
+
+    private sealed class MemoryCashSessionStore : ICashSessionStore
+    {
+        public long LastOpeningFloat { get; private set; }
+
+        public bool IsOpen { get; set; }
+
+        public bool RequiresPreviousSessionClosure { get; set; }
+
+        public CashSessionCloseSnapshot? CloseSnapshot { get; set; }
+
+        public CashJournalSummary? Journal { get; set; }
+
+        public long LastRemittanceAr { get; private set; }
+
+        public CashMovementType LastMovementType { get; private set; }
+
+        public long LastMovementAmountAr { get; private set; }
+
+        public string LastMovementReason { get; private set; } = string.Empty;
+
+        public Task<CashSessionStatus> GetSessionStatusAsync(
+            DateOnly businessDate,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new CashSessionStatus(
+                IsOpen || RequiresPreviousSessionClosure ? 1 : null,
+                IsOpen,
+                RequiresPreviousSessionClosure));
+
+        public Task<CashJournalSummary?> GetCurrentJournalAsync(
+            DateOnly businessDate,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Journal);
+
+        public Task<CashSessionOpenOutcome> OpenAsync(
+            long openingFloatAr,
+            long actorUserId,
+            DateTime openedAtUtc,
+            DateOnly businessDate,
+            CancellationToken cancellationToken)
+        {
+            LastOpeningFloat = openingFloatAr;
+            IsOpen = true;
+            return Task.FromResult(CashSessionOpenOutcome.Succeeded);
+        }
+
+        public Task<CashSessionCloseSnapshot?> GetCloseSnapshotAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(CloseSnapshot);
+
+        public Task<(CashSessionCloseOutcome Outcome, UTech.Domain.Cash.CashDueSummary? Summary)> CloseAsync(
+            long countedCashAr,
+            long floatLeftAr,
+            string varianceReason,
+            long actorUserId,
+            DateTime closedAtUtc,
+            CancellationToken cancellationToken)
+        {
+            if (CloseSnapshot is null)
+            {
+                return Task.FromResult<(CashSessionCloseOutcome, CashDueSummary?)>(
+                    (CashSessionCloseOutcome.NoOpenSession, null));
+            }
+
+            var summary = CashDueCalculator.Calculate(
+                CloseSnapshot.OpeningFloatAr,
+                CloseSnapshot.Payments,
+                CloseSnapshot.CashMovementsAr,
+                countedCashAr,
+                floatLeftAr) with
+            {
+                CashSessionId = 1,
+                BusinessDate = new DateOnly(2026, 11, 5),
+                SellerDisplayName = "Vendeur",
+                TicketNumbers = ["T-2026-000001"]
+            };
+            LastRemittanceAr = summary.RemittanceAr;
+            CloseSnapshot = null;
+            RequiresPreviousSessionClosure = false;
+            IsOpen = false;
+            return Task.FromResult<(CashSessionCloseOutcome, CashDueSummary?)>(
+                (CashSessionCloseOutcome.Succeeded, summary));
+        }
+
+        public Task<CashMovementRecordOutcome> RecordMovementAsync(
+            CashMovementType type,
+            long amountAr,
+            string reason,
+            long actorUserId,
+            DateTime createdAtUtc,
+            CancellationToken cancellationToken)
+        {
+            LastMovementType = type;
+            LastMovementAmountAr = amountAr;
+            LastMovementReason = reason;
+            return Task.FromResult(CashMovementRecordOutcome.Succeeded);
+        }
+    }
+
+    private sealed class MemoryCashSessionBackup : ICashSessionBackup
+    {
+        public Task<Result<string>> CreateAfterCloseAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(Result<string>.Success("backup.db"));
+    }
+
+    private sealed class MemoryCashRemittanceStore : ICashRemittanceStore
+    {
+        private readonly List<PendingCashRemittance> _pending =
+            [new(7, 3, new DateOnly(2026, 11, 4), 91_000)];
+
+        public int ReadCount { get; private set; }
+
+        public int ConfirmationCount { get; private set; }
+
+        public Task<IReadOnlyList<PendingCashRemittance>> GetPendingAsync(
+            CancellationToken cancellationToken)
+        {
+            ReadCount++;
+            return Task.FromResult<IReadOnlyList<PendingCashRemittance>>(_pending.ToArray());
+        }
+
+        public Task<CashRemittanceConfirmationOutcome> ConfirmReceivedAsync(
+            long remittanceId,
+            long ownerId,
+            DateTime confirmedAtUtc,
+            CancellationToken cancellationToken)
+        {
+            ConfirmationCount++;
+            _pending.RemoveAll(item => item.RemittanceId == remittanceId);
+            return Task.FromResult(CashRemittanceConfirmationOutcome.Succeeded);
+        }
+    }
+
+    private sealed class MemorySalesStore : ISalesStore
+    {
+        public int HistoryReadCount { get; private set; }
+        public int CompletedSaleCount { get; private set; }
+
+        public CheckoutSnapshot CheckoutSnapshot { get; set; } =
+            new(null, null, false, [], []);
+        public CompleteSaleSaveOutcome SaveOutcome { get; set; } = CompleteSaleSaveOutcome.Succeeded;
+
+        public Task<IReadOnlyList<PaymentMethodOption>> GetActivePaymentMethodsAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<PaymentMethodOption>>(
+                [new PaymentMethodOption(1, "CASH", "Espèces", true, false, true)]);
+
+        public Task<CheckoutSnapshot> GetCheckoutSnapshotAsync(
+            IReadOnlyCollection<long> variantIds,
+            IReadOnlyCollection<long> paymentMethodIds,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(CheckoutSnapshot);
+
+        public Task<(CompleteSaleSaveOutcome Outcome, CompletedSale? Sale)> CompleteSaleAsync(
+            CompleteSaleCommit commit,
+            CancellationToken cancellationToken)
+        {
+            if (SaveOutcome != CompleteSaleSaveOutcome.Succeeded)
+            {
+                return Task.FromResult<(CompleteSaleSaveOutcome, CompletedSale?)>((SaveOutcome, null));
+            }
+
+            CompletedSaleCount++;
+            return Task.FromResult<(CompleteSaleSaveOutcome, CompletedSale?)>(
+                (CompleteSaleSaveOutcome.Succeeded, new CompletedSale(1, "T-2026-000001", commit.TotalAr)));
+        }
+
+        public Task<SaleCancellationOutcome> CancelAsync(
+            SaleCancellationCommand command,
+            long actorUserId,
+            DateTime cancelledAtUtc,
+            DateOnly businessDate,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(SaleCancellationOutcome.Succeeded);
+
+        public Task<PagedSalesHistory> GetHistoryAsync(
+            SalesHistoryQuery query,
+            CancellationToken cancellationToken)
+        {
+            HistoryReadCount++;
+            return Task.FromResult(new PagedSalesHistory([], 0, query.PageIndex, query.PageSize));
+        }
+
+        public Task<SaleHistoryDetail?> GetDetailAsync(long saleId, CancellationToken cancellationToken) =>
+            Task.FromResult<SaleHistoryDetail?>(null);
+    }
+
+    private sealed class MemoryDiscountStore : ICartDiscountPolicyStore
+    {
+        public Task<int> GetMaximumSellerDiscountBasisPointsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(500);
+    }
+
+    private sealed class EmptyIdentityStore : IIdentityStore
+    {
+        public Task<bool> HasUsersAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+
+        public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken) =>
+            Task.FromResult<User?>(null);
+
+        public Task<bool> CreateInitialOwnerAsync(
+            User owner,
+            ShopProfile shopProfile,
+            CancellationToken cancellationToken) => Task.FromResult(false);
+
+        public Task RecordSignInAttemptAsync(
+            User? user,
+            bool succeeded,
+            DateTime atUtc,
+            CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task<IReadOnlyList<UserSummary>> ListUsersAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<UserSummary>>([]);
+
+        public Task<UserChangeOutcome> CreateUserAsync(
+            User user,
+            long actorUserId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(UserChangeOutcome.Succeeded);
+
+        public Task<UserChangeOutcome> DeactivateUserAsync(
+            long userId,
+            long actorUserId,
+            DateTime atUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(UserChangeOutcome.Succeeded);
+
+        public Task<UserChangeOutcome> ChangeUserRoleAsync(
+            long userId,
+            Role role,
+            long actorUserId,
+            DateTime atUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(UserChangeOutcome.Succeeded);
+
+        public Task<UserChangeOutcome> ResetUserPasswordAsync(
+            long userId,
+            PasswordHash passwordHash,
+            long actorUserId,
+            DateTime atUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(UserChangeOutcome.Succeeded);
+
+        public Task<UserChangeOutcome> CompletePasswordChangeAsync(
+            long userId,
+            PasswordHash passwordHash,
+            DateTime atUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(UserChangeOutcome.Succeeded);
+    }
+
+    private sealed class EmptyCatalogStore : ICatalogStore, IProductLifecycleStore
+    {
+        public Task<CatalogOptions> GetOptionsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new CatalogOptions([], [], []));
+
+        public Task<CatalogCreationResult> CreateProductAsync(
+            CreateProductCommand command,
+            long actorUserId,
+            DateTime createdAtUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new CatalogCreationResult(CatalogSaveOutcome.SequenceExhausted, null));
+
+        public Task<PagedCatalogProducts> GetProductsAsync(
+            ProductListQuery query,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new PagedCatalogProducts([], 0, query.PageIndex, query.PageSize));
+
+        public Task<IReadOnlyList<CatalogVariantItem>> GetVariantsAsync(
+            long productId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CatalogVariantItem>>([]);
+
+        public Task<CatalogLifecycleOutcome> DeactivateProductAsync(
+            long productId,
+            long actorUserId,
+            DateTime atUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(CatalogLifecycleOutcome.Succeeded);
+
+        public Task<CatalogLifecycleOutcome> DeactivateVariantAsync(
+            long variantId,
+            long actorUserId,
+            DateTime atUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(CatalogLifecycleOutcome.Succeeded);
+    }
+
+    private sealed class EmptyImageStorage : IProductImageStorage
+    {
+        public Result<ProductImageFiles> Store(string sourcePath) =>
+            Result<ProductImageFiles>.Failure(new Error("not-used", "Not used."));
+
+        public void Delete(ProductImageFiles image) =>
+            throw new NotSupportedException();
+
+        public string GetAbsolutePath(string relativePath) => relativePath;
+    }
+}

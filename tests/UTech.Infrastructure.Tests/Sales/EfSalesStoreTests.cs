@@ -1,0 +1,996 @@
+using System.IO;
+using Microsoft.EntityFrameworkCore;
+using Shouldly;
+using UTech.Application.Abstractions;
+using UTech.Application.Authorization;
+using UTech.Application.Features.Catalog;
+using UTech.Application.Features.Identity;
+using UTech.Application.Features.Inventory;
+using UTech.Application.Features.Printing;
+using UTech.Application.Features.Sales;
+using UTech.Domain.Catalog;
+using UTech.Domain.Identity;
+using UTech.Domain.Inventory;
+using UTech.Infrastructure.Persistence;
+using UTech.Infrastructure.Persistence.Entities;
+using UTech.Infrastructure.Tests.Support;
+
+namespace UTech.Infrastructure.Tests.Sales;
+
+public sealed class EfSalesStoreTests
+{
+    private static readonly DateTime AtUtc = new(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc);
+    private static readonly DateOnly BusinessDate = new(2026, 11, 5);
+
+    [Fact]
+    public async Task Receipt_BR11LoadsCompletedSaleSnapshotsAndRestrictsSellerToOwnSale()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var completed = await CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        completed.IsSuccess.ShouldBeTrue();
+
+        var settings = await context.ShopSettings.SingleAsync(TestContext.Current.CancellationToken);
+        settings.ShopName = "Boutique test";
+        settings.Address = "Lot 1";
+        settings.Phone = "0340000000";
+        settings.Nif = "NIF-1";
+        settings.Stat = "STAT-1";
+        settings.PrinterName = "Thermal-80";
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var store = new EfReceiptStore(context);
+
+        var receipt = await store.GetAsync(
+            completed.Value.Id,
+            ownerId + 1,
+            isOwner: false,
+            TestContext.Current.CancellationToken);
+        var ownerReceipt = await store.GetAsync(
+            completed.Value.Id,
+            ownerId,
+            isOwner: true,
+            TestContext.Current.CancellationToken);
+
+        receipt.ShouldBeNull();
+        ownerReceipt.ShouldNotBeNull();
+        ownerReceipt!.Sale.TicketNumber.ShouldBe(completed.Value.TicketNumber);
+        ownerReceipt.Sale.BusinessDate.ShouldBe(BusinessDate);
+        ownerReceipt.Sale.BusinessTime.ShouldBe(new TimeOnly(11, 0));
+        ownerReceipt.Sale.SellerName.ShouldBe("Propriétaire");
+        ownerReceipt.Sale.Shop.ShouldBe(new ReceiptShopData(
+            "Boutique test",
+            "Lot 1",
+            "0340000000",
+            "NIF-1",
+            "STAT-1"));
+        ownerReceipt.Sale.Lines.ShouldContain(line =>
+            line.Description.Contains("T-shirt coton", StringComparison.Ordinal));
+        ownerReceipt.Sale.Payments.ShouldContain(payment =>
+            payment.PaymentMethodName == "Espèces"
+            && payment.IsCash
+            && payment.TenderedAr == 30_000
+            && payment.ChangeAr == 5_000);
+        ownerReceipt.PrinterSettings.ShouldBe(new PrinterSettings("Thermal-80", 42, 19, 858));
+    }
+
+    [Fact]
+    public async Task Complete_BR01RejectsSaleWithoutOpenCashSession()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await using var context = database.CreateContext();
+        var handler = CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId));
+
+        var result = await handler.ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Sales.CashSession.Required");
+    }
+
+    [Fact]
+    public async Task Complete_BR53RejectsSaleWhenPreviousDaySessionRemainsOpen()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var session = await context.CashSessions.SingleAsync(TestContext.Current.CancellationToken);
+        session.BusinessDate = BusinessDate.AddDays(-1);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var result = await CreateHandler(
+                context,
+                new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Sales.CashSession.Required");
+        (await context.Sales.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await context.Set<SaleRecord>().CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Complete_BR09_10_12WritesSalePaymentTicketSnapshotsStockAndAuditAtomically()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var handler = CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId));
+
+        var result = await handler.ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.TicketNumber.ShouldBe("T-2026-000001");
+        result.Value.TotalAr.ShouldBe(25_000);
+        var sale = await context.Set<SaleRecord>().SingleAsync(TestContext.Current.CancellationToken);
+        sale.Status.ShouldBe("Completed");
+        sale.CashSessionId.ShouldBe(1);
+        var line = await context.Set<SaleLineRecord>().SingleAsync(TestContext.Current.CancellationToken);
+        line.UnitPriceAr.ShouldBe(25_000);
+        line.SkuSnapshot.ShouldNotBeNullOrWhiteSpace();
+        line.DescriptionSnapshot.ShouldContain("T-shirt coton");
+        (await context.Set<PaymentRecord>().SingleAsync(TestContext.Current.CancellationToken))
+            .ChangeAr.ShouldBe(5_000);
+        var variant = await context.ProductVariants.SingleAsync(
+            item => item.Id == variantId,
+            TestContext.Current.CancellationToken);
+        variant.QuantityOnHand.ShouldBe(1);
+        (await context.StockMovements.SingleAsync(
+            movement => movement.Type == StockMovementType.Sale,
+            TestContext.Current.CancellationToken))
+            .Type.ShouldBe(StockMovementType.Sale);
+        (await context.AuditLogs.CountAsync(
+            item => item.Action == "SaleCompleted",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Complete_BR09RollbackKeepsTicketAndStockWhenAuditInsertFails()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using (var context = database.CreateContext())
+        {
+            await context.Database.ExecuteSqlRawAsync(
+                "CREATE TRIGGER FailSaleAudit BEFORE INSERT ON AuditLogs " +
+                "WHEN NEW.Action = 'SaleCompleted' BEGIN SELECT RAISE(ABORT, 'injected'); END",
+                TestContext.Current.CancellationToken);
+        }
+
+        await using var failedContext = database.CreateContext();
+        var handler = CreateHandler(failedContext, new TestCurrentUser(Role.Owner, ownerId));
+        await Should.ThrowAsync<DbUpdateException>(async () =>
+            await handler.ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken));
+
+        failedContext.ChangeTracker.Clear();
+        (await failedContext.Set<SaleRecord>().CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await failedContext.Set<SaleLineRecord>().CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await failedContext.Set<PaymentRecord>().CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await failedContext.StockMovements.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await failedContext.ProductVariants.SingleAsync(
+            item => item.Id == variantId,
+            TestContext.Current.CancellationToken)).QuantityOnHand.ShouldBe(1);
+        (await failedContext.NumberCounters.CountAsync(
+            counter => counter.Name.StartsWith("ticket:"),
+            TestContext.Current.CancellationToken)).ShouldBe(0);
+
+        await failedContext.Database.ExecuteSqlRawAsync(
+            "DROP TRIGGER FailSaleAudit",
+            TestContext.Current.CancellationToken);
+        var retry = await handler.ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+
+        retry.IsSuccess.ShouldBeTrue();
+        retry.Value.TicketNumber.ShouldBe("T-2026-000001");
+        (await failedContext.ProductVariants.SingleAsync(
+            item => item.Id == variantId,
+            TestContext.Current.CancellationToken)).QuantityOnHand.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Complete_BR02RejectsInsufficientStockWithoutPartialWrites()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var handler = CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId));
+
+        var result = await handler.ExecuteAsync(
+            CreateCommand(variantId, quantity: 2),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Sales.Stock.Insufficient");
+        (await context.Set<SaleRecord>().CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await context.NumberCounters.CountAsync(
+            counter => counter.Name.StartsWith("ticket:"),
+            TestContext.Current.CancellationToken)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Complete_BR02ConcurrentSalesOnLastUnitAllowOnlyOneSale()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var firstContext = database.CreateContext();
+        await using var secondContext = database.CreateContext();
+        var first = CreateHandler(firstContext, new TestCurrentUser(Role.Owner, ownerId));
+        var second = CreateHandler(secondContext, new TestCurrentUser(Role.Owner, ownerId));
+
+        var outcomes = await Task.WhenAll(
+            first.ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken),
+            second.ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken));
+
+        outcomes.Count(result => result.IsSuccess).ShouldBe(1);
+        outcomes.Single(result => !result.IsSuccess).Error.Code.ShouldBe("Sales.Stock.Insufficient");
+        (await firstContext.Set<SaleRecord>().CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await firstContext.ProductVariants.SingleAsync(
+            item => item.Id == variantId,
+            TestContext.Current.CancellationToken)).QuantityOnHand.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Complete_BR14UsesWholesalePriceOnlyForThreeUnitsOfSameVariant()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 5);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var handler = CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId));
+        var command = new CompleteSaleCommand(
+            [new SaleCartLine(variantId, 3, 0, 0)],
+            0,
+            0,
+            [new SalePayment(1, 60_000, 60_000, null)]);
+
+        var result = await handler.ExecuteAsync(command, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.TotalAr.ShouldBe(60_000);
+        (await context.SaleLines.SingleAsync(TestContext.Current.CancellationToken))
+            .UnitPriceAr.ShouldBe(20_000);
+    }
+
+    [Fact]
+    public async Task Cancel_BR32_34RestoresStockAppendsMovementsAndRecordsNegativeCashRefund()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user).ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var handler = new CancelSaleHandler(
+            new EfSalesStore(context, new EfNumberSequence(context)),
+            new AuthorizationService(user),
+            user,
+            new FixedBusinessClock());
+        var command = new SaleCancellationCommand(sale.Value.Id, "Erreur de caisse", 1);
+
+        var result = await handler.ExecuteAsync(command, TestContext.Current.CancellationToken);
+        var secondResult = await handler.ExecuteAsync(command, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        secondResult.IsSuccess.ShouldBeFalse();
+        secondResult.Error.Code.ShouldBe("Sales.Cancellation.AlreadyCancelled");
+        (await context.Sales.SingleAsync(TestContext.Current.CancellationToken)).Status.ShouldBe("Cancelled");
+        (await context.ProductVariants.SingleAsync(
+            item => item.Id == variantId,
+            TestContext.Current.CancellationToken)).QuantityOnHand.ShouldBe(1);
+        (await context.StockMovements.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(3);
+        var cashRefund = await context.CashMovements.SingleAsync(TestContext.Current.CancellationToken);
+        cashRefund.Type.ShouldBe("Refund");
+        cashRefund.AmountAr.ShouldBe(-25_000);
+        cashRefund.ReferenceSaleId.ShouldBe(sale.Value.Id);
+        (await context.AuditLogs.CountAsync(
+            item => item.Action == "SaleCancelled",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Cancel_BR35RecordsCashRefundInCurrentSessionAfterOriginSessionClosed()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user).ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+
+        var originSession = await context.CashSessions.SingleAsync(TestContext.Current.CancellationToken);
+        var closeOutcome = await new EfCashSessionStore(context).CloseAsync(
+            25_000,
+            0,
+            string.Empty,
+            ownerId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        closeOutcome.Outcome.ShouldBe(CashSessionCloseOutcome.Succeeded);
+        var currentDate = BusinessDate.AddDays(1);
+        var openOutcome = await new EfCashSessionStore(context).OpenAsync(
+            0,
+            ownerId,
+            AtUtc.AddDays(1),
+            currentDate,
+            TestContext.Current.CancellationToken);
+        openOutcome.ShouldBe(CashSessionOpenOutcome.Succeeded);
+        var currentSession = await context.CashSessions.SingleAsync(
+            session => session.Status == "Open",
+            TestContext.Current.CancellationToken);
+
+        var handler = new CancelSaleHandler(
+            new EfSalesStore(context, new EfNumberSequence(context)),
+            new AuthorizationService(user),
+            user,
+            new FixedBusinessClock(currentDate));
+        var result = await handler.ExecuteAsync(
+            new SaleCancellationCommand(sale.Value.Id, "Retour de marchandise", 1),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        var cashRefund = await context.CashMovements.SingleAsync(TestContext.Current.CancellationToken);
+        cashRefund.CashSessionId.ShouldBe(currentSession.Id);
+        cashRefund.CashSessionId.ShouldNotBe(originSession.Id);
+        cashRefund.ReferenceSaleId.ShouldBe(sale.Value.Id);
+        cashRefund.AmountAr.ShouldBe(-25_000);
+        (await context.Sales.SingleAsync(TestContext.Current.CancellationToken)).CashSessionId
+            .ShouldBe(originSession.Id);
+    }
+
+    [Fact]
+    public async Task Resume_BR13RejectsDisabledVariantAndKeepsCartHeld()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        (await new EfCatalogStore(context).DeactivateVariantAsync(
+            variantId,
+            ownerId,
+            AtUtc,
+            TestContext.Current.CancellationToken)).ShouldBe(CatalogLifecycleOutcome.Succeeded);
+        var heldCarts = CreateHeldCartStore(variantId, quantity: 1);
+        var heldCartId = heldCarts.List().Single().Id;
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var handler = new ResumeHeldCartHandler(
+            heldCarts,
+            new EfSalesStore(context, new EfNumberSequence(context)),
+            new AuthorizationService(user),
+            new FixedBusinessClock());
+
+        var result = await handler.ExecuteAsync(heldCartId, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Sales.HoldCart.ReferenceUnavailable");
+        heldCarts.List().Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Resume_BR13RechecksStockAfterAnotherSale()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var heldCarts = CreateHeldCartStore(variantId, quantity: 1);
+        var heldCartId = heldCarts.List().Single().Id;
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user).ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var handler = new ResumeHeldCartHandler(
+            heldCarts,
+            new EfSalesStore(context, new EfNumberSequence(context)),
+            new AuthorizationService(user),
+            new FixedBusinessClock());
+
+        var result = await handler.ExecuteAsync(heldCartId, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Sales.HoldCart.ReferenceUnavailable");
+        heldCarts.List().Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task History_BR30ReturnsSnapshotDetailsAndHonorsTicketDateAndSellerFilters()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var completed = await CreateHandler(context, user).ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+        completed.IsSuccess.ShouldBeTrue();
+        var handler = new SalesHistoryHandler(
+            new EfSalesStore(context, new EfNumberSequence(context)),
+            new AuthorizationService(user));
+
+        var page = await handler.ListAsync(
+            new SalesHistoryQuery("T-2026-000001", BusinessDate, BusinessDate, ownerId, 0, 25),
+            TestContext.Current.CancellationToken);
+        var detail = await handler.GetDetailAsync(
+            completed.Value.Id,
+            TestContext.Current.CancellationToken);
+
+        page.IsSuccess.ShouldBeTrue();
+        page.Value.TotalCount.ShouldBe(1);
+        page.Value.Items[0].TicketNumber.ShouldBe("T-2026-000001");
+        detail.IsSuccess.ShouldBeTrue();
+        detail.Value.Lines[0].DescriptionSnapshot.ShouldContain("T-shirt coton");
+        detail.Value.Lines[0].SkuSnapshot.ShouldNotBeNullOrWhiteSpace();
+        detail.Value.Lines[0].UnitPriceAr.ShouldBe(25_000);
+        detail.Value.Payments[0].ChangeAr.ShouldBe(5_000);
+    }
+
+    [Fact]
+    public async Task OpenSession_BR50CreatesOnlyOneOpenSessionAndAuditsOpeningFloat()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+
+        var first = await store.OpenAsync(
+            10_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+        var second = await store.OpenAsync(
+            5_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+
+        first.ShouldBe(CashSessionOpenOutcome.Succeeded);
+        second.ShouldBe(CashSessionOpenOutcome.AlreadyOpen);
+        (await context.CashSessions.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await context.CashSessions.SingleAsync(TestContext.Current.CancellationToken))
+            .OpeningFloatAr.ShouldBe(10_000);
+        (await context.AuditLogs.CountAsync(
+            item => item.Action == "CashSessionOpened",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task OpenSession_BR53RequiresPreviousDaySessionClosureBeforeOpeningToday()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        var yesterday = BusinessDate.AddDays(-1);
+        await store.OpenAsync(
+            0, ownerId, AtUtc.AddDays(-1), yesterday, TestContext.Current.CancellationToken);
+
+        var state = await store.GetSessionStatusAsync(
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+        var result = await store.OpenAsync(
+            0, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+
+        state.RequiresPreviousSessionClosure.ShouldBeTrue();
+        state.IsOpenForBusinessDate.ShouldBeFalse();
+        result.ShouldBe(CashSessionOpenOutcome.PreviousSessionRequiresClosure);
+        (await context.CashSessions.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task CurrentJournal_BR52ReturnsOnlyOpenCurrentSessionWithRunningCashAndOtherModes()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            20_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+        var session = await context.CashSessions.SingleAsync(TestContext.Current.CancellationToken);
+        var sales = new[]
+        {
+            CreateCashSale(session.Id, ownerId, "T-1", 50_000),
+            CreateCashSale(session.Id, ownerId, "T-2", 25_000),
+            CreateCashSale(session.Id, ownerId, "T-3", 40_000)
+        };
+        sales[1].CreatedAtUtc = AtUtc.AddHours(1);
+        sales[2].CreatedAtUtc = AtUtc.AddHours(2);
+        sales[2].Status = "Cancelled";
+        context.Sales.AddRange(sales);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var saleIds = await context.Sales.ToDictionaryAsync(
+            sale => sale.TicketNumber,
+            sale => sale.Id,
+            TestContext.Current.CancellationToken);
+        context.Payments.AddRange(
+            new PaymentRecord { SaleId = saleIds["T-1"], PaymentMethodId = 1, AmountAr = 50_000 },
+            new PaymentRecord { SaleId = saleIds["T-2"], PaymentMethodId = 1, AmountAr = 15_000 },
+            new PaymentRecord { SaleId = saleIds["T-2"], PaymentMethodId = 3, AmountAr = 10_000 },
+            new PaymentRecord { SaleId = saleIds["T-3"], PaymentMethodId = 1, AmountAr = 40_000 });
+        context.CashMovements.AddRange(
+            new CashMovementRecord
+            {
+                CashSessionId = session.Id,
+                Type = "Expense",
+                AmountAr = -3_000,
+                Reason = "Transport",
+                UserId = ownerId,
+                CreatedAtUtc = AtUtc
+            },
+            new CashMovementRecord
+            {
+                CashSessionId = session.Id,
+                Type = "Refund",
+                AmountAr = -40_000,
+                Reason = "Annulation",
+                UserId = ownerId,
+                CreatedAtUtc = AtUtc.AddHours(2),
+                ReferenceSaleId = saleIds["T-3"]
+            });
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var journal = await store.GetCurrentJournalAsync(
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+
+        journal.ShouldNotBeNull();
+        journal.CompletedSalesCount.ShouldBe(2);
+        journal.CancelledSalesCount.ShouldBe(1);
+        journal.CompletedSalesTotalAr.ShouldBe(75_000);
+        journal.CashSalesAr.ShouldBe(65_000);
+        journal.OtherPaymentsTotalAr.ShouldBe(10_000);
+        journal.OtherPaymentsAr["Orange Money"].ShouldBe(10_000);
+        journal.CashMovementsAr.ShouldBe(-43_000);
+        journal.ExpectedCashAr.ShouldBe(42_000);
+        journal.Sales.Select(item => item.TicketNumber).ShouldBe(["T-1", "T-2", "T-3"]);
+        journal.Sales[1].CumulativeCashSalesAr.ShouldBe(65_000);
+        journal.Sales[2].CashSalesAr.ShouldBe(0);
+        journal.Sales[2].CumulativeCashSalesAr.ShouldBe(65_000);
+    }
+
+    [Fact]
+    public async Task CurrentJournal_BR52DoesNotExposePreviousDayOpenSession()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            0,
+            ownerId,
+            AtUtc.AddDays(-1),
+            BusinessDate.AddDays(-1),
+            TestContext.Current.CancellationToken);
+
+        var journal = await store.GetCurrentJournalAsync(
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+
+        journal.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(CashMovementType.Expense, -3_000)]
+    [InlineData(CashMovementType.Withdrawal, -3_000)]
+    [InlineData(CashMovementType.Deposit, 3_000)]
+    public async Task RecordCashMovement_BR58PersistsSignedMovementAndAudit(
+        CashMovementType type,
+        long expectedAmountAr)
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            20_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+
+        var result = await store.RecordMovementAsync(
+            type,
+            3_000,
+            "Transport",
+            ownerId,
+            AtUtc.AddMinutes(5),
+            TestContext.Current.CancellationToken);
+
+        result.ShouldBe(CashMovementRecordOutcome.Succeeded);
+        var movement = await context.CashMovements.SingleAsync(TestContext.Current.CancellationToken);
+        movement.Type.ShouldBe(type.ToString());
+        movement.AmountAr.ShouldBe(expectedAmountAr);
+        movement.Reason.ShouldBe("Transport");
+        movement.UserId.ShouldBe(ownerId);
+        movement.CreatedAtUtc.ShouldBe(AtUtc.AddMinutes(5));
+        (await context.AuditLogs.CountAsync(
+            item => item.Action == "CashMovementRecorded",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+        var journal = await store.GetCurrentJournalAsync(
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+        journal!.CashMovementsAr.ShouldBe(expectedAmountAr);
+        journal.ExpectedCashAr.ShouldBe(20_000 + expectedAmountAr);
+    }
+
+    [Fact]
+    public async Task RecordCashMovement_BR58RejectsClosedSession()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            20_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+        await store.CloseAsync(
+            20_000,
+            20_000,
+            string.Empty,
+            ownerId,
+            AtUtc.AddHours(1),
+            TestContext.Current.CancellationToken);
+
+        var result = await store.RecordMovementAsync(
+            CashMovementType.Deposit,
+            5_000,
+            "Apport caisse",
+            ownerId,
+            AtUtc.AddHours(2),
+            TestContext.Current.CancellationToken);
+
+        result.ShouldBe(CashMovementRecordOutcome.NoOpenSession);
+        (await context.CashMovements.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task CloseSession_BR54To56CalculatesAndPersistsImmutableRemittance()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            20_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+        var session = await context.CashSessions.SingleAsync(TestContext.Current.CancellationToken);
+        context.Sales.AddRange(
+            CreateCashSale(session.Id, ownerId, "T-1", 50_000),
+            CreateCashSale(session.Id, ownerId, "T-2", 30_000),
+            CreateCashSale(session.Id, ownerId, "T-3", 25_000),
+            CreateCashSale(session.Id, ownerId, "T-4", 25_000));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var sales = await context.Sales.ToDictionaryAsync(
+            sale => sale.TicketNumber,
+            TestContext.Current.CancellationToken);
+        context.Payments.AddRange(
+            new PaymentRecord { SaleId = sales["T-1"].Id, PaymentMethodId = 1, AmountAr = 50_000 },
+            new PaymentRecord { SaleId = sales["T-2"].Id, PaymentMethodId = 1, AmountAr = 30_000 },
+            new PaymentRecord { SaleId = sales["T-3"].Id, PaymentMethodId = 2, AmountAr = 25_000 },
+            new PaymentRecord { SaleId = sales["T-4"].Id, PaymentMethodId = 1, AmountAr = 15_000 },
+            new PaymentRecord { SaleId = sales["T-4"].Id, PaymentMethodId = 3, AmountAr = 10_000 });
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        context.CashMovements.Add(new CashMovementRecord
+        {
+            CashSessionId = session.Id,
+            Type = "Expense",
+            AmountAr = -3_000,
+            Reason = "Transport",
+            UserId = ownerId,
+            CreatedAtUtc = AtUtc
+        });
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var result = await store.CloseAsync(
+            111_000,
+            20_000,
+            "Écart constaté au comptage",
+            ownerId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+
+        result.Outcome.ShouldBe(CashSessionCloseOutcome.Succeeded);
+        result.Summary!.CashSalesAr.ShouldBe(95_000);
+        result.Summary.OtherPaymentsTotalAr.ShouldBe(35_000);
+        result.Summary.ExpectedCashAr.ShouldBe(112_000);
+        result.Summary.VarianceAr.ShouldBe(-1_000);
+        result.Summary.RemittanceAr.ShouldBe(91_000);
+        result.Summary.CashSessionId.ShouldBe(session.Id);
+        result.Summary.BusinessDate.ShouldBe(BusinessDate);
+        result.Summary.SellerDisplayName.ShouldBe("Propriétaire");
+        result.Summary.TicketNumbers.ShouldBe(["T-1", "T-2", "T-3", "T-4"]);
+        session.Status.ShouldBe("Closed");
+        session.RemittanceAr.ShouldBe(91_000);
+        session.VarianceReason.ShouldBe("Écart constaté au comptage");
+        var remittance = await context.CashRemittances.SingleAsync(TestContext.Current.CancellationToken);
+        remittance.CashSessionId.ShouldBe(session.Id);
+        remittance.AmountAr.ShouldBe(91_000);
+        remittance.CreatedByUserId.ShouldBe(ownerId);
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "CashSessionClosed",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+        var backup = await new SqliteCashSessionBackup(context, TimeProvider.System)
+            .CreateAfterCloseAsync(TestContext.Current.CancellationToken);
+        backup.IsSuccess.ShouldBeTrue();
+        File.Exists(backup.Value).ShouldBeTrue();
+        var backupOptions = new DbContextOptionsBuilder<UTechDbContext>()
+            .UseSqlite($"Data Source={backup.Value};Pooling=False")
+            .Options;
+        await using var backupContext = new UTechDbContext(backupOptions);
+        var backedUpSession = await backupContext.CashSessions.SingleAsync(
+            TestContext.Current.CancellationToken);
+        backedUpSession.Status.ShouldBe("Closed");
+        (await backupContext.CashRemittances.SingleAsync(TestContext.Current.CancellationToken))
+            .AmountAr.ShouldBe(91_000);
+
+        var secondClose = await store.CloseAsync(
+            111_000, 20_000, "Second close attempt", ownerId, AtUtc,
+            TestContext.Current.CancellationToken);
+        secondClose.Outcome.ShouldBe(CashSessionCloseOutcome.NoOpenSession);
+    }
+
+    [Fact]
+    public async Task CloseSession_VarianceWithoutReasonDoesNotCloseSession()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            20_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+
+        var result = await store.CloseAsync(
+            19_000,
+            10_000,
+            string.Empty,
+            ownerId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+
+        result.Outcome.ShouldBe(CashSessionCloseOutcome.VarianceReasonRequired);
+        (await context.CashSessions.SingleAsync(TestContext.Current.CancellationToken))
+            .Status.ShouldBe("Open");
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "CashSessionClosed",
+            TestContext.Current.CancellationToken)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Migration_PersistCashRemittancePreservesExistingOpenSession()
+    {
+        await using var database = new SqliteTestDatabase("20261105145411_CloseCashSession");
+        await database.InitializeAsync();
+        var ownerId = await database.InsertLegacyUserAsync(
+            "owner",
+            "Propriétaire",
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        await using var context = database.CreateContext();
+        var store = new EfCashSessionStore(context);
+        await store.OpenAsync(
+            20_000, ownerId, AtUtc, BusinessDate, TestContext.Current.CancellationToken);
+
+        await context.Database.MigrateAsync(TestContext.Current.CancellationToken);
+
+        (await context.CashSessions.AsNoTracking().SingleAsync(TestContext.Current.CancellationToken))
+            .Status.ShouldBe("Open");
+        (await context.CashRemittances.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Migration_AddSalesSchemaUpgradesExistingWholesaleCatalogWithoutDataLoss()
+    {
+        await using var database = new SqliteTestDatabase("20261105085240_AddProductWholesalePrice");
+        await database.InitializeAsync();
+        await using var context = database.CreateContext();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO "Products"
+                ("Code", "Name", "Description", "CategoryId", "Gender", "SalePriceAr",
+                 "CostPriceAr", "WholesalePriceAr", "IsActive", "CreatedAtUtc", "ImagePath", "ThumbnailPath")
+            VALUES
+                ('TSH0001', 'T-shirt existant', NULL, 1, 'Unisex', 25_000,
+                 12_000, 20_000, 1, {AtUtc}, NULL, NULL);
+            """,
+            TestContext.Current.CancellationToken);
+
+        await context.Database.MigrateAsync(TestContext.Current.CancellationToken);
+
+        (await context.CashSessions.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await context.Products.SingleAsync(TestContext.Current.CancellationToken))
+            .WholesalePrice.Ariary.ShouldBe(20_000);
+    }
+
+    [Fact]
+    public async Task NumberSequence_BR10AndBR21UsesIndependentTransactionalSequences()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        await using var context = database.CreateContext();
+        var sequence = new EfNumberSequence(context);
+
+        await using var transaction = await context.Database.BeginTransactionAsync(
+            TestContext.Current.CancellationToken);
+        var firstTicket = await sequence.NextTicketNumberAsync(2026, TestContext.Current.CancellationToken);
+        var secondTicket = await sequence.NextTicketNumberAsync(2026, TestContext.Current.CancellationToken);
+        var firstInvoice = await sequence.NextInvoiceNumberAsync(2026, TestContext.Current.CancellationToken);
+        await transaction.CommitAsync(TestContext.Current.CancellationToken);
+
+        firstTicket.ShouldBe("T-2026-000001");
+        secondTicket.ShouldBe("T-2026-000002");
+        firstInvoice.ShouldBe("F-2026-00001");
+    }
+
+    private static CompleteSaleHandler CreateHandler(UTechDbContext context, ICurrentUser user)
+    {
+        var authorization = new AuthorizationService(user);
+        var discountPolicyHandler = new GetCartDiscountPolicyHandler(
+            new UnusedDiscountPolicyStore(),
+            authorization,
+            user);
+        return new CompleteSaleHandler(
+            new EfSalesStore(context, new EfNumberSequence(context)),
+            authorization,
+            user,
+            new FixedBusinessClock(),
+            discountPolicyHandler);
+    }
+
+    private static CompleteSaleCommand CreateCommand(long variantId, int quantity = 1) =>
+        new(
+            [new SaleCartLine(variantId, quantity, 0, 0)],
+            0,
+            0,
+            [new SalePayment(1, 25_000, 30_000, null)]);
+
+    private static HeldCartStore CreateHeldCartStore(long variantId, int quantity)
+    {
+        var store = new HeldCartStore();
+        store.Hold(new HeldCart(
+            Guid.NewGuid(),
+            [new HeldCartLine(variantId, quantity, 0, 0)],
+            0,
+            0,
+            AtUtc));
+        return store;
+    }
+
+    private static async Task<long> CreateVariantAsync(
+        SqliteTestDatabase database,
+        long actorId,
+        int stock)
+    {
+        await using var context = database.CreateContext();
+        var saved = await new EfCatalogStore(context).CreateProductAsync(
+            new CreateProductCommand(
+                "T-shirt coton",
+                null,
+                1,
+                ProductGender.Unisex,
+                25_000,
+                12_000,
+                [new ProductVariantRequest(1, 1, null)],
+                WholesalePriceAr: 20_000),
+            actorId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        saved.Outcome.ShouldBe(CatalogSaveOutcome.Succeeded);
+        var variantId = await context.ProductVariants
+            .Select(variant => variant.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var movement = await new EfInventoryStore(context).RecordMovementAsync(
+            new RecordStockMovementCommand(variantId, StockMovementType.Receipt, stock, 12_000, null),
+            actorId,
+            AtUtc,
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+        movement.ShouldBe(StockMovementSaveOutcome.Succeeded);
+        return variantId;
+    }
+
+    private static SaleRecord CreateCashSale(
+        long sessionId,
+        long sellerId,
+        string ticketNumber,
+        long totalAr) =>
+        new()
+        {
+            TicketNumber = ticketNumber,
+            CashSessionId = sessionId,
+            SoldByUserId = sellerId,
+            CreatedAtUtc = AtUtc,
+            BusinessDate = BusinessDate,
+            SubtotalAr = totalAr,
+            DiscountAr = 0,
+            TotalAr = totalAr,
+            Status = "Completed"
+        };
+
+    private static async Task<long> CreateOwnerAsync(SqliteTestDatabase database)
+    {
+        await using var context = database.CreateContext();
+        var owner = User.Create(
+            "owner",
+            "Propriétaire",
+            Role.Owner,
+            new PasswordHash("hash", "salt", 600_000),
+            AtUtc).Value;
+        (await new EfIdentityStore(context).CreateInitialOwnerAsync(
+            owner,
+            new ShopProfile("Boutique U", null, null, null, null),
+            TestContext.Current.CancellationToken)).ShouldBeTrue();
+        return owner.Id;
+    }
+
+    private static async Task OpenSessionAsync(SqliteTestDatabase database, long ownerId)
+    {
+        await using var context = database.CreateContext();
+        var result = await new EfCashSessionStore(context).OpenAsync(
+            0,
+            ownerId,
+            AtUtc,
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+        result.ShouldBe(CashSessionOpenOutcome.Succeeded);
+    }
+
+    private sealed class FixedBusinessClock(DateOnly? today = null) : IBusinessClock
+    {
+        public DateTime UtcNow => AtUtc;
+
+        public DateOnly Today => today ?? BusinessDate;
+
+        public DateOnly ToBusinessDate(DateTime utc) => DateOnly.FromDateTime(utc);
+    }
+
+    private sealed class TestCurrentUser(Role role, long id) : ICurrentUser
+    {
+        public long Id { get; } = id;
+
+        public Role Role { get; } = role;
+
+        public bool MustChangePassword => false;
+    }
+
+    private sealed class UnusedDiscountPolicyStore : ICartDiscountPolicyStore
+    {
+        public Task<int> GetMaximumSellerDiscountBasisPointsAsync(CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Owner discount policy must not read the seller setting.");
+    }
+}

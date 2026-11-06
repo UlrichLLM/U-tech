@@ -1,0 +1,40 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{xaml,csproj,props,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:error
+csharp_using_directive_placement = outside_namespace:error
+dotnet_sort_system_directives_first = true
+
+dotnet_diagnostic.IDE0005.severity = error
+dotnet_diagnostic.IDE0051.severity = error
+dotnet_diagnostic.IDE0052.severity = error
+dotnet_diagnostic.IDE0060.severity = error
+dotnet_diagnostic.IDE0059.severity = error
+dotnet_diagnostic.CA1823.severity = error
+dotnet_diagnostic.IDE0161.severity = error
+dotnet_diagnostic.RS0030.severity = error
+dotnet_diagnostic.CS8600.severity = error
+dotnet_diagnostic.CS8602.severity = error
+dotnet_diagnostic.CS8603.severity = error
+dotnet_diagnostic.CS8604.severity = error
+
+csharp_style_var_for_built_in_types = false:suggestion
+dotnet_style_require_accessibility_modifiers = always:error
+csharp_prefer_braces = true:error
+
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+[src/UTech.Infrastructure/Persistence/Migrations/*.cs]
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.CA1861.severity = none

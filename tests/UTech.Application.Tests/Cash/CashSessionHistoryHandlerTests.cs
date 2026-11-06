@@ -1,0 +1,115 @@
+using Shouldly;
+using UTech.Application.Abstractions;
+using UTech.Application.Authorization;
+using UTech.Application.Features.Cash;
+using UTech.Domain.Identity;
+
+namespace UTech.Application.Tests.Cash;
+
+public sealed class CashSessionHistoryHandlerTests
+{
+    [Fact]
+    public async Task List_SellerIsRefusedBeforeStoreRead()
+    {
+        var store = new TestCashSessionHistoryStore();
+        var handler = CreateHandler(store, Role.Seller);
+
+        var result = await handler.ListAsync(
+            new CashSessionHistoryQuery(null, null, null, 0, 25),
+            CancellationToken.None);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Auth.Forbidden");
+        store.ReadCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task List_OwnerReceivesTheFilteredPage()
+    {
+        var store = new TestCashSessionHistoryStore();
+        var handler = CreateHandler(store, Role.Owner);
+        var query = new CashSessionHistoryQuery(
+            new DateOnly(2026, 11, 1),
+            new DateOnly(2026, 11, 5),
+            7,
+            1,
+            25);
+
+        var result = await handler.ListAsync(query, CancellationToken.None);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe(store.Page);
+        store.ReadCount.ShouldBe(1);
+        store.LastQuery.ShouldBe(query);
+    }
+
+    [Theory]
+    [InlineData(-1, 25)]
+    [InlineData(0, 0)]
+    [InlineData(0, 101)]
+    public async Task List_InvalidPageIsRejectedBeforeStoreRead(int pageIndex, int pageSize)
+    {
+        var store = new TestCashSessionHistoryStore();
+        var handler = CreateHandler(store, Role.Owner);
+
+        var result = await handler.ListAsync(
+            new CashSessionHistoryQuery(null, null, null, pageIndex, pageSize),
+            CancellationToken.None);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Cash.SessionHistory.InvalidQuery");
+        store.ReadCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task List_ReversedDateRangeIsRejectedBeforeStoreRead()
+    {
+        var store = new TestCashSessionHistoryStore();
+        var handler = CreateHandler(store, Role.Owner);
+
+        var result = await handler.ListAsync(
+            new CashSessionHistoryQuery(
+                new DateOnly(2026, 11, 5),
+                new DateOnly(2026, 11, 1),
+                null,
+                0,
+                25),
+            CancellationToken.None);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Cash.SessionHistory.InvalidQuery");
+        store.ReadCount.ShouldBe(0);
+    }
+
+    private static CashSessionHistoryHandler CreateHandler(
+        TestCashSessionHistoryStore store,
+        Role role) =>
+        new(store, new AuthorizationService(new TestCurrentUser(role)));
+
+    private sealed class TestCurrentUser(Role role) : ICurrentUser
+    {
+        public long Id => 42;
+
+        public Role Role { get; } = role;
+
+        public bool MustChangePassword => false;
+    }
+
+    private sealed class TestCashSessionHistoryStore : ICashSessionHistoryStore
+    {
+        public PagedCashSessionHistory Page { get; } = new([], 0, 0, 25);
+
+        public int ReadCount { get; private set; }
+
+        public CashSessionHistoryQuery? LastQuery { get; private set; }
+
+        public Task<PagedCashSessionHistory> GetHistoryAsync(
+            CashSessionHistoryQuery query,
+            CancellationToken cancellationToken)
+        {
+            ReadCount++;
+            LastQuery = query;
+            return Task.FromResult(Page);
+        }
+    }
+}

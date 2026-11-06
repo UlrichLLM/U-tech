@@ -1,0 +1,939 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ApplicationName" xml:space="preserve">
+    <value>U-tech</value>
+  </data>
+  <data name="AnotherInstanceRunning" xml:space="preserve">
+    <value>U-tech est déjà ouvert.</value>
+  </data>
+  <data name="StartupFailed" xml:space="preserve">
+    <value>U-tech n'a pas pu démarrer. Consultez le journal local pour plus d'informations.</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Une erreur inattendue s'est produite. Consultez le journal local. Vous pouvez fermer l'application en toute sécurité.</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Première configuration</value>
+  </data>
+  <data name="ShopName" xml:space="preserve">
+    <value>Nom de la boutique</value>
+  </data>
+  <data name="ShopAddress" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="ShopPhone" xml:space="preserve">
+    <value>Téléphone</value>
+  </data>
+  <data name="ShopNif" xml:space="preserve">
+    <value>NIF</value>
+  </data>
+  <data name="ShopStat" xml:space="preserve">
+    <value>STAT</value>
+  </data>
+  <data name="OwnerUsername" xml:space="preserve">
+    <value>Identifiant du Propriétaire</value>
+  </data>
+  <data name="OwnerDisplayName" xml:space="preserve">
+    <value>Nom affiché</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Confirmer le mot de passe</value>
+  </data>
+  <data name="CreateOwner" xml:space="preserve">
+    <value>Créer le compte Propriétaire</value>
+  </data>
+  <data name="LoginTitle" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Nom d'utilisateur</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="SessionTitle" xml:space="preserve">
+    <value>Session ouverte</value>
+  </data>
+  <data name="LockScreen" xml:space="preserve">
+    <value>Verrouiller / Se déconnecter</value>
+  </data>
+  <data name="OwnerRole" xml:space="preserve">
+    <value>Propriétaire</value>
+  </data>
+  <data name="SellerRole" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="UserManagementTitle" xml:space="preserve">
+    <value>Gestion des comptes</value>
+  </data>
+  <data name="NewAccountUsername" xml:space="preserve">
+    <value>Identifiant du nouveau compte</value>
+  </data>
+  <data name="NewAccountDisplayName" xml:space="preserve">
+    <value>Nom affiché</value>
+  </data>
+  <data name="NewAccountPassword" xml:space="preserve">
+    <value>Mot de passe initial</value>
+  </data>
+  <data name="NewAccountRole" xml:space="preserve">
+    <value>Rôle</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Créer le compte</value>
+  </data>
+  <data name="SelectedAccount" xml:space="preserve">
+    <value>Compte sélectionné</value>
+  </data>
+  <data name="AccountRole" xml:space="preserve">
+    <value>Rôle du compte</value>
+  </data>
+  <data name="ApplyAccountRole" xml:space="preserve">
+    <value>Modifier le rôle</value>
+  </data>
+  <data name="TemporaryPassword" xml:space="preserve">
+    <value>Mot de passe temporaire</value>
+  </data>
+  <data name="ResetPassword" xml:space="preserve">
+    <value>Réinitialiser le mot de passe</value>
+  </data>
+  <data name="ConfirmDeactivation" xml:space="preserve">
+    <value>Je confirme la désactivation du compte sélectionné</value>
+  </data>
+  <data name="DeactivateAccount" xml:space="preserve">
+    <value>Désactiver le compte</value>
+  </data>
+  <data name="PasswordChangeRequiredTitle" xml:space="preserve">
+    <value>Changement obligatoire du mot de passe</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>Nouveau mot de passe</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Changer le mot de passe</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>Les mots de passe ne correspondent pas.</value>
+  </data>
+  <data name="ReferenceDataTitle" xml:space="preserve">
+    <value>Gestion des référentiels</value>
+  </data>
+  <data name="CategoriesTitle" xml:space="preserve">
+    <value>Catégories</value>
+  </data>
+  <data name="SizesTitle" xml:space="preserve">
+    <value>Tailles</value>
+  </data>
+  <data name="ColorsTitle" xml:space="preserve">
+    <value>Couleurs</value>
+  </data>
+  <data name="PaymentMethodsTitle" xml:space="preserve">
+    <value>Modes de paiement</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SizeScale" xml:space="preserve">
+    <value>Référentiel de tailles</value>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Libellé</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Ordre</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actif</value>
+  </data>
+  <data name="HexColor" xml:space="preserve">
+    <value>Couleur hexadécimale</value>
+  </data>
+  <data name="Cash" xml:space="preserve">
+    <value>Espèces</value>
+  </data>
+  <data name="ReferenceRequired" xml:space="preserve">
+    <value>Référence obligatoire</value>
+  </data>
+  <data name="NewItem" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="SaveItem" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="ProductCreationTitle" xml:space="preserve">
+    <value>Créer un produit</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Nom du produit</value>
+  </data>
+  <data name="ProductDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="ProductCategory" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="ProductGender" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="Men" xml:space="preserve">
+    <value>Homme</value>
+  </data>
+  <data name="Women" xml:space="preserve">
+    <value>Femme</value>
+  </data>
+  <data name="Unisex" xml:space="preserve">
+    <value>Unisexe</value>
+  </data>
+  <data name="SalePrice" xml:space="preserve">
+    <value>Prix de détail (Ar)</value>
+  </data>
+  <data name="WholesalePrice" xml:space="preserve">
+    <value>Prix de gros (Ar, dès 3 variantes identiques)</value>
+  </data>
+  <data name="WholesalePriceThreshold" xml:space="preserve">
+    <value>Le prix de gros s'applique à partir de 3 unités de la même variante.</value>
+  </data>
+  <data name="CostPrice" xml:space="preserve">
+    <value>Prix d'achat (Ar, facultatif)</value>
+  </data>
+  <data name="ProductImage" xml:space="preserve">
+    <value>Image du produit (recadrage carré centré)</value>
+  </data>
+  <data name="ChooseProductImage" xml:space="preserve">
+    <value>Choisir une image…</value>
+  </data>
+  <data name="ClearProductImage" xml:space="preserve">
+    <value>Retirer l'image</value>
+  </data>
+  <data name="ProductImageDialogTitle" xml:space="preserve">
+    <value>Choisir l'image du produit</value>
+  </data>
+  <data name="ProductImageFileFilter" xml:space="preserve">
+    <value>Images JPEG ou PNG|*.jpg;*.jpeg;*.png</value>
+  </data>
+  <data name="ProductImageInvalid" xml:space="preserve">
+    <value>L'image est illisible ou trop volumineuse. Choisissez un fichier JPEG ou PNG valide de moins de 20 Mo.</value>
+  </data>
+  <data name="ProductImageStorageFailed" xml:space="preserve">
+    <value>Impossible d'enregistrer l'image dans le dossier de données. Vérifiez l'espace disque et les autorisations.</value>
+  </data>
+  <data name="ChooseColors" xml:space="preserve">
+    <value>Couleurs disponibles</value>
+  </data>
+  <data name="ChooseSizes" xml:space="preserve">
+    <value>Tailles disponibles pour la catégorie</value>
+  </data>
+  <data name="CreateProduct" xml:space="preserve">
+    <value>Créer le produit et ses variantes</value>
+  </data>
+  <data name="ProductCreated" xml:space="preserve">
+    <value>Produit {0} créé avec {1} variante(s). Le stock initial est à zéro.</value>
+  </data>
+  <data name="ProductCatalogTitle" xml:space="preserve">
+    <value>Catalogue des produits</value>
+  </data>
+  <data name="PointOfSaleTitle" xml:space="preserve">
+    <value>Caisse</value>
+  </data>
+  <data name="PointOfSaleSearch" xml:space="preserve">
+    <value>Rechercher un produit ou scanner son code-barres, puis appuyer sur Entrée</value>
+  </data>
+  <data name="PointOfSaleEmpty" xml:space="preserve">
+    <value>Aucun produit ne correspond à cette recherche.</value>
+  </data>
+  <data name="PointOfSaleVariants" xml:space="preserve">
+    <value>Variantes disponibles</value>
+  </data>
+  <data name="PointOfSaleSelectVariant" xml:space="preserve">
+    <value>Sélectionnez une couleur et une taille</value>
+  </data>
+  <data name="PointOfSaleStock" xml:space="preserve">
+    <value>en stock</value>
+  </data>
+  <data name="PosCartTitle" xml:space="preserve">
+    <value>Panier</value>
+  </data>
+  <data name="PosCartAddSelected" xml:space="preserve">
+    <value>Ajouter la variante sélectionnée</value>
+  </data>
+  <data name="PosCartEmpty" xml:space="preserve">
+    <value>Le panier est vide.</value>
+  </data>
+  <data name="PosCartQuantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="PosCartDecrease" xml:space="preserve">
+    <value>Diminuer la quantité</value>
+  </data>
+  <data name="PosCartIncrease" xml:space="preserve">
+    <value>Augmenter la quantité</value>
+  </data>
+  <data name="PosCartRemove" xml:space="preserve">
+    <value>Retirer du panier</value>
+  </data>
+  <data name="PosCartLineDiscountPercent" xml:space="preserve">
+    <value>Remise ligne (points de base)</value>
+  </data>
+  <data name="PosCartLineDiscountAmount" xml:space="preserve">
+    <value>Remise ligne (Ar)</value>
+  </data>
+  <data name="PosCartGlobalDiscountPercent" xml:space="preserve">
+    <value>Remise panier (points de base)</value>
+  </data>
+  <data name="PosCartGlobalDiscountAmount" xml:space="preserve">
+    <value>Remise panier (Ar)</value>
+  </data>
+  <data name="PosCartSubtotal" xml:space="preserve">
+    <value>Sous-total</value>
+  </data>
+  <data name="PosCartDiscountTotal" xml:space="preserve">
+    <value>Remises totales</value>
+  </data>
+  <data name="PosCartTotal" xml:space="preserve">
+    <value>Total à payer</value>
+  </data>
+  <data name="PosCartClear" xml:space="preserve">
+    <value>Vider le panier</value>
+  </data>
+  <data name="PosCartStockLimit" xml:space="preserve">
+    <value>La quantité demandée dépasse le stock disponible.</value>
+  </data>
+  <data name="PosCartDiscountBasisPointsHelp" xml:space="preserve">
+    <value>Pourcentage en points de base : 100 points = 1 %.</value>
+  </data>
+  <data name="PosCartMinimumQuantity" xml:space="preserve">
+    <value>La quantité minimale est une unité.</value>
+  </data>
+  <data name="PaymentTitle" xml:space="preserve">
+    <value>Encaisser</value>
+  </data>
+  <data name="PaymentTotal" xml:space="preserve">
+    <value>Total à régler</value>
+  </data>
+  <data name="PaymentRemaining" xml:space="preserve">
+    <value>Reste à affecter</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Mode de paiement</value>
+  </data>
+  <data name="PaymentAllocated" xml:space="preserve">
+    <value>Montant affecté (Ar)</value>
+  </data>
+  <data name="PaymentTendered" xml:space="preserve">
+    <value>Montant remis (Ar)</value>
+  </data>
+  <data name="PaymentReference" xml:space="preserve">
+    <value>Référence</value>
+  </data>
+  <data name="PaymentChange" xml:space="preserve">
+    <value>Monnaie</value>
+  </data>
+  <data name="PaymentAdd" xml:space="preserve">
+    <value>Ajouter un paiement</value>
+  </data>
+  <data name="PaymentRemove" xml:space="preserve">
+    <value>Retirer le paiement</value>
+  </data>
+  <data name="PaymentConfirm" xml:space="preserve">
+    <value>Valider le paiement</value>
+  </data>
+  <data name="PaymentNoMethods" xml:space="preserve">
+    <value>Aucun mode de paiement actif n'est disponible.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="CashOpenTitle" xml:space="preserve">
+    <value>Ouvrir la caisse</value>
+  </data>
+  <data name="CashOpenStatus" xml:space="preserve">
+    <value>Session de caisse ouverte</value>
+  </data>
+  <data name="CashOpeningFloat" xml:space="preserve">
+    <value>Fond de caisse (Ar)</value>
+  </data>
+  <data name="CashOpen" xml:space="preserve">
+    <value>Ouvrir la session</value>
+  </data>
+  <data name="CashOpenSuccess" xml:space="preserve">
+    <value>La session de caisse est ouverte.</value>
+  </data>
+  <data name="CashSessionRequired" xml:space="preserve">
+    <value>Ouvrez la caisse avant de vendre.</value>
+  </data>
+  <data name="CashPreviousDaySessionRequired" xml:space="preserve">
+    <value>La session de la veille doit être clôturée avant d'ouvrir la caisse du jour. Les ventes restent bloquées.</value>
+  </data>
+  <data name="CashCloseTitle" xml:space="preserve">
+    <value>Clôturer la caisse</value>
+  </data>
+  <data name="CashCountPrompt" xml:space="preserve">
+    <value>Comptez les billets et pièces, puis saisissez le total des espèces comptées.</value>
+  </data>
+  <data name="CashCounted" xml:space="preserve">
+    <value>Espèces comptées (Ar)</value>
+  </data>
+  <data name="CashFloatLeft" xml:space="preserve">
+    <value>Fond laissé pour demain (Ar)</value>
+  </data>
+  <data name="CashVarianceReason" xml:space="preserve">
+    <value>Motif de l'écart (obligatoire si l'écart est différent de zéro)</value>
+  </data>
+  <data name="CashCloseCalculate" xml:space="preserve">
+    <value>Calculer l'écart</value>
+  </data>
+  <data name="CashCloseConfirm" xml:space="preserve">
+    <value>Confirmer la clôture</value>
+  </data>
+  <data name="CashCloseExpected" xml:space="preserve">
+    <value>Espèces attendues</value>
+  </data>
+  <data name="CashCloseVariance" xml:space="preserve">
+    <value>Écart</value>
+  </data>
+  <data name="CashRemittanceAmount" xml:space="preserve">
+    <value>À remettre</value>
+  </data>
+  <data name="CashRemittancePendingTitle" xml:space="preserve">
+    <value>Remises en attente</value>
+  </data>
+  <data name="CashRemittanceConfirm" xml:space="preserve">
+    <value>Confirmer la réception</value>
+  </data>
+  <data name="CashRemittanceConfirmSuccess" xml:space="preserve">
+    <value>La réception de la remise est confirmée.</value>
+  </data>
+  <data name="CashSessionHistoryTitle" xml:space="preserve">
+    <value>Caisses et remises</value>
+  </data>
+  <data name="CashSessionHistoryPage" xml:space="preserve">
+    <value>Page {0} sur {1} — {2} session(s)</value>
+  </data>
+  <data name="CashSessionHistorySession" xml:space="preserve">
+    <value>N° session</value>
+  </data>
+  <data name="CashSessionHistorySellerFilter" xml:space="preserve">
+    <value>Filtrer par vendeur (vide = tous)</value>
+  </data>
+  <data name="CashSessionHistoryEmpty" xml:space="preserve">
+    <value>Aucune session pour ces filtres.</value>
+  </data>
+  <data name="CashSessionHistorySearch" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="CashSessionHistoryClearFilters" xml:space="preserve">
+    <value>Effacer les filtres</value>
+  </data>
+  <data name="CashSessionHistoryPrevious" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="CashSessionHistoryNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="CashSessionHistoryState" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="CashSessionHistoryOpen" xml:space="preserve">
+    <value>Ouverte</value>
+  </data>
+  <data name="CashSessionHistoryClosed" xml:space="preserve">
+    <value>Clôturée</value>
+  </data>
+  <data name="CashSessionHistoryOpeningFloat" xml:space="preserve">
+    <value>Fond d'ouverture (Ar)</value>
+  </data>
+  <data name="CashSessionHistoryExpected" xml:space="preserve">
+    <value>Attendu (Ar)</value>
+  </data>
+  <data name="CashSessionHistoryCounted" xml:space="preserve">
+    <value>Compté (Ar)</value>
+  </data>
+  <data name="CashSessionHistoryVariance" xml:space="preserve">
+    <value>Écart (Ar)</value>
+  </data>
+  <data name="CashSessionHistoryReason" xml:space="preserve">
+    <value>Motif de l'écart</value>
+  </data>
+  <data name="CashSessionHistoryFloatLeft" xml:space="preserve">
+    <value>Fond laissé (Ar)</value>
+  </data>
+  <data name="CashSessionHistoryRemittance" xml:space="preserve">
+    <value>À remettre (Ar)</value>
+  </data>
+  <data name="CashSessionHistoryRemittanceState" xml:space="preserve">
+    <value>Réception</value>
+  </data>
+  <data name="CashSessionHistoryNoRemittance" xml:space="preserve">
+    <value>Aucune remise</value>
+  </data>
+  <data name="CashSessionHistoryRemittancePending" xml:space="preserve">
+    <value>En attente</value>
+  </data>
+  <data name="CashSessionHistoryRemittanceConfirmed" xml:space="preserve">
+    <value>Reçue</value>
+  </data>
+  <data name="CashSessionHistoryConfirmedBy" xml:space="preserve">
+    <value>Confirmée par</value>
+  </data>
+  <data name="CashSessionHistoryReceivedAt" xml:space="preserve">
+    <value>Reçue le (UTC)</value>
+  </data>
+  <data name="CashCloseSuccess" xml:space="preserve">
+    <value>La session de caisse est clôturée.</value>
+  </data>
+  <data name="CashMovementTitle" xml:space="preserve">
+    <value>Mouvement de caisse</value>
+  </data>
+  <data name="CashMovementAmount" xml:space="preserve">
+    <value>Montant en espèces (Ar)</value>
+  </data>
+  <data name="CashMovementReason" xml:space="preserve">
+    <value>Motif obligatoire (5 à 250 caractères)</value>
+  </data>
+  <data name="CashMovementExpense" xml:space="preserve">
+    <value>Enregistrer une dépense</value>
+  </data>
+  <data name="CashMovementWithdrawal" xml:space="preserve">
+    <value>Enregistrer un retrait</value>
+  </data>
+  <data name="CashMovementDeposit" xml:space="preserve">
+    <value>Enregistrer un dépôt</value>
+  </data>
+  <data name="CashMovementSuccess" xml:space="preserve">
+    <value>Le mouvement de caisse est enregistré.</value>
+  </data>
+  <data name="CashBanknoteCount" xml:space="preserve">
+    <value>Nombre de billets</value>
+  </data>
+  <data name="CashDenominationTotal" xml:space="preserve">
+    <value>Total des espèces comptées</value>
+  </data>
+  <data name="CashDenominationInvalid" xml:space="preserve">
+    <value>Vérifiez le nombre de billets saisi pour chaque coupure.</value>
+  </data>
+  <data name="CashRemittanceSlipTitle" xml:space="preserve">
+    <value>BORDEREAU DE REMISE DE CAISSE</value>
+  </data>
+  <data name="CashSlipDate" xml:space="preserve">
+    <value>Date métier</value>
+  </data>
+  <data name="CashSlipSession" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="CashSlipSeller" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="CashSlipOpeningFloat" xml:space="preserve">
+    <value>Fond d'ouverture</value>
+  </data>
+  <data name="CashSlipExpected" xml:space="preserve">
+    <value>Espèces attendues</value>
+  </data>
+  <data name="CashSlipCounted" xml:space="preserve">
+    <value>Espèces comptées</value>
+  </data>
+  <data name="CashSlipVariance" xml:space="preserve">
+    <value>Écart</value>
+  </data>
+  <data name="CashSlipVarianceReason" xml:space="preserve">
+    <value>Motif de l'écart</value>
+  </data>
+  <data name="CashSlipFloatLeft" xml:space="preserve">
+    <value>Fond laissé</value>
+  </data>
+  <data name="CashSlipRemittance" xml:space="preserve">
+    <value>À remettre</value>
+  </data>
+  <data name="CashSlipTickets" xml:space="preserve">
+    <value>Tickets de la session</value>
+  </data>
+  <data name="CashSlipNoTickets" xml:space="preserve">
+    <value>Aucun ticket</value>
+  </data>
+  <data name="CashSlipSellerSignature" xml:space="preserve">
+    <value>Signature du vendeur</value>
+  </data>
+  <data name="CashSlipOwnerSignature" xml:space="preserve">
+    <value>Signature du propriétaire</value>
+  </data>
+  <data name="CashSlipSignatureLine" xml:space="preserve">
+    <value>________________________</value>
+  </data>
+  <data name="CashRemittancePrint" xml:space="preserve">
+    <value>Imprimer le bordereau</value>
+  </data>
+  <data name="CashJournalTitle" xml:space="preserve">
+    <value>Journal de la caisse du jour</value>
+  </data>
+  <data name="CashJournalNoSession" xml:space="preserve">
+    <value>Aucune session de caisse ouverte pour aujourd'hui.</value>
+  </data>
+  <data name="CashJournalCompletedCount" xml:space="preserve">
+    <value>Ventes validées</value>
+  </data>
+  <data name="CashJournalCancelledCount" xml:space="preserve">
+    <value>Ventes annulées</value>
+  </data>
+  <data name="CashJournalSalesTotal" xml:space="preserve">
+    <value>Total des ventes validées</value>
+  </data>
+  <data name="CashJournalOpeningFloat" xml:space="preserve">
+    <value>Fond d'ouverture</value>
+  </data>
+  <data name="CashJournalCashSales" xml:space="preserve">
+    <value>Espèces conservées sur les ventes</value>
+  </data>
+  <data name="CashJournalOtherPayments" xml:space="preserve">
+    <value>Autres encaissements</value>
+  </data>
+  <data name="CashJournalMovements" xml:space="preserve">
+    <value>Mouvements de caisse</value>
+  </data>
+  <data name="CashJournalExpected" xml:space="preserve">
+    <value>Espèces attendues en caisse</value>
+  </data>
+  <data name="CashJournalTicket" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="CashJournalDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="CashJournalSaleTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="CashJournalCashRetained" xml:space="preserve">
+    <value>Espèces à remettre</value>
+  </data>
+  <data name="CashJournalCashCumulative" xml:space="preserve">
+    <value>Cumul espèces</value>
+  </data>
+  <data name="CashJournalStatusCompleted" xml:space="preserve">
+    <value>Validée</value>
+  </data>
+  <data name="CashJournalStatusCancelled" xml:space="preserve">
+    <value>Annulée</value>
+  </data>
+  <data name="CheckoutStart" xml:space="preserve">
+    <value>Encaisser (F12)</value>
+  </data>
+  <data name="HoldCart" xml:space="preserve">
+    <value>Mettre en attente</value>
+  </data>
+  <data name="ResumeCart" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="HeldCartsTitle" xml:space="preserve">
+    <value>Paniers en attente</value>
+  </data>
+  <data name="HeldCartLabel" xml:space="preserve">
+    <value>Panier du</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Historique des ventes</value>
+  </data>
+  <data name="HistoryTicketFilter" xml:space="preserve">
+    <value>Numéro de ticket</value>
+  </data>
+  <data name="HistoryFromDate" xml:space="preserve">
+    <value>Du</value>
+  </data>
+  <data name="HistoryToDate" xml:space="preserve">
+    <value>Au</value>
+  </data>
+  <data name="HistorySeller" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="HistoryRefresh" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="HistoryDetail" xml:space="preserve">
+    <value>Détail</value>
+  </data>
+  <data name="HistoryCancelSale" xml:space="preserve">
+    <value>Annuler la vente</value>
+  </data>
+  <data name="CancellationReason" xml:space="preserve">
+    <value>Motif obligatoire (5 à 250 caractères)</value>
+  </data>
+  <data name="RefundMethod" xml:space="preserve">
+    <value>Mode de remboursement</value>
+  </data>
+  <data name="HistoryStatus" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="TicketNumber" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="HistoryDate" xml:space="preserve">
+    <value>Date métier</value>
+  </data>
+  <data name="HistorySellerName" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="HistoryTotal" xml:space="preserve">
+    <value>Total (Ar)</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Aucune vente pour ces filtres.</value>
+  </data>
+  <data name="SaleCompleted" xml:space="preserve">
+    <value>Vente enregistrée, ticket</value>
+  </data>
+  <data name="ReprintCurrentTicket" xml:space="preserve">
+    <value>Réimprimer le ticket courant</value>
+  </data>
+  <data name="ReceiptPrintFailed" xml:space="preserve">
+    <value>Vente enregistrée, mais l'impression du ticket a échoué</value>
+  </data>
+  <data name="ReceiptTelephone" xml:space="preserve">
+    <value>Tél.</value>
+  </data>
+  <data name="ReceiptNif" xml:space="preserve">
+    <value>NIF</value>
+  </data>
+  <data name="ReceiptStat" xml:space="preserve">
+    <value>STAT</value>
+  </data>
+  <data name="ReceiptTicket" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="ReceiptSeller" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="ReceiptSubtotal" xml:space="preserve">
+    <value>Sous-total</value>
+  </data>
+  <data name="ReceiptDiscount" xml:space="preserve">
+    <value>Remise</value>
+  </data>
+  <data name="ReceiptTotal" xml:space="preserve">
+    <value>TOTAL</value>
+  </data>
+  <data name="ReceiptChange" xml:space="preserve">
+    <value>Rendu</value>
+  </data>
+  <data name="ReceiptReference" xml:space="preserve">
+    <value>Réf.</value>
+  </data>
+  <data name="SaleCancelled" xml:space="preserve">
+    <value>Vente annulée et stock remis.</value>
+  </data>
+  <data name="ConfirmSaleCancellation" xml:space="preserve">
+    <value>Confirmer l'annulation et le remboursement de cette vente ?</value>
+  </data>
+  <data name="HistoryClear" xml:space="preserve">
+    <value>Effacer les filtres</value>
+  </data>
+  <data name="HeldCartEmpty" xml:space="preserve">
+    <value>Aucun panier en attente.</value>
+  </data>
+  <data name="CatalogSearch" xml:space="preserve">
+    <value>Rechercher par nom, code, SKU ou code-barres</value>
+  </data>
+  <data name="CatalogCategoryFilter" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="CatalogColorFilter" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="CatalogSizeFilter" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="CatalogGenderFilter" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="CatalogLowStockOnly" xml:space="preserve">
+    <value>Stock bas uniquement</value>
+  </data>
+  <data name="CatalogClearFilters" xml:space="preserve">
+    <value>Effacer les filtres</value>
+  </data>
+  <data name="CatalogStock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="CatalogVariants" xml:space="preserve">
+    <value>Variantes</value>
+  </data>
+  <data name="CatalogPageStatus" xml:space="preserve">
+    <value>Page {0} sur {1} — {2} produit(s)</value>
+  </data>
+  <data name="CatalogPreviousPage" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="CatalogNextPage" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="CatalogEmpty" xml:space="preserve">
+    <value>Aucun produit ne correspond à ces critères.</value>
+  </data>
+  <data name="CatalogProductVariantsTitle" xml:space="preserve">
+    <value>Variantes actives du produit sélectionné</value>
+  </data>
+  <data name="CatalogVariantIdentity" xml:space="preserve">
+    <value>Couleur · taille</value>
+  </data>
+  <data name="CatalogVariantSku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="CatalogVariantBarcode" xml:space="preserve">
+    <value>Code-barres</value>
+  </data>
+  <data name="CatalogVariantStock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="CatalogConfirmDeactivation" xml:space="preserve">
+    <value>Je confirme la désactivation (historique conservé)</value>
+  </data>
+  <data name="CatalogDeactivateProduct" xml:space="preserve">
+    <value>Désactiver le produit et ses variantes</value>
+  </data>
+  <data name="CatalogDeactivateVariant" xml:space="preserve">
+    <value>Désactiver la variante sélectionnée</value>
+  </data>
+  <data name="CatalogProductDeactivated" xml:space="preserve">
+    <value>Produit et variantes désactivés ; leur historique est conservé.</value>
+  </data>
+  <data name="CatalogVariantDeactivated" xml:space="preserve">
+    <value>Variante désactivée ; son historique est conservé.</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Gestion du stock</value>
+  </data>
+  <data name="InventoryLowStockOnly" xml:space="preserve">
+    <value>Afficher uniquement les stocks bas</value>
+  </data>
+  <data name="InventoryVariant" xml:space="preserve">
+    <value>Produit / référence</value>
+  </data>
+  <data name="InventoryColor" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="InventorySize" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="InventoryQuantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="InventoryReorderLevel" xml:space="preserve">
+    <value>Seuil bas</value>
+  </data>
+  <data name="InventoryReceiveTitle" xml:space="preserve">
+    <value>Réceptionner du stock</value>
+  </data>
+  <data name="InventoryAdjustmentTitle" xml:space="preserve">
+    <value>Ajuster le stock (+ ou −)</value>
+  </data>
+  <data name="InventoryMovementQuantity" xml:space="preserve">
+    <value>Quantité positive pour une réception, signée pour un ajustement</value>
+  </data>
+  <data name="InventoryUnitCost" xml:space="preserve">
+    <value>Coût unitaire (Ar, facultatif)</value>
+  </data>
+  <data name="InventoryReason" xml:space="preserve">
+    <value>Motif (obligatoire pour un ajustement)</value>
+  </data>
+  <data name="InventoryReceive" xml:space="preserve">
+    <value>Enregistrer la réception</value>
+  </data>
+  <data name="InventoryAdjust" xml:space="preserve">
+    <value>Enregistrer l'ajustement</value>
+  </data>
+  <data name="InventoryHistory" xml:space="preserve">
+    <value>Historique de la variante</value>
+  </data>
+  <data name="InventoryMovementDate" xml:space="preserve">
+    <value>Date métier</value>
+  </data>
+  <data name="InventoryMovementType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="InventoryMovementDelta" xml:space="preserve">
+    <value>Variation</value>
+  </data>
+  <data name="InventoryMovementUser" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="InventoryPageStatus" xml:space="preserve">
+    <value>Page {0} sur {1}</value>
+  </data>
+  <data name="InventoryPreviousPage" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="InventoryNextPage" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="InventoryMovementSaved" xml:space="preserve">
+    <value>Mouvement de {0} unité(s) enregistré.</value>
+  </data>
+  <data name="InventoryTypeInitial" xml:space="preserve">
+    <value>Stock initial</value>
+  </data>
+  <data name="InventoryTypeReceipt" xml:space="preserve">
+    <value>Réception</value>
+  </data>
+  <data name="InventoryTypeSale" xml:space="preserve">
+    <value>Vente</value>
+  </data>
+  <data name="InventoryTypeSaleCancellation" xml:space="preserve">
+    <value>Annulation de vente</value>
+  </data>
+  <data name="InventoryTypeAdjustment" xml:space="preserve">
+    <value>Ajustement</value>
+  </data>
+  <data name="InventoryTypeReturn" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="PrinterSettingsTitle" xml:space="preserve">
+    <value>Configuration de l'imprimante de tickets</value>
+  </data>
+  <data name="PrinterSettingsName" xml:space="preserve">
+    <value>Imprimante installée</value>
+  </data>
+  <data name="PrinterSettingsColumns" xml:space="preserve">
+    <value>Largeur du ticket (caractères)</value>
+  </data>
+  <data name="PrinterSettingsCodePage" xml:space="preserve">
+    <value>Page de codes ESC/POS (selon le modèle)</value>
+  </data>
+  <data name="PrinterSettingsEncoding" xml:space="preserve">
+    <value>Encodage du texte</value>
+  </data>
+  <data name="PrinterSettingsSave" xml:space="preserve">
+    <value>Enregistrer les paramètres</value>
+  </data>
+  <data name="PrinterSettingsSaved" xml:space="preserve">
+    <value>Les paramètres de l'imprimante sont enregistrés.</value>
+  </data>
+  <data name="PrinterTestTitle" xml:space="preserve">
+    <value>TEST D'IMPRESSION U-TECH</value>
+  </data>
+  <data name="PrinterTestAccents" xml:space="preserve">
+    <value>é è à ç ù ô œ €</value>
+  </data>
+  <data name="PrinterTestBarcode" xml:space="preserve">
+    <value>Code-barres EAN-13</value>
+  </data>
+  <data name="PrinterSettingsTest" xml:space="preserve">
+    <value>Imprimer la page de test</value>
+  </data>
+  <data name="PrinterTestSent" xml:space="preserve">
+    <value>La page de test a été envoyée à l'imprimante.</value>
+  </data>
+</root>

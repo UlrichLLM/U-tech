@@ -1,0 +1,9 @@
+T:System.Net.Http.HttpClient;Application 100% hors ligne : aucun appel réseau
+T:System.Net.WebClient;Application 100% hors ligne : aucun appel réseau
+T:System.Net.Sockets.TcpClient;Réseau interdit (ajouter un ADR pour l'impression réseau V2)
+P:System.DateTime.Now;Utiliser IBusinessClock / TimeProvider
+P:System.DateTime.UtcNow;Utiliser IBusinessClock / TimeProvider
+P:System.DateTime.Today;Utiliser IBusinessClock.Today
+P:System.DateTimeOffset.Now;Utiliser IBusinessClock / TimeProvider
+P:System.DateTimeOffset.UtcNow;Utiliser IBusinessClock / TimeProvider
+M:System.Threading.Thread.Sleep(System.Int32);Interdit : attendre via des tâches/horloge injectée

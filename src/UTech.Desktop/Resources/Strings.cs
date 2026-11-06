@@ -1,0 +1,660 @@
+using System.Globalization;
+using System.Resources;
+
+namespace UTech.Desktop.Resources;
+
+public static class Strings
+{
+    private static readonly ResourceManager ResourceManager = new(
+        "UTech.Desktop.Resources.Strings",
+        typeof(Strings).Assembly);
+
+    public static string ApplicationName => GetString(nameof(ApplicationName));
+
+    public static string AnotherInstanceRunning => GetString(nameof(AnotherInstanceRunning));
+
+    public static string StartupFailed => GetString(nameof(StartupFailed));
+
+    public static string UnexpectedError => GetString(nameof(UnexpectedError));
+
+    public static string SetupTitle => GetString(nameof(SetupTitle));
+
+    public static string ShopName => GetString(nameof(ShopName));
+
+    public static string ShopAddress => GetString(nameof(ShopAddress));
+
+    public static string ShopPhone => GetString(nameof(ShopPhone));
+
+    public static string ShopNif => GetString(nameof(ShopNif));
+
+    public static string ShopStat => GetString(nameof(ShopStat));
+
+    public static string OwnerUsername => GetString(nameof(OwnerUsername));
+
+    public static string OwnerDisplayName => GetString(nameof(OwnerDisplayName));
+
+    public static string Password => GetString(nameof(Password));
+
+    public static string ConfirmPassword => GetString(nameof(ConfirmPassword));
+
+    public static string CreateOwner => GetString(nameof(CreateOwner));
+
+    public static string LoginTitle => GetString(nameof(LoginTitle));
+
+    public static string Username => GetString(nameof(Username));
+
+    public static string SignIn => GetString(nameof(SignIn));
+
+    public static string SessionTitle => GetString(nameof(SessionTitle));
+
+    public static string LockScreen => GetString(nameof(LockScreen));
+
+    public static string OwnerRole => GetString(nameof(OwnerRole));
+
+    public static string SellerRole => GetString(nameof(SellerRole));
+
+    public static string UserManagementTitle => GetString(nameof(UserManagementTitle));
+
+    public static string NewAccountUsername => GetString(nameof(NewAccountUsername));
+
+    public static string NewAccountDisplayName => GetString(nameof(NewAccountDisplayName));
+
+    public static string NewAccountPassword => GetString(nameof(NewAccountPassword));
+
+    public static string NewAccountRole => GetString(nameof(NewAccountRole));
+
+    public static string CreateAccount => GetString(nameof(CreateAccount));
+
+    public static string SelectedAccount => GetString(nameof(SelectedAccount));
+
+    public static string AccountRole => GetString(nameof(AccountRole));
+
+    public static string ApplyAccountRole => GetString(nameof(ApplyAccountRole));
+
+    public static string TemporaryPassword => GetString(nameof(TemporaryPassword));
+
+    public static string ResetPassword => GetString(nameof(ResetPassword));
+
+    public static string ConfirmDeactivation => GetString(nameof(ConfirmDeactivation));
+
+    public static string DeactivateAccount => GetString(nameof(DeactivateAccount));
+
+    public static string PasswordChangeRequiredTitle => GetString(nameof(PasswordChangeRequiredTitle));
+
+    public static string NewPassword => GetString(nameof(NewPassword));
+
+    public static string ChangePassword => GetString(nameof(ChangePassword));
+
+    public static string PasswordMismatch => GetString(nameof(PasswordMismatch));
+
+    public static string ReferenceDataTitle => GetString(nameof(ReferenceDataTitle));
+
+    public static string CategoriesTitle => GetString(nameof(CategoriesTitle));
+
+    public static string SizesTitle => GetString(nameof(SizesTitle));
+
+    public static string ColorsTitle => GetString(nameof(ColorsTitle));
+
+    public static string PaymentMethodsTitle => GetString(nameof(PaymentMethodsTitle));
+
+    public static string Code => GetString(nameof(Code));
+
+    public static string Name => GetString(nameof(Name));
+
+    public static string SizeScale => GetString(nameof(SizeScale));
+
+    public static string Label => GetString(nameof(Label));
+
+    public static string Order => GetString(nameof(Order));
+
+    public static string Active => GetString(nameof(Active));
+
+    public static string HexColor => GetString(nameof(HexColor));
+
+    public static string Cash => GetString(nameof(Cash));
+
+    public static string ReferenceRequired => GetString(nameof(ReferenceRequired));
+
+    public static string NewItem => GetString(nameof(NewItem));
+
+    public static string SaveItem => GetString(nameof(SaveItem));
+
+    public static string ProductCreationTitle => GetString(nameof(ProductCreationTitle));
+
+    public static string ProductName => GetString(nameof(ProductName));
+
+    public static string ProductDescription => GetString(nameof(ProductDescription));
+
+    public static string ProductCategory => GetString(nameof(ProductCategory));
+
+    public static string ProductGender => GetString(nameof(ProductGender));
+
+    public static string Men => GetString(nameof(Men));
+
+    public static string Women => GetString(nameof(Women));
+
+    public static string Unisex => GetString(nameof(Unisex));
+
+    public static string SalePrice => GetString(nameof(SalePrice));
+
+    public static string WholesalePrice => GetString(nameof(WholesalePrice));
+
+    public static string WholesalePriceThreshold => GetString(nameof(WholesalePriceThreshold));
+
+    public static string CostPrice => GetString(nameof(CostPrice));
+
+    public static string ProductImage => GetString(nameof(ProductImage));
+
+    public static string ChooseProductImage => GetString(nameof(ChooseProductImage));
+
+    public static string ClearProductImage => GetString(nameof(ClearProductImage));
+
+    public static string ProductImageDialogTitle => GetString(nameof(ProductImageDialogTitle));
+
+    public static string ProductImageFileFilter => GetString(nameof(ProductImageFileFilter));
+
+    public static string ProductImageInvalid => GetString(nameof(ProductImageInvalid));
+
+    public static string ProductImageStorageFailed => GetString(nameof(ProductImageStorageFailed));
+
+    public static string ChooseColors => GetString(nameof(ChooseColors));
+
+    public static string ChooseSizes => GetString(nameof(ChooseSizes));
+
+    public static string CreateProduct => GetString(nameof(CreateProduct));
+
+    public static string ProductCreated => GetString(nameof(ProductCreated));
+
+    public static string ProductCatalogTitle => GetString(nameof(ProductCatalogTitle));
+
+    public static string PointOfSaleTitle => GetString(nameof(PointOfSaleTitle));
+
+    public static string PointOfSaleSearch => GetString(nameof(PointOfSaleSearch));
+
+    public static string PointOfSaleEmpty => GetString(nameof(PointOfSaleEmpty));
+
+    public static string PointOfSaleVariants => GetString(nameof(PointOfSaleVariants));
+
+    public static string PointOfSaleSelectVariant => GetString(nameof(PointOfSaleSelectVariant));
+
+    public static string PointOfSaleStock => GetString(nameof(PointOfSaleStock));
+
+    public static string PosCartTitle => GetString(nameof(PosCartTitle));
+
+    public static string PosCartAddSelected => GetString(nameof(PosCartAddSelected));
+
+    public static string PosCartEmpty => GetString(nameof(PosCartEmpty));
+
+    public static string PosCartQuantity => GetString(nameof(PosCartQuantity));
+
+    public static string PosCartDecrease => GetString(nameof(PosCartDecrease));
+
+    public static string PosCartIncrease => GetString(nameof(PosCartIncrease));
+
+    public static string PosCartRemove => GetString(nameof(PosCartRemove));
+
+    public static string PosCartLineDiscountPercent => GetString(nameof(PosCartLineDiscountPercent));
+
+    public static string PosCartLineDiscountAmount => GetString(nameof(PosCartLineDiscountAmount));
+
+    public static string PosCartGlobalDiscountPercent => GetString(nameof(PosCartGlobalDiscountPercent));
+
+    public static string PosCartGlobalDiscountAmount => GetString(nameof(PosCartGlobalDiscountAmount));
+
+    public static string PosCartSubtotal => GetString(nameof(PosCartSubtotal));
+
+    public static string PosCartDiscountTotal => GetString(nameof(PosCartDiscountTotal));
+
+    public static string PosCartTotal => GetString(nameof(PosCartTotal));
+
+    public static string PosCartClear => GetString(nameof(PosCartClear));
+
+    public static string PosCartStockLimit => GetString(nameof(PosCartStockLimit));
+
+    public static string PosCartDiscountBasisPointsHelp => GetString(nameof(PosCartDiscountBasisPointsHelp));
+
+    public static string PosCartMinimumQuantity => GetString(nameof(PosCartMinimumQuantity));
+
+    public static string PaymentTitle => GetString(nameof(PaymentTitle));
+
+    public static string PaymentTotal => GetString(nameof(PaymentTotal));
+
+    public static string PaymentRemaining => GetString(nameof(PaymentRemaining));
+
+    public static string PaymentMethod => GetString(nameof(PaymentMethod));
+
+    public static string PaymentAllocated => GetString(nameof(PaymentAllocated));
+
+    public static string PaymentTendered => GetString(nameof(PaymentTendered));
+
+    public static string PaymentReference => GetString(nameof(PaymentReference));
+
+    public static string PaymentChange => GetString(nameof(PaymentChange));
+
+    public static string PaymentAdd => GetString(nameof(PaymentAdd));
+
+    public static string PaymentRemove => GetString(nameof(PaymentRemove));
+
+    public static string PaymentConfirm => GetString(nameof(PaymentConfirm));
+
+    public static string PaymentNoMethods => GetString(nameof(PaymentNoMethods));
+
+    public static string Cancel => GetString(nameof(Cancel));
+
+    public static string CashOpenTitle => GetString(nameof(CashOpenTitle));
+
+    public static string CashOpenStatus => GetString(nameof(CashOpenStatus));
+
+    public static string CashOpeningFloat => GetString(nameof(CashOpeningFloat));
+
+    public static string CashOpen => GetString(nameof(CashOpen));
+
+    public static string CashOpenSuccess => GetString(nameof(CashOpenSuccess));
+
+    public static string CashSessionRequired => GetString(nameof(CashSessionRequired));
+
+    public static string CashPreviousDaySessionRequired =>
+        GetString(nameof(CashPreviousDaySessionRequired));
+
+    public static string CashCloseTitle => GetString(nameof(CashCloseTitle));
+
+    public static string CashCountPrompt => GetString(nameof(CashCountPrompt));
+
+    public static string CashCounted => GetString(nameof(CashCounted));
+
+    public static string CashFloatLeft => GetString(nameof(CashFloatLeft));
+
+    public static string CashVarianceReason => GetString(nameof(CashVarianceReason));
+
+    public static string CashCloseCalculate => GetString(nameof(CashCloseCalculate));
+
+    public static string CashCloseConfirm => GetString(nameof(CashCloseConfirm));
+
+    public static string CashCloseExpected => GetString(nameof(CashCloseExpected));
+
+    public static string CashCloseVariance => GetString(nameof(CashCloseVariance));
+
+    public static string CashRemittanceAmount => GetString(nameof(CashRemittanceAmount));
+
+    public static string CashRemittancePendingTitle =>
+        GetString(nameof(CashRemittancePendingTitle));
+
+    public static string CashRemittanceConfirm =>
+        GetString(nameof(CashRemittanceConfirm));
+
+    public static string CashRemittanceConfirmSuccess =>
+        GetString(nameof(CashRemittanceConfirmSuccess));
+
+    public static string CashSessionHistoryTitle =>
+        GetString(nameof(CashSessionHistoryTitle));
+
+    public static string CashSessionHistoryPage =>
+        GetString(nameof(CashSessionHistoryPage));
+
+    public static string CashSessionHistorySession =>
+        GetString(nameof(CashSessionHistorySession));
+
+    public static string CashSessionHistorySellerFilter =>
+        GetString(nameof(CashSessionHistorySellerFilter));
+
+    public static string CashSessionHistoryEmpty =>
+        GetString(nameof(CashSessionHistoryEmpty));
+
+    public static string CashSessionHistorySearch =>
+        GetString(nameof(CashSessionHistorySearch));
+
+    public static string CashSessionHistoryClearFilters =>
+        GetString(nameof(CashSessionHistoryClearFilters));
+
+    public static string CashSessionHistoryPrevious =>
+        GetString(nameof(CashSessionHistoryPrevious));
+
+    public static string CashSessionHistoryNext =>
+        GetString(nameof(CashSessionHistoryNext));
+
+    public static string CashSessionHistoryState =>
+        GetString(nameof(CashSessionHistoryState));
+
+    public static string CashSessionHistoryOpen =>
+        GetString(nameof(CashSessionHistoryOpen));
+
+    public static string CashSessionHistoryClosed =>
+        GetString(nameof(CashSessionHistoryClosed));
+
+    public static string CashSessionHistoryOpeningFloat =>
+        GetString(nameof(CashSessionHistoryOpeningFloat));
+
+    public static string CashSessionHistoryExpected =>
+        GetString(nameof(CashSessionHistoryExpected));
+
+    public static string CashSessionHistoryCounted =>
+        GetString(nameof(CashSessionHistoryCounted));
+
+    public static string CashSessionHistoryVariance =>
+        GetString(nameof(CashSessionHistoryVariance));
+
+    public static string CashSessionHistoryReason =>
+        GetString(nameof(CashSessionHistoryReason));
+
+    public static string CashSessionHistoryFloatLeft =>
+        GetString(nameof(CashSessionHistoryFloatLeft));
+
+    public static string CashSessionHistoryRemittance =>
+        GetString(nameof(CashSessionHistoryRemittance));
+
+    public static string CashSessionHistoryRemittanceState =>
+        GetString(nameof(CashSessionHistoryRemittanceState));
+
+    public static string CashSessionHistoryNoRemittance =>
+        GetString(nameof(CashSessionHistoryNoRemittance));
+
+    public static string CashSessionHistoryRemittancePending =>
+        GetString(nameof(CashSessionHistoryRemittancePending));
+
+    public static string CashSessionHistoryRemittanceConfirmed =>
+        GetString(nameof(CashSessionHistoryRemittanceConfirmed));
+
+    public static string CashSessionHistoryConfirmedBy =>
+        GetString(nameof(CashSessionHistoryConfirmedBy));
+
+    public static string CashSessionHistoryReceivedAt =>
+        GetString(nameof(CashSessionHistoryReceivedAt));
+
+    public static string CashCloseSuccess => GetString(nameof(CashCloseSuccess));
+
+    public static string CashMovementTitle => GetString(nameof(CashMovementTitle));
+
+    public static string CashMovementAmount => GetString(nameof(CashMovementAmount));
+
+    public static string CashMovementReason => GetString(nameof(CashMovementReason));
+
+    public static string CashMovementExpense => GetString(nameof(CashMovementExpense));
+
+    public static string CashMovementWithdrawal => GetString(nameof(CashMovementWithdrawal));
+
+    public static string CashMovementDeposit => GetString(nameof(CashMovementDeposit));
+
+    public static string CashMovementSuccess => GetString(nameof(CashMovementSuccess));
+
+    public static string CashBanknoteCount => GetString(nameof(CashBanknoteCount));
+
+    public static string CashDenominationTotal => GetString(nameof(CashDenominationTotal));
+
+    public static string CashDenominationInvalid => GetString(nameof(CashDenominationInvalid));
+
+    public static string CashRemittanceSlipTitle => GetString(nameof(CashRemittanceSlipTitle));
+
+    public static string CashSlipDate => GetString(nameof(CashSlipDate));
+
+    public static string CashSlipSession => GetString(nameof(CashSlipSession));
+
+    public static string CashSlipSeller => GetString(nameof(CashSlipSeller));
+
+    public static string CashSlipOpeningFloat => GetString(nameof(CashSlipOpeningFloat));
+
+    public static string CashSlipExpected => GetString(nameof(CashSlipExpected));
+
+    public static string CashSlipCounted => GetString(nameof(CashSlipCounted));
+
+    public static string CashSlipVariance => GetString(nameof(CashSlipVariance));
+
+    public static string CashSlipVarianceReason => GetString(nameof(CashSlipVarianceReason));
+
+    public static string CashSlipFloatLeft => GetString(nameof(CashSlipFloatLeft));
+
+    public static string CashSlipRemittance => GetString(nameof(CashSlipRemittance));
+
+    public static string CashSlipTickets => GetString(nameof(CashSlipTickets));
+
+    public static string CashSlipNoTickets => GetString(nameof(CashSlipNoTickets));
+
+    public static string CashSlipSellerSignature => GetString(nameof(CashSlipSellerSignature));
+
+    public static string CashSlipOwnerSignature => GetString(nameof(CashSlipOwnerSignature));
+
+    public static string CashSlipSignatureLine => GetString(nameof(CashSlipSignatureLine));
+
+    public static string CashRemittancePrint => GetString(nameof(CashRemittancePrint));
+
+    public static string CashJournalTitle => GetString(nameof(CashJournalTitle));
+
+    public static string CashJournalNoSession => GetString(nameof(CashJournalNoSession));
+
+    public static string CashJournalCompletedCount => GetString(nameof(CashJournalCompletedCount));
+
+    public static string CashJournalCancelledCount => GetString(nameof(CashJournalCancelledCount));
+
+    public static string CashJournalSalesTotal => GetString(nameof(CashJournalSalesTotal));
+
+    public static string CashJournalOpeningFloat => GetString(nameof(CashJournalOpeningFloat));
+
+    public static string CashJournalCashSales => GetString(nameof(CashJournalCashSales));
+
+    public static string CashJournalOtherPayments => GetString(nameof(CashJournalOtherPayments));
+
+    public static string CashJournalMovements => GetString(nameof(CashJournalMovements));
+
+    public static string CashJournalExpected => GetString(nameof(CashJournalExpected));
+
+    public static string CashJournalTicket => GetString(nameof(CashJournalTicket));
+
+    public static string CashJournalDate => GetString(nameof(CashJournalDate));
+
+    public static string CashJournalSaleTotal => GetString(nameof(CashJournalSaleTotal));
+
+    public static string CashJournalCashRetained => GetString(nameof(CashJournalCashRetained));
+
+    public static string CashJournalCashCumulative => GetString(nameof(CashJournalCashCumulative));
+
+    public static string CashJournalStatusCompleted => GetString(nameof(CashJournalStatusCompleted));
+
+    public static string CashJournalStatusCancelled => GetString(nameof(CashJournalStatusCancelled));
+
+    public static string CheckoutStart => GetString(nameof(CheckoutStart));
+
+    public static string HoldCart => GetString(nameof(HoldCart));
+
+    public static string ResumeCart => GetString(nameof(ResumeCart));
+
+    public static string HeldCartsTitle => GetString(nameof(HeldCartsTitle));
+
+    public static string HeldCartLabel => GetString(nameof(HeldCartLabel));
+
+    public static string HistoryTitle => GetString(nameof(HistoryTitle));
+
+    public static string HistoryTicketFilter => GetString(nameof(HistoryTicketFilter));
+
+    public static string HistoryFromDate => GetString(nameof(HistoryFromDate));
+
+    public static string HistoryToDate => GetString(nameof(HistoryToDate));
+
+    public static string HistorySeller => GetString(nameof(HistorySeller));
+
+    public static string HistoryRefresh => GetString(nameof(HistoryRefresh));
+
+    public static string HistoryDetail => GetString(nameof(HistoryDetail));
+
+    public static string HistoryCancelSale => GetString(nameof(HistoryCancelSale));
+
+    public static string CancellationReason => GetString(nameof(CancellationReason));
+
+    public static string RefundMethod => GetString(nameof(RefundMethod));
+
+    public static string HistoryStatus => GetString(nameof(HistoryStatus));
+
+    public static string TicketNumber => GetString(nameof(TicketNumber));
+
+    public static string HistoryDate => GetString(nameof(HistoryDate));
+
+    public static string HistorySellerName => GetString(nameof(HistorySellerName));
+
+    public static string HistoryTotal => GetString(nameof(HistoryTotal));
+
+    public static string HistoryEmpty => GetString(nameof(HistoryEmpty));
+
+    public static string SaleCompleted => GetString(nameof(SaleCompleted));
+
+    public static string ReprintCurrentTicket => GetString(nameof(ReprintCurrentTicket));
+
+    public static string ReceiptPrintFailed => GetString(nameof(ReceiptPrintFailed));
+
+    public static string ReceiptTelephone => GetString(nameof(ReceiptTelephone));
+
+    public static string ReceiptNif => GetString(nameof(ReceiptNif));
+
+    public static string ReceiptStat => GetString(nameof(ReceiptStat));
+
+    public static string ReceiptTicket => GetString(nameof(ReceiptTicket));
+
+    public static string ReceiptSeller => GetString(nameof(ReceiptSeller));
+
+    public static string ReceiptSubtotal => GetString(nameof(ReceiptSubtotal));
+
+    public static string ReceiptDiscount => GetString(nameof(ReceiptDiscount));
+
+    public static string ReceiptTotal => GetString(nameof(ReceiptTotal));
+
+    public static string ReceiptChange => GetString(nameof(ReceiptChange));
+
+    public static string ReceiptReference => GetString(nameof(ReceiptReference));
+
+    public static string SaleCancelled => GetString(nameof(SaleCancelled));
+
+    public static string ConfirmSaleCancellation => GetString(nameof(ConfirmSaleCancellation));
+
+    public static string HistoryClear => GetString(nameof(HistoryClear));
+
+    public static string HeldCartEmpty => GetString(nameof(HeldCartEmpty));
+
+    public static string CatalogSearch => GetString(nameof(CatalogSearch));
+
+    public static string CatalogCategoryFilter => GetString(nameof(CatalogCategoryFilter));
+
+    public static string CatalogColorFilter => GetString(nameof(CatalogColorFilter));
+
+    public static string CatalogSizeFilter => GetString(nameof(CatalogSizeFilter));
+
+    public static string CatalogGenderFilter => GetString(nameof(CatalogGenderFilter));
+
+    public static string CatalogLowStockOnly => GetString(nameof(CatalogLowStockOnly));
+
+    public static string CatalogClearFilters => GetString(nameof(CatalogClearFilters));
+
+    public static string CatalogStock => GetString(nameof(CatalogStock));
+
+    public static string CatalogVariants => GetString(nameof(CatalogVariants));
+
+    public static string CatalogPageStatus => GetString(nameof(CatalogPageStatus));
+
+    public static string CatalogPreviousPage => GetString(nameof(CatalogPreviousPage));
+
+    public static string CatalogNextPage => GetString(nameof(CatalogNextPage));
+
+    public static string CatalogEmpty => GetString(nameof(CatalogEmpty));
+
+    public static string CatalogProductVariantsTitle => GetString(nameof(CatalogProductVariantsTitle));
+
+    public static string CatalogVariantIdentity => GetString(nameof(CatalogVariantIdentity));
+
+    public static string CatalogVariantSku => GetString(nameof(CatalogVariantSku));
+
+    public static string CatalogVariantBarcode => GetString(nameof(CatalogVariantBarcode));
+
+    public static string CatalogVariantStock => GetString(nameof(CatalogVariantStock));
+
+    public static string CatalogConfirmDeactivation => GetString(nameof(CatalogConfirmDeactivation));
+
+    public static string CatalogDeactivateProduct => GetString(nameof(CatalogDeactivateProduct));
+
+    public static string CatalogDeactivateVariant => GetString(nameof(CatalogDeactivateVariant));
+
+    public static string CatalogProductDeactivated => GetString(nameof(CatalogProductDeactivated));
+
+    public static string CatalogVariantDeactivated => GetString(nameof(CatalogVariantDeactivated));
+
+    public static string InventoryTitle => GetString(nameof(InventoryTitle));
+
+    public static string InventoryLowStockOnly => GetString(nameof(InventoryLowStockOnly));
+
+    public static string InventoryVariant => GetString(nameof(InventoryVariant));
+
+    public static string InventoryColor => GetString(nameof(InventoryColor));
+
+    public static string InventorySize => GetString(nameof(InventorySize));
+
+    public static string InventoryQuantity => GetString(nameof(InventoryQuantity));
+
+    public static string InventoryReorderLevel => GetString(nameof(InventoryReorderLevel));
+
+    public static string InventoryReceiveTitle => GetString(nameof(InventoryReceiveTitle));
+
+    public static string InventoryAdjustmentTitle => GetString(nameof(InventoryAdjustmentTitle));
+
+    public static string InventoryMovementQuantity => GetString(nameof(InventoryMovementQuantity));
+
+    public static string InventoryUnitCost => GetString(nameof(InventoryUnitCost));
+
+    public static string InventoryReason => GetString(nameof(InventoryReason));
+
+    public static string InventoryReceive => GetString(nameof(InventoryReceive));
+
+    public static string InventoryAdjust => GetString(nameof(InventoryAdjust));
+
+    public static string InventoryHistory => GetString(nameof(InventoryHistory));
+
+    public static string InventoryMovementDate => GetString(nameof(InventoryMovementDate));
+
+    public static string InventoryMovementType => GetString(nameof(InventoryMovementType));
+
+    public static string InventoryMovementDelta => GetString(nameof(InventoryMovementDelta));
+
+    public static string InventoryMovementUser => GetString(nameof(InventoryMovementUser));
+
+    public static string InventoryPageStatus => GetString(nameof(InventoryPageStatus));
+
+    public static string InventoryPreviousPage => GetString(nameof(InventoryPreviousPage));
+
+    public static string InventoryNextPage => GetString(nameof(InventoryNextPage));
+
+    public static string InventoryMovementSaved => GetString(nameof(InventoryMovementSaved));
+
+    public static string InventoryTypeInitial => GetString(nameof(InventoryTypeInitial));
+
+    public static string InventoryTypeReceipt => GetString(nameof(InventoryTypeReceipt));
+
+    public static string InventoryTypeSale => GetString(nameof(InventoryTypeSale));
+
+    public static string InventoryTypeSaleCancellation => GetString(nameof(InventoryTypeSaleCancellation));
+
+    public static string InventoryTypeAdjustment => GetString(nameof(InventoryTypeAdjustment));
+
+    public static string InventoryTypeReturn => GetString(nameof(InventoryTypeReturn));
+
+    public static string PrinterSettingsTitle => GetString(nameof(PrinterSettingsTitle));
+
+    public static string PrinterSettingsName => GetString(nameof(PrinterSettingsName));
+
+    public static string PrinterSettingsColumns => GetString(nameof(PrinterSettingsColumns));
+
+    public static string PrinterSettingsCodePage => GetString(nameof(PrinterSettingsCodePage));
+
+    public static string PrinterSettingsEncoding => GetString(nameof(PrinterSettingsEncoding));
+
+    public static string PrinterSettingsSave => GetString(nameof(PrinterSettingsSave));
+
+    public static string PrinterSettingsSaved => GetString(nameof(PrinterSettingsSaved));
+
+    public static string PrinterTestTitle => GetString(nameof(PrinterTestTitle));
+
+    public static string PrinterTestAccents => GetString(nameof(PrinterTestAccents));
+
+    public static string PrinterTestBarcode => GetString(nameof(PrinterTestBarcode));
+
+    public static string PrinterSettingsTest => GetString(nameof(PrinterSettingsTest));
+
+    public static string PrinterTestSent => GetString(nameof(PrinterTestSent));
+
+    private static string GetString(string name) =>
+        ResourceManager.GetString(name, CultureInfo.CurrentUICulture)
+        ?? throw new MissingManifestResourceException($"Missing UI resource: {name}");
+}
