@@ -37,6 +37,17 @@ Retour : [[00-INDEX]] · Règles : [[AGENTS]] §3–4 · Config : [[13-Socle-tec
 | Mutation (qualité des tests) | Stryker.NET — **à valider** avec xUnit v3 / MTP ; sinon passage ponctuel avant chaque jalon | Cible : score ≥ 70 % sur Domain + Application |
 | Golden files | Comparaison de fichiers maison (ou *Verify*) | Tickets, octets ESC/POS, texte PDF |
 
+### Lancer un test ciblé avec xUnit v3 / MTP
+
+`dotnet test --help` confirme le runner Microsoft.Testing.Platform et ses options générales. Le ciblage xUnit v3 (`-method` ou `-class`) se transmet directement au binaire de test après compilation :
+
+```powershell
+dotnet tests\UTech.Application.Tests\bin\Release\net10.0\UTech.Application.Tests.dll -method "UTech.Application.Tests.Printing.PrintSaleReceiptHandlerTests.Execute_WhenPrinterIsNotConfigured_ReturnsSettingsMessageAndTextPreview"
+dotnet tests\UTech.Infrastructure.Tests\bin\Release\net10.0-windows\UTech.Infrastructure.Tests.dll -class "UTech.Infrastructure.Tests.Printing.RawSpoolerTransportTests"
+```
+
+Les sélecteurs ne sont pas des options de `dotnet test --project`; `-method` lance une méthode exacte et `-class` une classe entière. Ce sont les commandes utilisées pour observer les échecs TDD puis vérifier les correctifs.
+
 ## 3. Seuils (échec de `verify.ps1` en dessous)
 
 | Projet | Lignes | Branches |
@@ -112,6 +123,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - Requêtes de rapports : `SUM`/`GROUP BY` sur `long`, bornes de période (lundi→dimanche, fin de mois, année bissextile), fuseau (vente à 23 h 30 UTC = lendemain à Antananarivo).
 - Images produit : redimensionnement, chemin relatif, fichier absent toléré.
 - **ESC/POS** : golden bytes du ticket standard, ticket annulé, bordereau ; assainissement des chaînes hostiles.
+- **Spooler Windows** : `IWinspoolApi` est substitué par un faux pour vérifier l'ordre des appels, la fermeture des handles après échec et l'erreur stable `Printer.Unavailable`. Seuls les appels P/Invoke de `NativeWinspoolApi` restent « testé à l'achat ».
 - Mot de passe : hachage ≠ clair, vérification, deux hachages du même mot de passe diffèrent (sel), temps de vérification mesuré (< 1 s).
 
 ### Desktop (ViewModels)

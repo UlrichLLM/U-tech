@@ -42,7 +42,8 @@ public sealed record ReceiptLineData(
     string Description,
     int Quantity,
     long UnitPriceAr,
-    long TotalAr);
+    long TotalAr,
+    SalePriceTier PriceTier = SalePriceTier.Retail);
 
 public sealed record ReceiptPaymentData(
     string PaymentMethodName,
@@ -64,7 +65,9 @@ public sealed record ReceiptSaleData(
     IReadOnlyList<ReceiptLineData> Lines,
     IReadOnlyList<ReceiptPaymentData> Payments,
     string? Footer,
-    string? DiscountDescription = null);
+    string? DiscountDescription = null,
+    bool IsDuplicate = false,
+    bool IsCancelled = false);
 
 public sealed record ReceiptLabels(
     string Telephone,

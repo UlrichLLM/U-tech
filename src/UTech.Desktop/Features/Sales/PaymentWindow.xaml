@@ -24,6 +24,10 @@
             <TextBlock Text="{Binding RemainingAr, StringFormat={}{0:N0} Ar}"
                        AutomationProperties.Name="{x:Static resources:Strings.PaymentRemaining}"
                        Margin="0,8,0,12" />
+            <CheckBox Content="{x:Static resources:Strings.InvoiceA4}"
+                      IsChecked="{Binding IssueInvoice}"
+                      MinHeight="44"
+                      VerticalContentAlignment="Center" />
         </StackPanel>
         <DataGrid Grid.Row="1"
                   ItemsSource="{Binding Entries}"

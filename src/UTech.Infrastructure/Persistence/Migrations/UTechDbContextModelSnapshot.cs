@@ -742,6 +742,151 @@ namespace UTech.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.InvoiceLineRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("DiscountAr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("InvoiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsWholesale")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TotalAr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UnitPriceAr")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.ToTable("InvoiceLines", t =>
+                        {
+                            t.HasCheckConstraint("CK_InvoiceLines_Amounts", "Quantity > 0 AND UnitPriceAr >= 0 AND DiscountAr >= 0 AND TotalAr >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.InvoicePaymentRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AmountAr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("InvoiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.ToTable("InvoicePayments", t =>
+                        {
+                            t.HasCheckConstraint("CK_InvoicePayments_Amount", "AmountAr > 0");
+                        });
+                });
+
+            modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.InvoiceRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BusinessDate")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerAddress")
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerNif")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("DiscountAr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("IssuedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("SaleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ShopAddress")
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShopName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShopNif")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShopPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShopStat")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("SubtotalAr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TotalAr")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("SaleId")
+                        .IsUnique();
+
+                    b.ToTable("Invoices", t =>
+                        {
+                            t.HasCheckConstraint("CK_Invoices_Amounts", "SubtotalAr >= 0 AND DiscountAr >= 0 AND TotalAr >= 0 AND TotalAr = SubtotalAr - DiscountAr");
+                        });
+                });
+
             modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.NumberCounter", b =>
                 {
                     b.Property<string>("Name")
@@ -943,6 +1088,13 @@ namespace UTech.Infrastructure.Persistence.Migrations
 
                     b.Property<long>("LineTotalAr")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("PriceTier")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Retail");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("INTEGER");
@@ -1860,6 +2012,33 @@ namespace UTech.Infrastructure.Persistence.Migrations
                     b.HasOne("UTech.Infrastructure.Persistence.Entities.SizeScale", null)
                         .WithMany()
                         .HasForeignKey("SizeScaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.InvoiceLineRecord", b =>
+                {
+                    b.HasOne("UTech.Infrastructure.Persistence.Entities.InvoiceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.InvoicePaymentRecord", b =>
+                {
+                    b.HasOne("UTech.Infrastructure.Persistence.Entities.InvoiceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UTech.Infrastructure.Persistence.Entities.InvoiceRecord", b =>
+                {
+                    b.HasOne("UTech.Infrastructure.Persistence.Entities.SaleRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SaleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using Microsoft.Win32;
 using UTech.Desktop.Features.Identity;
+using UTech.Desktop.Features.Invoices;
 using UTech.Desktop.Features.Sales;
 using UTech.Desktop.Resources;
 
@@ -63,6 +64,9 @@ public partial class MainWindow : Window
     private void OnClearProductImage(object sender, RoutedEventArgs e) =>
         _viewModel.CatalogProduct.ClearImage();
 
+    private void OnOpenPrinterSettingsClick(object sender, RoutedEventArgs e) =>
+        PrinterSettingsPanel.BringIntoView();
+
     private async void OnCheckoutClick(object sender, RoutedEventArgs e)
     {
         var operations = _viewModel.SalesOperations
@@ -78,7 +82,56 @@ public partial class MainWindow : Window
         var dialog = new PaymentWindow(paymentViewModel) { Owner = this };
         if (dialog.ShowDialog() == true)
         {
-            await operations.CompleteSaleAsync(paymentViewModel.Payments, CancellationToken.None);
+            UTech.Application.Features.Invoices.InvoiceCustomerDetails? invoiceCustomer = null;
+            if (paymentViewModel.IssueInvoice)
+            {
+                var customerDialog = new InvoiceCustomerWindow { Owner = this };
+                if (customerDialog.ShowDialog() != true)
+                {
+                    return;
+                }
+
+                invoiceCustomer = customerDialog.Customer;
+            }
+
+            await operations.CompleteSaleAsync(
+                paymentViewModel.Payments,
+                CancellationToken.None,
+                invoiceCustomer);
+        }
+    }
+
+    private async void OnIssueSelectedInvoiceClick(object sender, RoutedEventArgs e)
+    {
+        var operations = _viewModel.SalesOperations
+            ?? throw new InvalidOperationException("Sales operations are not registered.");
+        if (operations.SelectedSale is not { } sale)
+        {
+            return;
+        }
+
+        await IssueInvoiceAsync(operations, sale.Id);
+    }
+
+    private async void OnIssueJournalInvoiceClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: UTech.Domain.Cash.CashJournalSale sale }
+            || sale.SaleId <= 0)
+        {
+            return;
+        }
+
+        var operations = _viewModel.SalesOperations
+            ?? throw new InvalidOperationException("Sales operations are not registered.");
+        await IssueInvoiceAsync(operations, sale.SaleId);
+    }
+
+    private async Task IssueInvoiceAsync(SalesOperationsViewModel operations, long saleId)
+    {
+        var dialog = new InvoiceCustomerWindow { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            await operations.IssueInvoiceAsync(saleId, dialog.Customer);
         }
     }
 

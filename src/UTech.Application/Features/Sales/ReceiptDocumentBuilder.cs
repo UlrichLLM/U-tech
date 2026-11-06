@@ -42,6 +42,16 @@ public static class ReceiptDocumentBuilder
                 ReceiptTextAlignment.Center);
         }
 
+        if (sale.IsDuplicate)
+        {
+            blocks.Add(new ReceiptTextBlock("DUPLICATA", ReceiptTextAlignment.Center, ReceiptTextStyle.Emphasis));
+        }
+
+        if (sale.IsCancelled)
+        {
+            blocks.Add(new ReceiptTextBlock("*** ANNULE ***", ReceiptTextAlignment.Center, ReceiptTextStyle.Emphasis));
+        }
+
         blocks.Add(new ReceiptSeparatorBlock());
         blocks.Add(new ReceiptTextBlock($"{labels.Ticket} : {sale.TicketNumber}"));
         blocks.Add(new ReceiptColumnsBlock(
@@ -53,7 +63,10 @@ public static class ReceiptDocumentBuilder
 
         foreach (var line in sale.Lines)
         {
-            blocks.Add(new ReceiptTextBlock(line.Description));
+            blocks.Add(new ReceiptTextBlock(
+                line.PriceTier == SalePriceTier.Wholesale
+                    ? $"{line.Description} (gros)"
+                    : line.Description));
             blocks.Add(new ReceiptColumnsBlock(
                 $"  {line.Quantity} x {FormatAmount(line.UnitPriceAr, false)}",
                 FormatAmount(line.TotalAr, false)));

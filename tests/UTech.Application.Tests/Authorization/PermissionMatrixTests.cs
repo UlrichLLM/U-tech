@@ -15,7 +15,7 @@ public sealed class PermissionMatrixTests
     [InlineData(Role.Seller, Permission.ViewCurrentCashJournal, true)]
     [InlineData(Role.Seller, Permission.ViewSalesHistory, false)]
     [InlineData(Role.Seller, Permission.ReprintCurrentTicket, true)]
-    [InlineData(Role.Seller, Permission.IssueInvoice, false)]
+    [InlineData(Role.Seller, Permission.IssueInvoice, true)]
     [InlineData(Role.Seller, Permission.CancelSale, false)]
     [InlineData(Role.Seller, Permission.ManageCashSession, true)]
     [InlineData(Role.Seller, Permission.ConfirmRemittance, false)]

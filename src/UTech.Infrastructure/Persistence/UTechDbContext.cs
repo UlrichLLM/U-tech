@@ -48,6 +48,12 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
 
     public DbSet<CashRemittanceRecord> CashRemittances => Set<CashRemittanceRecord>();
 
+    public DbSet<InvoiceRecord> Invoices => Set<InvoiceRecord>();
+
+    public DbSet<InvoiceLineRecord> InvoiceLines => Set<InvoiceLineRecord>();
+
+    public DbSet<InvoicePaymentRecord> InvoicePayments => Set<InvoicePaymentRecord>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<SizeScale>(entity =>
@@ -401,6 +407,7 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
             entity.HasIndex(line => line.VariantId);
             entity.Property(line => line.SkuSnapshot).HasMaxLength(64).IsRequired();
             entity.Property(line => line.DescriptionSnapshot).HasMaxLength(200).IsRequired();
+            entity.Property(line => line.PriceTier).HasMaxLength(16).HasDefaultValue("Retail").IsRequired();
             entity.ToTable(table => table.HasCheckConstraint(
                 "CK_SaleLines_Amounts",
                 "Quantity > 0 AND UnitPriceAr >= 0 AND LineDiscountAr >= 0 AND LineTotalAr >= 0"));
@@ -491,6 +498,53 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<User>().WithMany()
                 .HasForeignKey(remittance => remittance.ConfirmedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InvoiceRecord>(entity =>
+        {
+            entity.HasKey(invoice => invoice.Id);
+            entity.HasIndex(invoice => invoice.SaleId).IsUnique();
+            entity.HasIndex(invoice => invoice.Number).IsUnique();
+            entity.Property(invoice => invoice.Number).HasMaxLength(32).IsRequired();
+            entity.Property(invoice => invoice.BusinessDate)
+                .HasConversion(DateOnlyConverter)
+                .HasMaxLength(10)
+                .IsRequired();
+            entity.Property(invoice => invoice.CustomerName).HasMaxLength(120).IsRequired();
+            entity.Property(invoice => invoice.CustomerNif).HasMaxLength(40);
+            entity.Property(invoice => invoice.CustomerAddress).HasMaxLength(240);
+            entity.Property(invoice => invoice.ShopName).HasMaxLength(120).IsRequired();
+            entity.Property(invoice => invoice.ShopAddress).HasMaxLength(240);
+            entity.Property(invoice => invoice.ShopPhone).HasMaxLength(40);
+            entity.Property(invoice => invoice.ShopNif).HasMaxLength(40);
+            entity.Property(invoice => invoice.ShopStat).HasMaxLength(40);
+            entity.ToTable(table => table.HasCheckConstraint(
+                "CK_Invoices_Amounts",
+                "SubtotalAr >= 0 AND DiscountAr >= 0 AND TotalAr >= 0 AND TotalAr = SubtotalAr - DiscountAr"));
+            entity.HasOne<SaleRecord>().WithMany().HasForeignKey(invoice => invoice.SaleId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InvoiceLineRecord>(entity =>
+        {
+            entity.HasKey(line => line.Id);
+            entity.Property(line => line.Description).HasMaxLength(200).IsRequired();
+            entity.ToTable(table => table.HasCheckConstraint(
+                "CK_InvoiceLines_Amounts",
+                "Quantity > 0 AND UnitPriceAr >= 0 AND DiscountAr >= 0 AND TotalAr >= 0"));
+            entity.HasOne<InvoiceRecord>().WithMany().HasForeignKey(line => line.InvoiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InvoicePaymentRecord>(entity =>
+        {
+            entity.HasKey(payment => payment.Id);
+            entity.Property(payment => payment.Method).HasMaxLength(40).IsRequired();
+            entity.ToTable(table => table.HasCheckConstraint(
+                "CK_InvoicePayments_Amount",
+                "AmountAr > 0"));
+            entity.HasOne<InvoiceRecord>().WithMany().HasForeignKey(payment => payment.InvoiceId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

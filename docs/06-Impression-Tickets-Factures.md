@@ -106,10 +106,20 @@ La bibliothèque `ESCPOS_NET` n'a plus reçu de mise à jour depuis 2024 ; un fo
 
 ## 7. Facture A4 (PDF)
 
-- Générée à la demande (`Invoice` liée à la vente) ; rendu **QuestPDF Community** (licence gratuite sous 1 M USD de CA annuel — à revérifier si le contexte change) ou **PDFsharp** (MIT) en solution de repli (ADR-007).
-- Contenu : en-tête boutique (logo, nom, adresse, tél, **NIF/STAT**), numéro `F-2026-00045`, date, client, tableau des lignes, remises, **total en chiffres et en lettres** (`AmountToWordsFr`, **un seul** convertisseur testé : « cent neuf mille deux cent cinquante Ariary »), modes de paiement, mention éventuelle « ANNULÉE ».
-- Sortie : ouverture dans le visionneur par défaut + « Imprimer » sur une imprimante A4 + « Enregistrer sous… ». Fichier local, aucune étape en ligne.
-- Test : on extrait le **texte** du PDF et on compare à un golden file (pas de comparaison binaire fragile).
+- Générée à la demande (`Invoice` liée à une vente) ; rendu **QuestPDF Community**, licence, version, compatibilité net10.0 et fonctionnement hors ligne documentés dans ADR-007. `QuestPDF.Settings.License = LicenseType.Community`; aucune police distante.
+- Contenu prévu : en-tête boutique (logo, nom, adresse, tél, **NIF/STAT** si renseignés), numéro `F-2026-00045`, date, client, tableau des lignes, remises, **total en chiffres et en lettres** (`AmountToWordsFr`, seul convertisseur testé), modes de paiement, mention éventuelle « ANNULÉE ».
+- Sortie : « Enregistrer sous… » puis ouverture dans le visionneur par défaut. Fichier local, aucune étape en ligne.
+- Test : le texte extrait du PDF est comparé à des golden files, jamais les octets du PDF.
+
+### M4-05 — facture A4 PDF (mise en œuvre)
+
+`IssueInvoiceHandler` vérifie `IssueInvoice`, assainit les champs client, crée ou retrouve l'unique facture liée à une vente terminée, puis rend le document par QuestPDF Community. Le numéro `F-{année}-{séquence:00000}` est attribué via `INumberSequence` dans la transaction SQLite contenant l'entête, lignes, paiements et `InvoiceIssued`; l'index unique sur `SaleId` interdit une seconde facture. Un rollback d'audit ne consomme pas le numéro. Le vendeur est limité à la session ouverte de la date métier courante; le Propriétaire peut lire/réimprimer toutes dates. Une vente annulée ne peut recevoir une nouvelle facture; une facture existante reprend le statut annulé et le rendu ajoute « ANNULÉE ». Chaque réimpression écrit `InvoiceReprinted`.
+
+Le document présente la boutique et les coordonnées disponibles, numéro/date, client, lignes et tarifs (mention « (gros) »), remise, total en Ariary et en lettres par l'unique `AmountToWordsFr`, et modes de paiement. Il n'ajoute aucune TVA. Les champs NIF/STAT ne sont rendus que s'ils sont renseignés. Le PDF est sauvegardé localement via « Enregistrer sous… » puis ouvert avec le lecteur Windows par défaut; l'échec garde la facture et propose « Réessayer la facture ».
+
+Tests exécutés : `AmountToWordsFrTests`, `IssueInvoiceHandlerTests`, `InvoiceTextSanitizerTests`, `InvoicePersistenceTests`, les tests d'intégration `EfSalesStoreTests` et les golden files de texte PDF extraits par PdfPig. L'extraction compare le texte aux fichiers `invoice-standard.txt`, `invoice-cancelled.txt` et `invoice-shop-identifiers.txt`, sans comparer les octets du PDF. PdfPig est réservé au projet de tests (Apache-2.0; ADR-007).
+
+**Limite restante avant validation de M4-05** : `ShopSettings` ne contient pas de logo et aucun écran ne permet d'en configurer un. Le PDF rend les champs boutique existants mais pas d'image de logo; il faut ajouter/configurer ce support ou obtenir l'accord du Propriétaire pour l'omettre. La recette manuelle du dialogue, de l'enregistrement « Enregistrer sous… » et de l'ouverture PDF n'a pas été exécutée.
 
 ## 8. Autres documents imprimables
 
@@ -149,7 +159,7 @@ Le test golden `receipt-standard.hex.txt` couvre l'initialisation, la sélection
 
 `ShopSettings` conserve le nom de file, la largeur, l'index ESC/POS choisi pour le modèle et la page de codes .NET. La migration `ConfigureReceiptPrinter` est additive; `EfPrinterSettingsStore` est exercé sur SQLite réel, y compris depuis le schéma précédent. Le panneau Paramètres est chargé uniquement après une connexion Propriétaire; `PrinterSettingsHandler` et `TestReceiptPrinterHandler` vérifient aussi `ManageShopSettings` côté Application. Les encodages sélectionnables sont PC437, PC850, PC858 et WPC1252; les valeurs indexées de commande restent à confirmer selon le manuel du périphérique.
 
-`WindowsPrinterCatalog` énumère les files Windows, `EscPosReceiptPrinter` transforme le document en octets, puis `RawSpoolerTransport` les remet au spooler avec `RAW`. Les appels Winspool sont synchrones : le transport les exécute hors du thread UI et propage les erreurs au printer, qui les transforme en résultat d'impression explicite. Le test mémoire vérifie le passage des octets sans prétendre valider un pilote ou un périphérique physique.
+`WindowsPrinterCatalog` énumère les files Winspool, `EscPosReceiptPrinter` transforme le document en octets, puis `RawSpoolerTransport` les remet au spooler avec `RAW`. L'interface interne `IWinspoolApi` isole `OpenPrinter`, `StartDocPrinter`, `StartPagePrinter`, `WritePrinter`, `EndPagePrinter`, `EndDocPrinter`, `ClosePrinter` et `EnumPrinters`. Les tests emploient un faux pour vérifier l'ordre, la fermeture des handles après échec et le résultat métier stable `Printer.Unavailable`. Seuls les appels P/Invoke de `NativeWinspoolApi` restent « testé à l'achat »; aucun pilote ni périphérique physique n'a été validé.
 
 La page de test utilise les accents `é è à ç ù ô œ €`, un EAN-13 de démonstration et la coupe. Pour une validation matérielle, régler l'index ESC/POS d'après le fabricant, imprimer la page, vérifier l'encodage et la coupe, puis tester une file indisponible. Cette recette n'a pas été exécutée car l'imprimante n'est pas encore achetée.
 
@@ -157,9 +167,11 @@ La page de test utilise les accents `é è à ç ù ô œ €`, un EAN-13 de dé
 
 Après le retour réussi de l'enregistrement atomique de la vente, `SalesOperationsViewModel` demande l'impression du ticket à `PrintSaleReceiptHandler`; une vente refusée n'atteint pas ce parcours. L'impression ne participe jamais à la transaction de vente : une erreur du spooler laisse la vente validée et son ticket courant réimprimable, avec un message explicite. Le bouton « Réimprimer le ticket courant » et le raccourci `Ctrl+P` utilisent le même cas d'usage.
 
-`EfReceiptStore` lit uniquement une vente terminée et reconstruit le ticket depuis les instantanés des lignes, les paiements persistés et les données de boutique, puis charge les paramètres d'imprimante. Le Vendeur ne peut lire que ses propres ventes; le Propriétaire peut lire une vente terminée. L'autorisation `ReprintCurrentTicket` est également vérifiée dans Application. Le temps UTC stocké est converti au fuseau métier `Indian/Antananarivo`.
+`EfReceiptStore` reconstruit le ticket depuis les instantanés des lignes, les paiements persistés et les données de boutique, puis charge les paramètres d'imprimante. Le Vendeur peut réimprimer tout ticket de la session ouverte du jour et aucun ticket d'une autre date/session; le Propriétaire peut consulter les tickets de toutes dates, y compris les ventes annulées. L'autorisation `ReprintCurrentTicket` est également vérifiée dans Application. Les réimpressions sont enregistrées dans `AuditLog`. Le temps UTC stocké est converti au fuseau métier `Indian/Antananarivo`.
 
-Les tests Application vérifient les permissions, le document et l'échec du printer; les tests ViewModel vérifient que l'impression est appelée après l'enregistrement et que le ticket reste disponible; le test SQLite vérifie les instantanés lus, l'heure métier et la restriction du Vendeur. La recette manuelle à réaliser après achat de l'imprimante : valider une vente, vérifier le ticket et les montants, débrancher l'imprimante puis confirmer que la vente reste dans le journal avec une erreur visible, reconnecter l'imprimante et utiliser le bouton puis `Ctrl+P` pour réimprimer le ticket courant. Aucun essai physique n'a été exécuté.
+L'impression initiale est demandée après le retour de l'enregistrement atomique; elle n'est pas dans la transaction. Un échec garde la vente et le stock validés, affiche un message français et laisse le ticket réimprimable. Si aucune imprimante n'est configurée, l'aperçu texte rendu par `TextPreviewRenderer` est affiché et le Propriétaire a un bouton vers Paramètres imprimante. « Encaisser » et « Réimprimer » sont désactivés pendant l'envoi. Le ticket réimprimé porte « DUPLICATA » (hypothèse Q-17 à valider), une vente annulée porte « *** ANNULE *** » et les lignes au tarif de gros portent « (gros) ». Golden files de chaque cas couvrent 42 et 48 colonnes.
+
+Les tests ViewModel confirment que la lecture/impression commence après le retour de l'enregistrement et que les commandes sont désactivées pendant l'impression; les tests SQLite vérifient la vente et le stock déjà validés depuis une autre connexion, les restrictions BR-52, les instantanés et l'audit. La recette manuelle à réaliser après achat de l'imprimante : valider une vente, vérifier le ticket et les montants, débrancher l'imprimante puis confirmer que la vente reste dans le journal avec une erreur visible, reconnecter l'imprimante et utiliser le bouton puis `Ctrl+P` pour réimprimer le ticket courant. Aucun essai physique n'a été exécuté.
 
 ## 11. Choisir l'imprimante à acheter (critères)
 

@@ -30,8 +30,7 @@ public sealed class EscPosReceiptPrinter(IReceiptTransport transport) : IReceipt
                 settings.EscPosCodePageIndex,
                 settings.DotNetCodePage);
             var bytes = EscPosRenderer.Render(receipt, codePage);
-            await transport.SendAsync(settings.PrinterName, bytes, cancellationToken);
-            return Result.Success();
+            return await transport.SendAsync(settings.PrinterName, bytes, cancellationToken);
         }
         catch (Exception exception) when (
             exception is ArgumentException
@@ -40,7 +39,7 @@ public sealed class EscPosReceiptPrinter(IReceiptTransport transport) : IReceipt
             or Win32Exception)
         {
             return Result.Failure(new Error(
-                "Printing.Failed",
+                "Printer.Unavailable",
                 "L'impression a échoué. Vérifiez le nom et l'état de l'imprimante."));
         }
     }

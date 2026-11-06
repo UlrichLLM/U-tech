@@ -143,6 +143,9 @@ public sealed partial class PaymentDialogViewModel : ObservableObject
     [ObservableProperty]
     private string _errorMessage = string.Empty;
 
+    [ObservableProperty]
+    private bool _issueInvoice;
+
     public IReadOnlyList<SalePayment> Payments { get; private set; } = [];
 
     [RelayCommand]

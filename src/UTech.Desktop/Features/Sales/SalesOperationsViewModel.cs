@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Abstractions;
 using UTech.Application.Features.Cash;
 using UTech.Application.Features.Identity;
+using UTech.Application.Features.Invoices;
 using UTech.Application.Features.Printing;
 using UTech.Application.Features.Sales;
 using UTech.Desktop.Resources;
@@ -25,6 +26,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     private readonly CashRemittanceHandler _cashRemittanceHandler;
     private readonly CompleteSaleHandler _completeSaleHandler;
     private readonly PrintSaleReceiptHandler _printSaleReceiptHandler;
+    private readonly IssueInvoiceHandler _issueInvoiceHandler;
+    private readonly IInvoiceFileDelivery _invoiceFileDelivery;
     private readonly ListPaymentMethodsHandler _paymentMethodsHandler;
     private readonly HoldCartHandler _holdCartHandler;
     private readonly ResumeHeldCartHandler _resumeHeldCartHandler;
@@ -43,6 +46,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         CashRemittanceHandler cashRemittanceHandler,
         CompleteSaleHandler completeSaleHandler,
         PrintSaleReceiptHandler printSaleReceiptHandler,
+        IssueInvoiceHandler issueInvoiceHandler,
+        IInvoiceFileDelivery invoiceFileDelivery,
         ListPaymentMethodsHandler paymentMethodsHandler,
         HoldCartHandler holdCartHandler,
         ResumeHeldCartHandler resumeHeldCartHandler,
@@ -60,6 +65,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         _cashRemittanceHandler = cashRemittanceHandler;
         _completeSaleHandler = completeSaleHandler;
         _printSaleReceiptHandler = printSaleReceiptHandler;
+        _issueInvoiceHandler = issueInvoiceHandler;
+        _invoiceFileDelivery = invoiceFileDelivery;
         _paymentMethodsHandler = paymentMethodsHandler;
         _holdCartHandler = holdCartHandler;
         _resumeHeldCartHandler = resumeHeldCartHandler;
@@ -176,6 +183,18 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     private string _successMessage = string.Empty;
 
     [ObservableProperty]
+    private string _receiptPreviewText = string.Empty;
+
+    [ObservableProperty]
+    private string _invoiceErrorMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasInvoiceRetry;
+
+    [ObservableProperty]
+    private bool _showPrinterSettingsAction;
+
+    [ObservableProperty]
     private bool _isBusy;
 
     public bool CanViewHistory =>
@@ -197,8 +216,18 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     public bool CanReprintCurrentTicket =>
         CurrentSaleId is > 0
         && !_currentUser.MustChangePassword
-        && Permissions.For(_currentUser.Role).Contains(Permission.ReprintCurrentTicket)
-        && !IsBusy;
+        && Permissions.For(_currentUser.Role).Contains(Permission.ReprintCurrentTicket);
+
+    public bool CanStartReprintCurrentTicket => CanReprintCurrentTicket && !IsBusy;
+
+    public bool HasReceiptPreview => ReceiptPreviewText.Length > 0;
+
+    public bool CanRetryInvoice => HasInvoiceRetry && !IsBusy;
+
+    public bool CanOpenPrinterSettings =>
+        ShowPrinterSettingsAction
+        && !_currentUser.MustChangePassword
+        && Permissions.For(_currentUser.Role).Contains(Permission.ManageShopSettings);
 
     public bool CanHoldCart => !_posCart.IsEmpty && !IsBusy;
 
@@ -336,7 +365,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
     public async Task CompleteSaleAsync(
         IReadOnlyList<SalePayment> payments,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        InvoiceCustomerDetails? invoiceCustomer = null)
     {
         if (IsBusy || !HasOpenCashSession)
         {
@@ -347,6 +377,13 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         IsBusy = true;
         ErrorMessage = string.Empty;
         SuccessMessage = string.Empty;
+        ReceiptPreviewText = string.Empty;
+        InvoiceErrorMessage = string.Empty;
+        HasInvoiceRetry = false;
+        _pendingInvoiceSaleId = null;
+        _pendingInvoiceCustomer = null;
+        _pendingInvoicePdf = null;
+        ShowPrinterSettingsAction = false;
         try
         {
             var command = new CompleteSaleCommand(
@@ -373,7 +410,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             var printResult = await _printSaleReceiptHandler.ExecuteAsync(
                 result.Value.Id,
                 CreateReceiptLabels(),
-                CancellationToken.None);
+                CancellationToken.None,
+                isReprint: false);
             await LoadCurrentCashJournalAsync(cancellationToken);
             if (CanViewHistory)
             {
@@ -382,7 +420,14 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
             if (!printResult.IsSuccess)
             {
-                ErrorMessage = $"{Strings.ReceiptPrintFailed}: {printResult.Error.Message}";
+                SetReceiptPrintFailure(printResult);
+            }
+
+            if (invoiceCustomer is not null)
+            {
+                _pendingInvoiceSaleId = result.Value.Id;
+                _pendingInvoiceCustomer = invoiceCustomer;
+                await GenerateAndDeliverInvoiceAsync(cancellationToken);
             }
         }
         finally
@@ -391,25 +436,121 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    private long? _pendingInvoiceSaleId;
+    private InvoiceCustomerDetails? _pendingInvoiceCustomer;
+    private InvoicePdfFile? _pendingInvoicePdf;
+
+    public async Task IssueInvoiceAsync(long saleId, InvoiceCustomerDetails customer)
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        _pendingInvoiceSaleId = saleId;
+        _pendingInvoiceCustomer = customer;
+        _pendingInvoicePdf = null;
+        IsBusy = true;
+        InvoiceErrorMessage = string.Empty;
+        try
+        {
+            await GenerateAndDeliverInvoiceAsync(CancellationToken.None);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRetryInvoice))]
+    private async Task RetryInvoiceAsync()
+    {
+        if (!CanRetryInvoice)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        InvoiceErrorMessage = string.Empty;
+        try
+        {
+            if (_pendingInvoicePdf is not null)
+            {
+                await DeliverInvoiceAsync(_pendingInvoicePdf, CancellationToken.None);
+            }
+            else
+            {
+                await GenerateAndDeliverInvoiceAsync(CancellationToken.None);
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task GenerateAndDeliverInvoiceAsync(CancellationToken cancellationToken)
+    {
+        if (_pendingInvoiceSaleId is not { } saleId || _pendingInvoiceCustomer is null)
+        {
+            return;
+        }
+
+        var result = await _issueInvoiceHandler.ExecuteAsync(
+            saleId,
+            _pendingInvoiceCustomer,
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            InvoiceErrorMessage = result.Error.Message;
+            HasInvoiceRetry = true;
+            return;
+        }
+
+        await DeliverInvoiceAsync(result.Value, cancellationToken);
+    }
+
+    private async Task DeliverInvoiceAsync(InvoicePdfFile invoice, CancellationToken cancellationToken)
+    {
+        _pendingInvoicePdf = invoice;
+        var result = await _invoiceFileDelivery.SaveAndOpenAsync(invoice, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            InvoiceErrorMessage = result.Error.Message;
+            HasInvoiceRetry = true;
+            return;
+        }
+
+        _pendingInvoiceSaleId = null;
+        _pendingInvoiceCustomer = null;
+        _pendingInvoicePdf = null;
+        HasInvoiceRetry = false;
+        InvoiceErrorMessage = string.Empty;
+        SuccessMessage = Strings.InvoiceCreated;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStartReprintCurrentTicket))]
     private async Task ReprintCurrentTicketAsync()
     {
-        if (!CanReprintCurrentTicket || CurrentSaleId is not { } saleId)
+        if (!CanStartReprintCurrentTicket || CurrentSaleId is not { } saleId)
         {
             return;
         }
 
         IsBusy = true;
         ErrorMessage = string.Empty;
+        ReceiptPreviewText = string.Empty;
+        ShowPrinterSettingsAction = false;
         try
         {
             var result = await _printSaleReceiptHandler.ExecuteAsync(
                 saleId,
                 CreateReceiptLabels(),
-                CancellationToken.None);
+                CancellationToken.None,
+                isReprint: true);
             if (!result.IsSuccess)
             {
-                ErrorMessage = $"{Strings.ReceiptPrintFailed}: {result.Error.Message}";
+                SetReceiptPrintFailure(result);
             }
         }
         finally
@@ -763,23 +904,41 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         VarianceReason = string.Empty;
         ErrorMessage = string.Empty;
         SuccessMessage = string.Empty;
+        ReceiptPreviewText = string.Empty;
+        ShowPrinterSettingsAction = false;
     }
 
     partial void OnIsBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(CanHoldCart));
         OnPropertyChanged(nameof(CanReprintCurrentTicket));
+        OnPropertyChanged(nameof(CanStartReprintCurrentTicket));
         OnPropertyChanged(nameof(CanCheckout));
         OnPropertyChanged(nameof(CanOpenCashSession));
         OnPropertyChanged(nameof(CanPreviewCashClose));
         OnPropertyChanged(nameof(CanCloseCashSession));
         OnPropertyChanged(nameof(CanRecordCashMovement));
         HoldCurrentCartCommand.NotifyCanExecuteChanged();
+        ReprintCurrentTicketCommand.NotifyCanExecuteChanged();
+        RetryInvoiceCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanRetryInvoice));
         RefreshCashClosePreviewCommand.NotifyCanExecuteChanged();
         CloseCashSessionCommand.NotifyCanExecuteChanged();
         NotifyCashMovementCommands();
         ConfirmCashRemittanceCommand.NotifyCanExecuteChanged();
     }
+
+    partial void OnReceiptPreviewTextChanged(string value) =>
+        OnPropertyChanged(nameof(HasReceiptPreview));
+
+    partial void OnHasInvoiceRetryChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanRetryInvoice));
+        RetryInvoiceCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnShowPrinterSettingsActionChanged(bool value) =>
+        OnPropertyChanged(nameof(CanOpenPrinterSettings));
 
     partial void OnHasOpenCashSessionChanged(bool value)
     {
@@ -841,7 +1000,23 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     }
 
     partial void OnCurrentSaleIdChanged(long? value) =>
+        NotifyReprintCapabilitiesChanged();
+
+    private void NotifyReprintCapabilitiesChanged()
+    {
         OnPropertyChanged(nameof(CanReprintCurrentTicket));
+        OnPropertyChanged(nameof(CanStartReprintCurrentTicket));
+        ReprintCurrentTicketCommand.NotifyCanExecuteChanged();
+    }
+
+    private void SetReceiptPrintFailure(ReceiptPrintOutcome outcome)
+    {
+        ErrorMessage = outcome.Error.Code == "Printer.Unavailable"
+            ? $"{Strings.ReceiptPrintFailed}: {Strings.PrinterNotConfiguredMessage}"
+            : $"{Strings.ReceiptPrintFailed}: {outcome.Error.Message}";
+        ReceiptPreviewText = outcome.TextPreview ?? string.Empty;
+        ShowPrinterSettingsAction = outcome.Error.Code == "Printer.Unavailable";
+    }
 
     private static ReceiptLabels CreateReceiptLabels() =>
         new(

@@ -122,7 +122,8 @@ public sealed class CompleteSaleHandler(
                 unitPrice,
                 lineDiscount,
                 checked(lineSubtotal - lineDiscount),
-                variant.UnitCostSnapshotAr);
+                variant.UnitCostSnapshotAr,
+                line.Quantity >= 3 ? SalePriceTier.Wholesale : SalePriceTier.Retail);
         }).ToArray();
 
         var commit = new CompleteSaleCommit(

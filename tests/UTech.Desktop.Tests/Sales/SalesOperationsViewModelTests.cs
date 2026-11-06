@@ -3,6 +3,7 @@ using UTech.Application.Authorization;
 using UTech.Application.Features.Cash;
 using UTech.Application.Features.Catalog;
 using UTech.Application.Features.Identity;
+using UTech.Application.Features.Invoices;
 using UTech.Application.Features.Printing;
 using UTech.Application.Features.Sales;
 using UTech.Desktop.Features.Catalog;
@@ -19,7 +20,7 @@ public sealed class SalesOperationsViewModelTests
     [Fact]
     public async Task CompleteSale_PrintsOnlyAfterSaleStoreCompletesAndKeepsTicketReprintable()
     {
-        var user = new TestCurrentUser(Role.Seller);
+        var user = new TestCurrentUser(Role.Owner);
         var authorization = new AuthorizationService(user);
         var salesStore = new MemorySalesStore
         {
@@ -42,11 +43,11 @@ public sealed class SalesOperationsViewModelTests
                     null)],
                 [new SalePaymentMethodSnapshot(1, true, false, true)])
         };
-        var receiptStore = new MemoryReceiptStore(() => salesStore.CompletedSaleCount);
-        var receiptPrinter = new MemoryReceiptPrinter
+        var receiptStore = new MemoryReceiptStore(() => salesStore.CompletedSaleCount)
         {
-            PrintResult = Result.Failure(new Error("Printing.Failed", "Impression indisponible."))
+            PrinterSettings = new PrinterSettings(null, 42, 19, 858)
         };
+        var receiptPrinter = new MemoryReceiptPrinter();
         var cart = CreateCart(user, authorization);
         cart.LoadHeldCart(new HeldCart(
             Guid.NewGuid(),
@@ -75,15 +76,19 @@ public sealed class SalesOperationsViewModelTests
         Assert.Equal(1, receiptStore.LastSaleId);
         Assert.Equal("T-2026-000001", viewModel.CurrentTicketNumber);
         Assert.True(viewModel.CanReprintCurrentTicket);
-        Assert.Contains("Impression indisponible", viewModel.ErrorMessage, StringComparison.Ordinal);
+        Assert.Contains(Strings.PrinterNotConfiguredMessage, viewModel.ErrorMessage, StringComparison.Ordinal);
+        Assert.True(viewModel.CanOpenPrinterSettings);
+        Assert.True(viewModel.HasReceiptPreview);
+        Assert.Contains("T-2026-000001", viewModel.ReceiptPreviewText, StringComparison.Ordinal);
         Assert.Contains("Vente enregistrée", viewModel.SuccessMessage, StringComparison.Ordinal);
         Assert.Empty(cart.Lines);
 
-        receiptPrinter.PrintResult = Result.Success();
+        receiptStore.PrinterSettings = new PrinterSettings("Thermal-80", 42, 19, 858);
         await viewModel.ReprintCurrentTicketCommand.ExecuteAsync(null);
 
         Assert.Equal(2, receiptStore.ReadCount);
-        Assert.Equal(2, receiptPrinter.PrintCount);
+        Assert.Equal(1, receiptPrinter.PrintCount);
+        Assert.Equal(1, receiptStore.ReprintCount);
 
         salesStore.SaveOutcome = CompleteSaleSaveOutcome.CashSessionClosed;
         cart.LoadHeldCart(new HeldCart(
@@ -97,7 +102,146 @@ public sealed class SalesOperationsViewModelTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(2, receiptStore.ReadCount);
-        Assert.Equal(2, receiptPrinter.PrintCount);
+        Assert.Equal(1, receiptPrinter.PrintCount);
+    }
+
+    [Fact]
+    public async Task CompleteSale_DisablesCheckoutAndReprintWhilePrinterIsBusy()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore
+        {
+            CheckoutSnapshot = new CheckoutSnapshot(
+                7,
+                new DateOnly(2026, 11, 5),
+                false,
+                [new SaleVariantSnapshot(
+                    1,
+                    true,
+                    true,
+                    "SKU-1",
+                    "Produit · Noir · M",
+                    "Produit",
+                    "Noir · M",
+                    2,
+                    25_000,
+                    20_000,
+                    null,
+                    null)],
+                [new SalePaymentMethodSnapshot(1, true, false, true)])
+        };
+        var receiptPrinter = new MemoryReceiptPrinter
+        {
+            PrintCompletion = new TaskCompletionSource<Result>(
+                TaskCreationOptions.RunContinuationsAsynchronously)
+        };
+        var cart = CreateCart(user, authorization);
+        cart.LoadHeldCart(new HeldCart(
+            Guid.NewGuid(),
+            [new HeldCartLine(1, 1, 0, 0, "Produit", "Noir · M", 25_000, 20_000, 2)],
+            0,
+            0,
+            new DateTime(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc)));
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            salesStore,
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            cart,
+            receiptPrinter: receiptPrinter);
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await viewModel.OpenCashSessionCommand.ExecuteAsync(null);
+        var saleTask = viewModel.CompleteSaleAsync(
+            [new SalePayment(1, 25_000, 25_000, null)],
+            TestContext.Current.CancellationToken);
+
+        Assert.True(viewModel.IsBusy);
+        Assert.False(viewModel.CanCheckout);
+        Assert.True(viewModel.CanReprintCurrentTicket);
+        Assert.False(viewModel.ReprintCurrentTicketCommand.CanExecute(null));
+
+        receiptPrinter.PrintCompletion.SetResult(Result.Success());
+        await saleTask;
+    }
+
+    [Fact]
+    public async Task IssueInvoice_DisablesCheckoutWhilePdfDeliveryIsPending()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var salesStore = new MemorySalesStore();
+        var cart = CreateCart(user, authorization);
+        cart.LoadHeldCart(new HeldCart(
+            Guid.NewGuid(),
+            [new HeldCartLine(1, 1, 0, 0, "Produit", "Noir · M", 25_000, 20_000, 2)],
+            0,
+            0,
+            new DateTime(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc)));
+        var delivery = new MemoryInvoiceFileDelivery
+        {
+            DeliveryCompletion = new TaskCompletionSource<Result>(
+                TaskCreationOptions.RunContinuationsAsynchronously)
+        };
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            salesStore,
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            cart,
+            invoiceFileDelivery: delivery);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        await viewModel.OpenCashSessionCommand.ExecuteAsync(null);
+
+        var issueTask = viewModel.IssueInvoiceAsync(
+            17,
+            new InvoiceCustomerDetails("Client", null, null));
+
+        Assert.True(viewModel.IsBusy);
+        Assert.False(viewModel.CanCheckout);
+        Assert.False(viewModel.CanRetryInvoice);
+        delivery.DeliveryCompletion.SetResult(Result.Success());
+        await issueTask;
+        Assert.False(viewModel.IsBusy);
+        Assert.False(viewModel.HasInvoiceRetry);
+    }
+
+    [Fact]
+    public async Task IssueInvoice_OutputFailureExposesRetryAndReusesGeneratedPdf()
+    {
+        var user = new TestCurrentUser(Role.Seller);
+        var authorization = new AuthorizationService(user);
+        var delivery = new MemoryInvoiceFileDelivery
+        {
+            Results =
+            [
+                Result.Failure(new Error("Invoice.Output.Failed", "Réessayez.")),
+                Result.Success()
+            ]
+        };
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            new MemorySalesStore(),
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            CreateCart(user, authorization),
+            invoiceFileDelivery: delivery);
+
+        await viewModel.IssueInvoiceAsync(
+            17,
+            new InvoiceCustomerDetails("Client", null, null));
+        Assert.True(viewModel.HasInvoiceRetry);
+        Assert.True(viewModel.CanRetryInvoice);
+
+        await viewModel.RetryInvoiceCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, delivery.DeliveryCount);
+        Assert.False(viewModel.HasInvoiceRetry);
+        Assert.Equal("La facture est prête.", viewModel.SuccessMessage);
     }
 
     [Fact]
@@ -370,11 +514,13 @@ public sealed class SalesOperationsViewModelTests
         PosCartViewModel cart,
         MemoryCashRemittanceStore? remittanceStore = null,
         MemoryReceiptStore? receiptStore = null,
-        MemoryReceiptPrinter? receiptPrinter = null)
+        MemoryReceiptPrinter? receiptPrinter = null,
+        MemoryInvoiceFileDelivery? invoiceFileDelivery = null)
     {
         remittanceStore ??= new MemoryCashRemittanceStore();
         receiptStore ??= new MemoryReceiptStore(() => salesStore.CompletedSaleCount);
         receiptPrinter ??= new MemoryReceiptPrinter();
+        invoiceFileDelivery ??= new MemoryInvoiceFileDelivery();
         var clock = new FixedClock();
         var discountPolicy = new GetCartDiscountPolicyHandler(
             new MemoryDiscountStore(),
@@ -403,6 +549,13 @@ public sealed class SalesOperationsViewModelTests
                 receiptPrinter,
                 authorization,
                 user),
+            new IssueInvoiceHandler(
+                new MemoryInvoiceStore(),
+                new MemoryInvoicePdfRenderer(),
+                authorization,
+                user,
+                clock),
+            invoiceFileDelivery,
             new ListPaymentMethodsHandler(salesStore, authorization),
             new HoldCartHandler(heldCarts, authorization, clock),
             new ResumeHeldCartHandler(heldCarts, salesStore, authorization, clock),
@@ -441,14 +594,17 @@ public sealed class SalesOperationsViewModelTests
     private sealed class MemoryReceiptStore(Func<int> completedSaleCount) : IReceiptStore
     {
         public int ReadCount { get; private set; }
+        public int ReprintCount { get; private set; }
         public int CompletedSaleCountAtRead { get; private set; }
         public long LastSaleId { get; private set; }
+        public PrinterSettings PrinterSettings { get; set; } = new("Thermal-80", 42, 19, 858);
 
         public Task<ReceiptPrintData?> GetAsync(
             long saleId,
             long actorUserId,
             bool isOwner,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool isDuplicate = false)
         {
             ReadCount++;
             LastSaleId = saleId;
@@ -466,7 +622,16 @@ public sealed class SalesOperationsViewModelTests
                     [new ReceiptLineData("Produit", 1, 25_000, 25_000)],
                     [new ReceiptPaymentData("Espèces", 25_000, true, 25_000, 0, null)],
                     null),
-                new PrinterSettings("Thermal-80", 42, 19, 858)));
+                PrinterSettings));
+        }
+
+        public Task RecordReprintAsync(
+            long saleId,
+            long actorUserId,
+            CancellationToken cancellationToken)
+        {
+            ReprintCount++;
+            return Task.CompletedTask;
         }
     }
 
@@ -474,6 +639,7 @@ public sealed class SalesOperationsViewModelTests
     {
         public int PrintCount { get; private set; }
         public Result PrintResult { get; set; } = Result.Success();
+        public TaskCompletionSource<Result>? PrintCompletion { get; init; }
 
         public Task<Result> PrintAsync(
             ReceiptDocument document,
@@ -481,7 +647,70 @@ public sealed class SalesOperationsViewModelTests
             CancellationToken cancellationToken)
         {
             PrintCount++;
-            return Task.FromResult(PrintResult);
+            return PrintCompletion?.Task ?? Task.FromResult(PrintResult);
+        }
+    }
+
+    private sealed class MemoryInvoiceStore : IInvoiceStore
+    {
+        public Task<Result<InvoiceData>> CreateOrGetAsync(
+            long saleId,
+            InvoiceCustomerDetails customer,
+            long actorUserId,
+            bool isOwner,
+            DateOnly businessDate,
+            DateTime issuedAtUtc,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Result<InvoiceData>.Success(new InvoiceData(
+                1,
+                saleId,
+                "F-2026-00001",
+                businessDate,
+                customer.Name,
+                customer.Nif,
+                customer.Address,
+                "Boutique U",
+                null,
+                null,
+                null,
+                null,
+                25_000,
+                0,
+                25_000,
+                false,
+                [],
+                [])));
+    }
+
+    private sealed class MemoryInvoicePdfRenderer : IInvoicePdfRenderer
+    {
+        public Result<byte[]> Render(InvoiceDocument document) =>
+            Result<byte[]>.Success([1, 2, 3]);
+    }
+
+    private sealed class MemoryInvoiceFileDelivery : IInvoiceFileDelivery
+    {
+        private int _resultIndex;
+
+        public TaskCompletionSource<Result>? DeliveryCompletion { get; init; }
+
+        public IReadOnlyList<Result> Results { get; init; } = [Result.Success()];
+
+        public int DeliveryCount { get; private set; }
+
+        public Task<Result> SaveAndOpenAsync(
+            InvoicePdfFile invoice,
+            CancellationToken cancellationToken)
+        {
+            DeliveryCount++;
+            if (DeliveryCompletion is not null)
+            {
+                return DeliveryCompletion.Task;
+            }
+
+            var result = Results[Math.Min(_resultIndex, Results.Count - 1)];
+            _resultIndex++;
+            return Task.FromResult(result);
         }
     }
 

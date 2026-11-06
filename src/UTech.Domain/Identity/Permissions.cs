@@ -11,6 +11,7 @@ public static class Permissions
         Permission.ViewCatalog,
         Permission.ViewCurrentCashJournal,
         Permission.ReprintCurrentTicket,
+        Permission.IssueInvoice,
         Permission.ManageCashSession
     };
 

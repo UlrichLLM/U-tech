@@ -354,6 +354,42 @@
   <data name="PaymentConfirm" xml:space="preserve">
     <value>Valider le paiement</value>
   </data>
+  <data name="InvoiceA4" xml:space="preserve">
+    <value>Facture A4</value>
+  </data>
+  <data name="InvoiceCustomerTitle" xml:space="preserve">
+    <value>Informations du client</value>
+  </data>
+  <data name="InvoiceCustomerName" xml:space="preserve">
+    <value>Nom du client (obligatoire)</value>
+  </data>
+  <data name="InvoiceCustomerNif" xml:space="preserve">
+    <value>NIF du client (facultatif)</value>
+  </data>
+  <data name="InvoiceCustomerAddress" xml:space="preserve">
+    <value>Adresse du client (facultative)</value>
+  </data>
+  <data name="InvoiceIssue" xml:space="preserve">
+    <value>Créer la facture</value>
+  </data>
+  <data name="InvoiceRetry" xml:space="preserve">
+    <value>Réessayer la facture</value>
+  </data>
+  <data name="InvoiceSaveDialogTitle" xml:space="preserve">
+    <value>Enregistrer la facture</value>
+  </data>
+  <data name="InvoicePdfFilter" xml:space="preserve">
+    <value>Document PDF (*.pdf)|*.pdf</value>
+  </data>
+  <data name="InvoiceOutputFailed" xml:space="preserve">
+    <value>La facture est enregistrée, mais le PDF n'a pas pu être enregistré ou ouvert. Réessayez.</value>
+  </data>
+  <data name="InvoiceGenerationFailed" xml:space="preserve">
+    <value>La facture est enregistrée, mais le PDF n'a pas pu être généré. Réessayez.</value>
+  </data>
+  <data name="InvoiceCreated" xml:space="preserve">
+    <value>La facture est prête.</value>
+  </data>
   <data name="PaymentNoMethods" xml:space="preserve">
     <value>Aucun mode de paiement actif n'est disponible.</value>
   </data>
@@ -666,6 +702,9 @@
   <data name="HistoryDetail" xml:space="preserve">
     <value>Détail</value>
   </data>
+  <data name="HistoryIssueInvoice" xml:space="preserve">
+    <value>Facture A4</value>
+  </data>
   <data name="HistoryCancelSale" xml:space="preserve">
     <value>Annuler la vente</value>
   </data>
@@ -701,6 +740,12 @@
   </data>
   <data name="ReceiptPrintFailed" xml:space="preserve">
     <value>Vente enregistrée, mais l'impression du ticket a échoué</value>
+  </data>
+  <data name="PrinterNotConfiguredMessage" xml:space="preserve">
+    <value>Aucune imprimante n'est configurée. Consultez les paramètres de l'imprimante.</value>
+  </data>
+  <data name="ReceiptPreviewTitle" xml:space="preserve">
+    <value>Aperçu texte du ticket</value>
   </data>
   <data name="ReceiptTelephone" xml:space="preserve">
     <value>Tél.</value>

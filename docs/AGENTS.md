@@ -101,6 +101,17 @@ Détails et seuils : [[08-Strategie-de-Tests]].
 6. **Couverture minimale** (échec de `verify.ps1` en dessous) : Domain + Application ≥ **90 %** lignes / 80 % branches ; Infrastructure ≥ 80 % ; ViewModels ≥ 70 %.
 7. Tout code de prod à 0 % de couverture est du **code mort potentiel** : tester ou supprimer.
 
+### 3.3 Lancer un test ciblé avec xUnit v3 / MTP
+
+`dotnet test --help` confirme que le dépôt utilise Microsoft.Testing.Platform, mais ses options générales ne filtrent pas un test xUnit individuel. Après compilation, transmettre le filtre au binaire de test :
+
+```powershell
+dotnet tests\UTech.Application.Tests\bin\Release\net10.0\UTech.Application.Tests.dll -method "UTech.Application.Tests.Namespace.Class.Method"
+dotnet tests\UTech.Application.Tests\bin\Release\net10.0\UTech.Application.Tests.dll -class "UTech.Application.Tests.Namespace.Class"
+```
+
+Le nom de méthode ou de classe doit être pleinement qualifié. Ne pas utiliser `dotnet test --project ... -method` : les sélecteurs xUnit v3 sont des arguments du runner du module, pas des options générales `dotnet test`.
+
 ---
 
 ## 4. Zéro code mort

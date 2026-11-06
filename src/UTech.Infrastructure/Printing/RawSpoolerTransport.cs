@@ -1,15 +1,22 @@
 using System.ComponentModel;
-using System.IO;
-using System.Runtime.InteropServices;
 using UTech.Application.Abstractions;
+using UTech.Domain.Common;
 
 namespace UTech.Infrastructure.Printing;
 
 public sealed class RawSpoolerTransport : IReceiptTransport
 {
-    private const int DocumentInfoLevel = 1;
+    private readonly IWinspoolApi _winspool;
 
-    public async Task SendAsync(
+    public RawSpoolerTransport()
+        : this(new NativeWinspoolApi())
+    {
+    }
+
+    internal RawSpoolerTransport(IWinspoolApi winspool) =>
+        _winspool = winspool ?? throw new ArgumentNullException(nameof(winspool));
+
+    public async Task<Result> SendAsync(
         string printerName,
         ReadOnlyMemory<byte> data,
         CancellationToken cancellationToken)
@@ -20,108 +27,89 @@ public sealed class RawSpoolerTransport : IReceiptTransport
             throw new ArgumentException("Receipt data cannot be empty.", nameof(data));
         }
 
-        await Task.Run(
+        return await Task.Run(
             () => SendRaw(printerName, data.ToArray(), cancellationToken),
             cancellationToken);
     }
 
-    private static void SendRaw(string printerName, byte[] data, CancellationToken cancellationToken)
+    private Result SendRaw(string printerName, byte[] data, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!OpenPrinter(printerName, out var printerHandle, IntPtr.Zero))
+        if (!_winspool.OpenPrinter(printerName, out var printerHandle))
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error());
+            return Unavailable(_winspool.LastError);
         }
 
         var documentStarted = false;
         var pageStarted = false;
+        Error? failure = null;
         try
         {
-            var documentInfo = new DocInfo
+            if (_winspool.StartDocPrinter(printerHandle, "U-tech receipt", "RAW") == 0)
             {
-                DocumentName = "U-tech receipt",
-                DataType = "RAW"
-            };
-            if (StartDocPrinter(printerHandle, DocumentInfoLevel, ref documentInfo) == 0)
+                failure = WindowsFailure();
+            }
+            else
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                documentStarted = true;
             }
 
-            documentStarted = true;
-            if (!StartPagePrinter(printerHandle))
+            if (failure is null && !_winspool.StartPagePrinter(printerHandle))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                failure = WindowsFailure();
+            }
+            else if (failure is null)
+            {
+                pageStarted = true;
             }
 
-            pageStarted = true;
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!WritePrinter(printerHandle, data, checked((uint)data.Length), out var written))
+            if (failure is null)
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!_winspool.WritePrinter(printerHandle, data, out var written))
+                {
+                    failure = WindowsFailure();
+                }
+                else if (written != data.Length)
+                {
+                    failure = new Error(
+                        "Printer.Unavailable",
+                        "Le spooler Windows n'a pas accepté l'intégralité du ticket.");
+                }
             }
-
-            if (written != data.Length)
-            {
-                throw new IOException("The Windows print spooler accepted only part of the receipt.");
-            }
+        }
+        catch (Win32Exception exception)
+        {
+            failure = Unavailable(exception.NativeErrorCode).Error;
         }
         finally
         {
-            if (pageStarted)
+            if (pageStarted && !_winspool.EndPagePrinter(printerHandle) && failure is null)
             {
-                EndPagePrinter(printerHandle);
+                failure = WindowsFailure();
             }
 
-            if (documentStarted)
+            if (documentStarted && !_winspool.EndDocPrinter(printerHandle) && failure is null)
             {
-                EndDocPrinter(printerHandle);
+                failure = WindowsFailure();
             }
 
-            ClosePrinter(printerHandle);
+            if (!_winspool.ClosePrinter(printerHandle) && failure is null)
+            {
+                failure = WindowsFailure();
+            }
         }
+
+        return failure is null
+            ? Result.Success()
+            : Result.Failure(failure);
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct DocInfo
-    {
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string DocumentName;
+    private Error WindowsFailure() =>
+        Unavailable(_winspool.LastError).Error;
 
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string? OutputFile;
-
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string DataType;
-    }
-
-    [DllImport("winspool.drv", EntryPoint = "OpenPrinterW", SetLastError = true, CharSet = CharSet.Unicode)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool OpenPrinter(string printerName, out IntPtr printerHandle, IntPtr defaults);
-
-    [DllImport("winspool.drv", EntryPoint = "ClosePrinter", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool ClosePrinter(IntPtr printerHandle);
-
-    [DllImport("winspool.drv", EntryPoint = "StartDocPrinterW", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern uint StartDocPrinter(IntPtr printerHandle, int level, ref DocInfo documentInfo);
-
-    [DllImport("winspool.drv", EntryPoint = "EndDocPrinter", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool EndDocPrinter(IntPtr printerHandle);
-
-    [DllImport("winspool.drv", EntryPoint = "StartPagePrinter", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool StartPagePrinter(IntPtr printerHandle);
-
-    [DllImport("winspool.drv", EntryPoint = "EndPagePrinter", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool EndPagePrinter(IntPtr printerHandle);
-
-    [DllImport("winspool.drv", EntryPoint = "WritePrinter", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool WritePrinter(
-        IntPtr printerHandle,
-        byte[] buffer,
-        uint bufferLength,
-        out uint bytesWritten);
+    private static Result Unavailable(int errorCode) =>
+        Result.Failure(new Error(
+            "Printer.Unavailable",
+            $"L'imprimante n'est pas disponible (erreur Windows {errorCode}). Vérifiez sa connexion et sa configuration."));
 }

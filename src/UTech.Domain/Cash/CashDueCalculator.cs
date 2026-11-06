@@ -23,7 +23,8 @@ public sealed record CashJournalSaleInput(
     DateTime CreatedAtUtc,
     long TotalAr,
     bool IsCancelled,
-    IReadOnlyList<CashDuePayment> Payments);
+    IReadOnlyList<CashDuePayment> Payments,
+    long SaleId = 0);
 
 public sealed record CashJournalSale(
     string TicketNumber,
@@ -32,7 +33,8 @@ public sealed record CashJournalSale(
     bool IsCancelled,
     long CashSalesAr,
     IReadOnlyDictionary<string, long> OtherPaymentsAr,
-    long CumulativeCashSalesAr);
+    long CumulativeCashSalesAr,
+    long SaleId = 0);
 
 public sealed record CashJournalSummary(
     IReadOnlyList<CashJournalSale> Sales,
@@ -100,7 +102,8 @@ public static class CashDueCalculator
                 sale.IsCancelled,
                 saleCashAr,
                 saleOtherPayments,
-                cashSalesAr));
+                cashSalesAr,
+                sale.SaleId));
         }
 
         var otherPaymentsTotalAr = SumAmounts(otherPayments.Values);

@@ -6,6 +6,7 @@ using UTech.Application.Authorization;
 using UTech.Application.Features.Catalog;
 using UTech.Application.Features.Identity;
 using UTech.Application.Features.Inventory;
+using UTech.Application.Features.Invoices;
 using UTech.Application.Features.Printing;
 using UTech.Application.Features.Sales;
 using UTech.Domain.Catalog;
@@ -43,7 +44,7 @@ public sealed class EfSalesStoreTests
         settings.Stat = "STAT-1";
         settings.PrinterName = "Thermal-80";
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var store = new EfReceiptStore(context);
+        var store = new EfReceiptStore(context, new FixedBusinessClock());
 
         var receipt = await store.GetAsync(
             completed.Value.Id,
@@ -76,6 +77,185 @@ public sealed class EfSalesStoreTests
             && payment.TenderedAr == 30_000
             && payment.ChangeAr == 5_000);
         ownerReceipt.PrinterSettings.ShouldBe(new PrinterSettings("Thermal-80", 42, 19, 858));
+    }
+
+    [Fact]
+    public async Task Receipt_BR52AllowsSellerToReprintAnySaleInCurrentSessionOnly()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var sellerId = await CreateSellerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var completed = await CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        completed.IsSuccess.ShouldBeTrue();
+
+        var store = new EfReceiptStore(context, new FixedBusinessClock());
+        var currentSessionSale = await store.GetAsync(
+            completed.Value.Id,
+            sellerId,
+            isOwner: false,
+            TestContext.Current.CancellationToken);
+        currentSessionSale.ShouldNotBeNull();
+
+        var sale = await context.Sales.SingleAsync(TestContext.Current.CancellationToken);
+        context.CashSessions.Add(new CashSessionRecord
+        {
+            Id = 2,
+            BusinessDate = BusinessDate,
+            OpenedByUserId = ownerId,
+            OpenedAtUtc = AtUtc,
+            OpeningFloatAr = 0,
+            ClosedAtUtc = AtUtc,
+            CashCountedAr = 0,
+            CashExpectedAr = 0,
+            VarianceAr = 0,
+            VarianceReason = string.Empty,
+            FloatLeftAr = 0,
+            RemittanceAr = 0,
+            Status = "Closed"
+        });
+        sale.CashSessionId = 2;
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        (await store.GetAsync(
+            completed.Value.Id,
+            sellerId,
+            isOwner: false,
+            TestContext.Current.CancellationToken)).ShouldBeNull();
+
+        sale.CashSessionId = 1;
+        sale.BusinessDate = BusinessDate.AddDays(-1);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var previousDateSale = await store.GetAsync(
+            completed.Value.Id,
+            sellerId,
+            isOwner: false,
+            TestContext.Current.CancellationToken);
+
+        previousDateSale.ShouldBeNull();
+        (await store.GetAsync(
+            completed.Value.Id,
+            ownerId,
+            isOwner: true,
+            TestContext.Current.CancellationToken)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Receipt_ReprintWritesAuditEntryEvenWhenPrintFails()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        await ConfigurePrinterAsync(context);
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user).ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var printer = new FailedReceiptPrinter();
+        var handler = new PrintSaleReceiptHandler(
+            new EfReceiptStore(context, new FixedBusinessClock()),
+            printer,
+            new AuthorizationService(user),
+            user);
+
+        var result = await handler.ExecuteAsync(
+            sale.Value.Id,
+            new ReceiptLabels("Tel", "NIF", "STAT", "Ticket", "Vendeur", "Sous-total", "Remise", "TOTAL", "Rendu", "Réf"),
+            TestContext.Current.CancellationToken,
+            isReprint: true);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Printer.Unavailable");
+        printer.PrintCount.ShouldBe(1);
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "ReceiptReprinted" && log.EntityId == sale.Value.Id,
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Receipt_PrintFailureLeavesCommittedSaleAndDecrementedStock()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        await ConfigurePrinterAsync(context);
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user).ExecuteAsync(
+            CreateCommand(variantId),
+            TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+
+        var printer = new FailedReceiptPrinter
+        {
+            OnPrint = async () =>
+            {
+                await using var observer = database.CreateContext();
+                (await observer.Sales.SingleOrDefaultAsync(
+                    item => item.Id == sale.Value.Id,
+                    TestContext.Current.CancellationToken)).ShouldNotBeNull();
+                (await observer.ProductVariants.SingleAsync(
+                    item => item.Id == variantId,
+                    TestContext.Current.CancellationToken)).QuantityOnHand.ShouldBe(1);
+            }
+        };
+        var printResult = await new PrintSaleReceiptHandler(
+                new EfReceiptStore(context, new FixedBusinessClock()),
+                printer,
+                new AuthorizationService(user),
+                user)
+            .ExecuteAsync(
+                sale.Value.Id,
+                new ReceiptLabels("Tel", "NIF", "STAT", "Ticket", "Vendeur", "Sous-total", "Remise", "TOTAL", "Rendu", "Réf"),
+                TestContext.Current.CancellationToken);
+
+        printResult.IsSuccess.ShouldBeFalse();
+        printer.PrintCount.ShouldBe(1);
+        (await context.Sales.SingleAsync(
+            item => item.Id == sale.Value.Id,
+            TestContext.Current.CancellationToken)).Status.ShouldBe("Completed");
+        (await context.ProductVariants.SingleAsync(
+            item => item.Id == variantId,
+            TestContext.Current.CancellationToken)).QuantityOnHand.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Complete_BR15PersistsWholesalePriceTierForReceiptSnapshot()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 3);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var sale = await CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(
+                new CompleteSaleCommand(
+                    [new SaleCartLine(variantId, 3, 0, 0)],
+                    0,
+                    0,
+                    [new SalePayment(1, 60_000, 60_000, null)]),
+                TestContext.Current.CancellationToken);
+
+        sale.IsSuccess.ShouldBeTrue();
+        var line = await context.SaleLines.SingleAsync(TestContext.Current.CancellationToken);
+        line.PriceTier.ShouldBe(nameof(SalePriceTier.Wholesale));
+        var receipt = await new EfReceiptStore(context, new FixedBusinessClock()).GetAsync(
+            sale.Value.Id,
+            ownerId,
+            isOwner: true,
+            TestContext.Current.CancellationToken);
+        receipt.ShouldNotBeNull();
+        receipt!.Sale.Lines.Single().PriceTier.ShouldBe(SalePriceTier.Wholesale);
     }
 
     [Fact]
@@ -314,6 +494,13 @@ public sealed class EfSalesStoreTests
         (await context.AuditLogs.CountAsync(
             item => item.Action == "SaleCancelled",
             TestContext.Current.CancellationToken)).ShouldBe(1);
+        var cancelledReceipt = await new EfReceiptStore(context, new FixedBusinessClock()).GetAsync(
+            sale.Value.Id,
+            ownerId,
+            isOwner: true,
+            TestContext.Current.CancellationToken);
+        cancelledReceipt.ShouldNotBeNull();
+        cancelledReceipt!.Sale.IsCancelled.ShouldBeTrue();
     }
 
     [Fact]
@@ -580,6 +767,8 @@ public sealed class EfSalesStoreTests
         journal.CashMovementsAr.ShouldBe(-43_000);
         journal.ExpectedCashAr.ShouldBe(42_000);
         journal.Sales.Select(item => item.TicketNumber).ShouldBe(["T-1", "T-2", "T-3"]);
+        journal.Sales.Select(item => item.SaleId).ShouldBe([
+            saleIds["T-1"], saleIds["T-2"], saleIds["T-3"]]);
         journal.Sales[1].CumulativeCashSalesAr.ShouldBe(65_000);
         journal.Sales[2].CashSalesAr.ShouldBe(0);
         journal.Sales[2].CumulativeCashSalesAr.ShouldBe(65_000);
@@ -857,6 +1046,264 @@ public sealed class EfSalesStoreTests
         firstInvoice.ShouldBe("F-2026-00001");
     }
 
+    [Fact]
+    public async Task Invoice_BR21CreatesOneInvoicePerCompletedSaleAndAuditsReprint()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var sale = await CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var store = new EfInvoiceStore(context, new EfNumberSequence(context));
+        var customer = new InvoiceCustomerDetails("Client test", null, null);
+
+        var first = await store.CreateOrGetAsync(
+            sale.Value.Id, customer, ownerId, true, BusinessDate, AtUtc,
+            TestContext.Current.CancellationToken);
+        var second = await store.CreateOrGetAsync(
+            sale.Value.Id, customer, ownerId, true, BusinessDate, AtUtc,
+            TestContext.Current.CancellationToken);
+
+        first.IsSuccess.ShouldBeTrue();
+        second.IsSuccess.ShouldBeTrue();
+        first.Value.Number.ShouldBe("F-2026-00001");
+        second.Value.Id.ShouldBe(first.Value.Id);
+        (await context.Invoices.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "InvoiceIssued",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "InvoiceReprinted",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Invoice_BR21RollbackDoesNotConsumeNumber()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var sale = await CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        await context.Database.ExecuteSqlRawAsync(
+            "CREATE TRIGGER FailInvoiceAudit BEFORE INSERT ON AuditLogs " +
+            "WHEN NEW.Action = 'InvoiceIssued' BEGIN SELECT RAISE(ABORT, 'injected'); END",
+            TestContext.Current.CancellationToken);
+        var store = new EfInvoiceStore(context, new EfNumberSequence(context));
+
+        await Should.ThrowAsync<DbUpdateException>(async () =>
+            await store.CreateOrGetAsync(
+                sale.Value.Id,
+                new InvoiceCustomerDetails("Client test", null, null),
+                ownerId,
+                true,
+                BusinessDate,
+                AtUtc,
+                TestContext.Current.CancellationToken));
+
+        context.ChangeTracker.Clear();
+        (await context.Invoices.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+        (await context.NumberCounters.CountAsync(
+            counter => counter.Name == "invoice:2026",
+            TestContext.Current.CancellationToken)).ShouldBe(0);
+        await context.Database.ExecuteSqlRawAsync(
+            "DROP TRIGGER FailInvoiceAudit",
+            TestContext.Current.CancellationToken);
+        var retry = await store.CreateOrGetAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client test", null, null),
+            ownerId,
+            true,
+            BusinessDate,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+
+        retry.IsSuccess.ShouldBeTrue();
+        retry.Value.Number.ShouldBe("F-2026-00001");
+    }
+
+    [Fact]
+    public async Task Invoice_BR24SellerCanIssueOnlyForCurrentOpenSessionAndOwnerCanIssueForAnyDate()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var sellerId = await CreateSellerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var sale = await CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId))
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var sellerStore = new EfInvoiceStore(context, new EfNumberSequence(context));
+
+        var sellerResult = await sellerStore.CreateOrGetAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client test", null, null),
+            sellerId,
+            false,
+            BusinessDate,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+
+        sellerResult.IsSuccess.ShouldBeTrue();
+        var storedSale = await context.Sales.SingleAsync(TestContext.Current.CancellationToken);
+        storedSale.BusinessDate = BusinessDate.AddDays(-1);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var ownerResult = await sellerStore.CreateOrGetAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client test", null, null),
+            ownerId,
+            true,
+            BusinessDate,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        var sellerDenied = await sellerStore.CreateOrGetAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client test", null, null),
+            sellerId,
+            false,
+            BusinessDate,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+
+        ownerResult.IsSuccess.ShouldBeTrue();
+        sellerDenied.IsSuccess.ShouldBeFalse();
+        sellerDenied.Error.Code.ShouldBe("Invoice.AccessDenied");
+    }
+
+    [Fact]
+    public async Task Invoice_BR23RejectsCancelledSaleWithoutCreatingInvoice()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user)
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var cancelled = await new CancelSaleHandler(
+                new EfSalesStore(context, new EfNumberSequence(context)),
+                new AuthorizationService(user),
+                user,
+                new FixedBusinessClock())
+            .ExecuteAsync(
+                new SaleCancellationCommand(sale.Value.Id, "Erreur de caisse", 1),
+                TestContext.Current.CancellationToken);
+        cancelled.IsSuccess.ShouldBeTrue();
+
+        var result = await new EfInvoiceStore(context, new EfNumberSequence(context))
+            .CreateOrGetAsync(
+                sale.Value.Id,
+                new InvoiceCustomerDetails("Client", null, null),
+                ownerId,
+                true,
+                BusinessDate,
+                AtUtc,
+                TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Invoice.SaleCancelled");
+        (await context.Invoices.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Invoice_BR23ReprintOfIssuedInvoiceAfterSaleCancellationIsMarkedCancelled()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user)
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var invoiceStore = new EfInvoiceStore(context, new EfNumberSequence(context));
+        var issued = await invoiceStore.CreateOrGetAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client", null, null),
+            ownerId,
+            true,
+            BusinessDate,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        issued.IsSuccess.ShouldBeTrue();
+        var cancelled = await new CancelSaleHandler(
+                new EfSalesStore(context, new EfNumberSequence(context)),
+                new AuthorizationService(user),
+                user,
+                new FixedBusinessClock())
+            .ExecuteAsync(
+                new SaleCancellationCommand(sale.Value.Id, "Erreur de caisse", 1),
+                TestContext.Current.CancellationToken);
+        cancelled.IsSuccess.ShouldBeTrue();
+
+        var reprint = await invoiceStore.CreateOrGetAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client", null, null),
+            ownerId,
+            true,
+            BusinessDate,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+
+        reprint.IsSuccess.ShouldBeTrue();
+        reprint.Value.Id.ShouldBe(issued.Value.Id);
+        reprint.Value.IsCancelled.ShouldBeTrue();
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "InvoiceReprinted",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Invoice_PdfGenerationFailureKeepsInvoicePersistedForRetry()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var variantId = await CreateVariantAsync(database, ownerId, stock: 1);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var user = new TestCurrentUser(Role.Owner, ownerId);
+        var sale = await CreateHandler(context, user)
+            .ExecuteAsync(CreateCommand(variantId), TestContext.Current.CancellationToken);
+        sale.IsSuccess.ShouldBeTrue();
+        var handler = new IssueInvoiceHandler(
+            new EfInvoiceStore(context, new EfNumberSequence(context)),
+            new FailedInvoicePdfRenderer(),
+            new AuthorizationService(user),
+            user,
+            new FixedBusinessClock());
+
+        var result = await handler.ExecuteAsync(
+            sale.Value.Id,
+            new InvoiceCustomerDetails("Client", null, null),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Message.ShouldContain("Réessayez");
+        (await context.Invoices.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await context.NumberCounters.SingleAsync(
+            counter => counter.Name == "invoice:2026",
+            TestContext.Current.CancellationToken)).Value.ShouldBe(1);
+        (await context.AuditLogs.CountAsync(
+            log => log.Action == "InvoiceIssued",
+            TestContext.Current.CancellationToken)).ShouldBe(1);
+    }
+
     private static CompleteSaleHandler CreateHandler(UTechDbContext context, ICurrentUser user)
     {
         var authorization = new AuthorizationService(user);
@@ -958,6 +1405,20 @@ public sealed class EfSalesStoreTests
         return owner.Id;
     }
 
+    private static async Task<long> CreateSellerAsync(SqliteTestDatabase database)
+    {
+        await using var context = database.CreateContext();
+        var seller = User.Create(
+            "seller",
+            "Vendeur",
+            Role.Seller,
+            new PasswordHash("hash", "salt", 600_000),
+            AtUtc).Value;
+        context.Users.Add(seller);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return seller.Id;
+    }
+
     private static async Task OpenSessionAsync(SqliteTestDatabase database, long ownerId)
     {
         await using var context = database.CreateContext();
@@ -968,6 +1429,13 @@ public sealed class EfSalesStoreTests
             BusinessDate,
             TestContext.Current.CancellationToken);
         result.ShouldBe(CashSessionOpenOutcome.Succeeded);
+    }
+
+    private static async Task ConfigurePrinterAsync(UTechDbContext context)
+    {
+        var settings = await context.ShopSettings.SingleAsync(TestContext.Current.CancellationToken);
+        settings.PrinterName = "Thermal-80";
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
     private sealed class FixedBusinessClock(DateOnly? today = null) : IBusinessClock
@@ -992,5 +1460,51 @@ public sealed class EfSalesStoreTests
     {
         public Task<int> GetMaximumSellerDiscountBasisPointsAsync(CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Owner discount policy must not read the seller setting.");
+    }
+
+    private sealed class SuccessfulReceiptPrinter : IReceiptPrinter
+    {
+        public int PrintCount { get; private set; }
+
+        public Task<UTech.Domain.Common.Result> PrintAsync(
+            ReceiptDocument document,
+            PrinterSettings settings,
+            CancellationToken cancellationToken)
+        {
+            PrintCount++;
+            return Task.FromResult(UTech.Domain.Common.Result.Success());
+        }
+
+    }
+
+    private sealed class FailedReceiptPrinter : IReceiptPrinter
+    {
+        public int PrintCount { get; private set; }
+
+        public Func<Task>? OnPrint { get; init; }
+
+        public async Task<UTech.Domain.Common.Result> PrintAsync(
+            ReceiptDocument document,
+            PrinterSettings settings,
+            CancellationToken cancellationToken)
+        {
+            PrintCount++;
+            if (OnPrint is not null)
+            {
+                await OnPrint();
+            }
+
+            return UTech.Domain.Common.Result.Failure(
+                new UTech.Domain.Common.Error("Printer.Unavailable", "Imprimante indisponible."));
+        }
+
+    }
+
+    private sealed class FailedInvoicePdfRenderer : IInvoicePdfRenderer
+    {
+        public UTech.Domain.Common.Result<byte[]> Render(InvoiceDocument document) =>
+            UTech.Domain.Common.Result<byte[]>.Failure(new UTech.Domain.Common.Error(
+                "Invoice.Pdf.GenerationFailed",
+                "Le PDF de la facture n'a pas pu être généré. Réessayez."));
     }
 }

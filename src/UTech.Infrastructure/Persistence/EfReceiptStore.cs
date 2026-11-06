@@ -2,27 +2,52 @@ using Microsoft.EntityFrameworkCore;
 using UTech.Application.Abstractions;
 using UTech.Application.Features.Printing;
 using UTech.Application.Features.Sales;
+using UTech.Domain.Identity;
+using UTech.Infrastructure.Persistence.Entities;
 
 namespace UTech.Infrastructure.Persistence;
 
-public sealed class EfReceiptStore(UTechDbContext context) : IReceiptStore
+public sealed class EfReceiptStore(UTechDbContext context, IBusinessClock businessClock) : IReceiptStore
 {
     public async Task<ReceiptPrintData?> GetAsync(
         long saleId,
         long actorUserId,
         bool isOwner,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool isDuplicate = false)
     {
+        if (!isOwner
+            && !await context.Users.AsNoTracking()
+                .AnyAsync(
+                    user => user.Id == actorUserId && user.Role == Role.Seller,
+                    cancellationToken))
+        {
+            return null;
+        }
+
+        var currentSessionId = isOwner
+            ? null
+            : await context.CashSessions.AsNoTracking()
+                .Where(session => session.Status == "Open" && session.BusinessDate == businessClock.Today)
+                .Select(session => (long?)session.Id)
+                .SingleOrDefaultAsync(cancellationToken);
+        if (!isOwner && currentSessionId is null)
+        {
+            return null;
+        }
+
         var sale = await context.Sales.AsNoTracking()
             .Where(item => item.Id == saleId
-                && item.Status == "Completed"
-                && (isOwner || item.SoldByUserId == actorUserId))
+                && (item.Status == "Completed" || item.Status == "Cancelled")
+                && (isOwner
+                    || (item.CashSessionId == currentSessionId && item.BusinessDate == businessClock.Today)))
             .Select(item => new
             {
                 item.TicketNumber,
                 item.BusinessDate,
                 item.CreatedAtUtc,
                 item.SoldByUserId,
+                item.Status,
                 item.SubtotalAr,
                 item.DiscountAr,
                 item.TotalAr,
@@ -40,12 +65,21 @@ public sealed class EfReceiptStore(UTechDbContext context) : IReceiptStore
         var lines = await context.SaleLines.AsNoTracking()
             .Where(line => line.SaleId == saleId)
             .OrderBy(line => line.Id)
-            .Select(line => new ReceiptLineData(
+            .Select(line => new
+            {
                 line.DescriptionSnapshot,
                 line.Quantity,
                 line.UnitPriceAr,
-                line.LineTotalAr))
+                line.LineTotalAr,
+                line.PriceTier
+            })
             .ToArrayAsync(cancellationToken);
+        var receiptLines = lines.Select(line => new ReceiptLineData(
+            line.DescriptionSnapshot,
+            line.Quantity,
+            line.UnitPriceAr,
+            line.LineTotalAr,
+            Enum.Parse<SalePriceTier>(line.PriceTier))).ToArray();
         var payments = await (
             from payment in context.Payments.AsNoTracking()
             join method in context.PaymentMethods.AsNoTracking()
@@ -91,14 +125,32 @@ public sealed class EfReceiptStore(UTechDbContext context) : IReceiptStore
                 sale.SubtotalAr,
                 sale.DiscountAr,
                 sale.TotalAr,
-                lines,
+                receiptLines,
                 payments,
-                null),
+                null,
+                IsDuplicate: isDuplicate,
+                IsCancelled: sale.Status == "Cancelled"),
             new PrinterSettings(
                 settings.PrinterName,
                 settings.ReceiptColumns,
                 settings.EscPosCodePageIndex,
                 settings.DotNetCodePage));
+    }
+
+    public async Task RecordReprintAsync(
+        long saleId,
+        long actorUserId,
+        CancellationToken cancellationToken)
+    {
+        context.AuditLogs.Add(new AuditLog
+        {
+            AtUtc = businessClock.UtcNow,
+            UserId = actorUserId,
+            Action = "ReceiptReprinted",
+            EntityType = "Sale",
+            EntityId = saleId
+        });
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     private sealed record ReceiptSettingsSnapshot(

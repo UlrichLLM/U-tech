@@ -79,7 +79,8 @@ public sealed class EfCashSessionStore(UTechDbContext context) : ICashSessionSto
             sale.CreatedAtUtc,
             sale.TotalAr,
             sale.IsCancelled,
-            paymentsBySale.GetValueOrDefault(sale.Id, []))).ToArray();
+            paymentsBySale.GetValueOrDefault(sale.Id, []),
+            sale.Id)).ToArray();
 
         return CashDueCalculator.CalculateJournal(
             session.OpeningFloatAr,

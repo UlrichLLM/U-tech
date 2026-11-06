@@ -16,6 +16,8 @@ public sealed class SaleLineRecord
 
     public long UnitPriceAr { get; set; }
 
+    public required string PriceTier { get; set; }
+
     public long LineDiscountAr { get; set; }
 
     public long LineTotalAr { get; set; }

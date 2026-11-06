@@ -539,6 +539,7 @@
                             <Button Content="{x:Static resources:Strings.ReprintCurrentTicket}"
                                     Command="{Binding SalesOperations.ReprintCurrentTicketCommand}"
                                     Visibility="{Binding SalesOperations.CanReprintCurrentTicket, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                    IsEnabled="{Binding SalesOperations.CanStartReprintCurrentTicket}"
                                     MinHeight="44"
                                     Margin="0,0,8,8" />
                         </WrapPanel>
@@ -546,6 +547,37 @@
                                    Foreground="Firebrick"
                                    TextWrapping="Wrap"
                                    Margin="0,4" />
+                        <TextBlock Text="{Binding SalesOperations.InvoiceErrorMessage}"
+                                   Foreground="Firebrick"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4" />
+                        <Button Content="{x:Static resources:Strings.InvoiceRetry}"
+                                Command="{Binding SalesOperations.RetryInvoiceCommand}"
+                                Visibility="{Binding SalesOperations.HasInvoiceRetry, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                IsEnabled="{Binding SalesOperations.CanRetryInvoice}"
+                                MinHeight="44"
+                                HorizontalAlignment="Left"
+                                Margin="0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.ReceiptPreviewTitle}"
+                                   Visibility="{Binding SalesOperations.HasReceiptPreview, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,8,0,4" />
+                        <TextBox Text="{Binding SalesOperations.ReceiptPreviewText}"
+                                 Visibility="{Binding SalesOperations.HasReceiptPreview, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                 IsReadOnly="True"
+                                 TextWrapping="NoWrap"
+                                 FontFamily="Consolas"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 MinHeight="180"
+                                 MaxHeight="280"
+                                 Margin="0,0,0,8" />
+                        <Button Content="{x:Static resources:Strings.PrinterSettingsTitle}"
+                                Click="OnOpenPrinterSettingsClick"
+                                Visibility="{Binding SalesOperations.CanOpenPrinterSettings, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                MinHeight="44"
+                                HorizontalAlignment="Left"
+                                Margin="0,4" />
                         <TextBlock Text="{Binding SalesOperations.SuccessMessage}"
                                    Foreground="DarkGreen"
                                    TextWrapping="Wrap"
@@ -649,6 +681,10 @@
                                                                 </Style>
                                                             </TextBlock.Style>
                                                         </TextBlock>
+                                                        <Button Content="{x:Static resources:Strings.HistoryIssueInvoice}"
+                                                                Click="OnIssueJournalInvoiceClick"
+                                                                MinHeight="44"
+                                                                Margin="8,0,0,0" />
                                                     </WrapPanel>
                                                     <WrapPanel Margin="0,4,0,0">
                                                         <TextBlock Text="{x:Static resources:Strings.CashJournalCashRetained}" />
@@ -771,6 +807,10 @@
                                     Command="{Binding SalesOperations.LoadSelectedSaleDetailCommand}"
                                     MinHeight="44"
                                     Margin="0,0,8,8" />
+                            <Button Content="{x:Static resources:Strings.HistoryIssueInvoice}"
+                                    Click="OnIssueSelectedInvoiceClick"
+                                    MinHeight="44"
+                                    Margin="0,0,8,8" />
                             <TextBox Text="{Binding SalesOperations.CancellationReason, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip="{x:Static resources:Strings.CancellationReason}"
                                      MinWidth="240"
@@ -859,7 +899,8 @@
                                         MinHeight="44"
                                         Margin="0,0,8,8" />
                             </WrapPanel>
-                            <StackPanel Visibility="{Binding CanManagePrinterSettings, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            <StackPanel x:Name="PrinterSettingsPanel"
+                                        Visibility="{Binding CanManagePrinterSettings, Converter={StaticResource BooleanToVisibilityConverter}}"
                                         Margin="0,24,0,0">
                                 <TextBlock Text="{x:Static resources:Strings.PrinterSettingsTitle}"
                                            FontSize="24"

@@ -65,7 +65,14 @@ public sealed record SaleLineCommit(
     long UnitPriceAr,
     long LineDiscountAr,
     long LineTotalAr,
-    long? UnitCostSnapshotAr);
+    long? UnitCostSnapshotAr,
+    SalePriceTier PriceTier = SalePriceTier.Retail);
+
+public enum SalePriceTier
+{
+    Retail,
+    Wholesale
+}
 
 public sealed record CompleteSaleCommit(
     long CashSessionId,

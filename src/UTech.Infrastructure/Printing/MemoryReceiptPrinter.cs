@@ -1,4 +1,5 @@
 using UTech.Application.Abstractions;
+using UTech.Domain.Common;
 
 namespace UTech.Infrastructure.Printing;
 
@@ -8,14 +9,14 @@ public sealed class MemoryReceiptPrinter : IReceiptTransport
 
     public IReadOnlyList<MemoryReceiptPrintJob> Jobs => _jobs;
 
-    public Task SendAsync(
+    public Task<Result> SendAsync(
         string printerName,
         ReadOnlyMemory<byte> data,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         _jobs.Add(new MemoryReceiptPrintJob(printerName, data.ToArray()));
-        return Task.CompletedTask;
+        return Task.FromResult(Result.Success());
     }
 }
 

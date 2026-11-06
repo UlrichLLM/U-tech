@@ -247,6 +247,7 @@ public sealed class EfSalesStore(
                     DescriptionSnapshot = line.DescriptionSnapshot,
                     Quantity = line.Quantity,
                     UnitPriceAr = line.UnitPriceAr,
+                    PriceTier = line.PriceTier.ToString(),
                     LineDiscountAr = line.LineDiscountAr,
                     LineTotalAr = line.LineTotalAr,
                     UnitCostSnapshotAr = line.UnitCostSnapshotAr

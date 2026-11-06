@@ -71,6 +71,42 @@ public sealed class ReceiptDocumentBuilderTests
     }
 
     [Theory]
+    [InlineData(42, "ticket-duplicate-42.txt")]
+    [InlineData(48, "ticket-duplicate-48.txt")]
+    public void Build_DuplicateTicket_MatchesGoldenPreview(int columns, string goldenFile)
+    {
+        var sale = SetProperty(CreateInput(), "IsDuplicate", true);
+        AssertGolden(sale, columns, goldenFile);
+    }
+
+    [Theory]
+    [InlineData(42, "ticket-cancelled-42.txt")]
+    [InlineData(48, "ticket-cancelled-48.txt")]
+    public void Build_CancelledTicket_MatchesGoldenPreview(int columns, string goldenFile)
+    {
+        var sale = SetProperty(CreateInput(), "IsCancelled", true);
+        AssertGolden(sale, columns, goldenFile);
+    }
+
+    [Theory]
+    [InlineData(42, "ticket-wholesale-42.txt")]
+    [InlineData(48, "ticket-wholesale-48.txt")]
+    public void Build_WholesaleLine_MatchesGoldenPreview(int columns, string goldenFile)
+    {
+        var line = SetProperty(
+            CreateInput().Lines[0],
+            "PriceTier",
+            Enum.Parse(
+                typeof(ReceiptSaleData).Assembly.GetType(
+                    "UTech.Application.Features.Sales.SalePriceTier",
+                    throwOnError: true)!,
+                "Wholesale"));
+        var sale = CreateInput() with { Lines = [line] };
+
+        AssertGolden(sale, columns, goldenFile);
+    }
+
+    [Theory]
     [InlineData(19)]
     [InlineData(65)]
     public void Build_UnsupportedColumnCount_Throws(int columns)
@@ -119,6 +155,26 @@ public sealed class ReceiptDocumentBuilderTests
         "TOTAL",
         "Rendu",
         "Réf");
+
+    private static void AssertGolden(ReceiptSaleData sale, int columns, string goldenFile)
+    {
+        var preview = TextPreviewRenderer.Render(
+            ReceiptDocumentBuilder.Build(sale, CreateLabels(), columns));
+        var expected = File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory,
+            "Golden",
+            goldenFile));
+
+        NormalizeNewLines(preview).ShouldBe(NormalizeNewLines(expected));
+    }
+
+    private static T SetProperty<T>(T instance, string name, object value)
+    {
+        var property = typeof(T).GetProperty(name);
+        property.ShouldNotBeNull();
+        property!.SetValue(instance, value);
+        return instance;
+    }
 
     private static string NormalizeNewLines(string value) =>
         value.Replace("\r\n", "\n", StringComparison.Ordinal)

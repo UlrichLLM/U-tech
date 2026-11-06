@@ -237,6 +237,30 @@ public static class Strings
 
     public static string PaymentConfirm => GetString(nameof(PaymentConfirm));
 
+    public static string InvoiceA4 => GetString(nameof(InvoiceA4));
+
+    public static string InvoiceCustomerTitle => GetString(nameof(InvoiceCustomerTitle));
+
+    public static string InvoiceCustomerName => GetString(nameof(InvoiceCustomerName));
+
+    public static string InvoiceCustomerNif => GetString(nameof(InvoiceCustomerNif));
+
+    public static string InvoiceCustomerAddress => GetString(nameof(InvoiceCustomerAddress));
+
+    public static string InvoiceIssue => GetString(nameof(InvoiceIssue));
+
+    public static string InvoiceRetry => GetString(nameof(InvoiceRetry));
+
+    public static string InvoiceSaveDialogTitle => GetString(nameof(InvoiceSaveDialogTitle));
+
+    public static string InvoicePdfFilter => GetString(nameof(InvoicePdfFilter));
+
+    public static string InvoiceOutputFailed => GetString(nameof(InvoiceOutputFailed));
+
+    public static string InvoiceGenerationFailed => GetString(nameof(InvoiceGenerationFailed));
+
+    public static string InvoiceCreated => GetString(nameof(InvoiceCreated));
+
     public static string PaymentNoMethods => GetString(nameof(PaymentNoMethods));
 
     public static string Cancel => GetString(nameof(Cancel));
@@ -474,6 +498,8 @@ public static class Strings
 
     public static string HistoryDetail => GetString(nameof(HistoryDetail));
 
+    public static string HistoryIssueInvoice => GetString(nameof(HistoryIssueInvoice));
+
     public static string HistoryCancelSale => GetString(nameof(HistoryCancelSale));
 
     public static string CancellationReason => GetString(nameof(CancellationReason));
@@ -497,6 +523,10 @@ public static class Strings
     public static string ReprintCurrentTicket => GetString(nameof(ReprintCurrentTicket));
 
     public static string ReceiptPrintFailed => GetString(nameof(ReceiptPrintFailed));
+
+    public static string PrinterNotConfiguredMessage => GetString(nameof(PrinterNotConfiguredMessage));
+
+    public static string ReceiptPreviewTitle => GetString(nameof(ReceiptPreviewTitle));
 
     public static string ReceiptTelephone => GetString(nameof(ReceiptTelephone));
 

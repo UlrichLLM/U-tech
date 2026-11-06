@@ -1,21 +1,21 @@
-using System.Printing;
 using UTech.Application.Abstractions;
 
 namespace UTech.Infrastructure.Printing;
 
 public sealed class WindowsPrinterCatalog : IInstalledPrinterCatalog
 {
-    public IReadOnlyList<string> GetInstalledPrinters()
+    private readonly IWinspoolApi _winspool;
+
+    public WindowsPrinterCatalog()
+        : this(new NativeWinspoolApi())
     {
-        using var server = new LocalPrintServer();
-        return server.GetPrintQueues()
-            .Select(queue =>
-            {
-                var name = queue.Name;
-                queue.Dispose();
-                return name;
-            })
+    }
+
+    internal WindowsPrinterCatalog(IWinspoolApi winspool) =>
+        _winspool = winspool ?? throw new ArgumentNullException(nameof(winspool));
+
+    public IReadOnlyList<string> GetInstalledPrinters() =>
+        _winspool.EnumPrinters()
             .Order(StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
-    }
 }
