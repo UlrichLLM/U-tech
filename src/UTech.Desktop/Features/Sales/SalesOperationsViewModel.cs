@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Globalization;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Abstractions;
@@ -17,6 +19,9 @@ namespace UTech.Desktop.Features.Sales;
 
 public sealed partial class SalesOperationsViewModel : ObservableObject
 {
+    private static readonly CompositeFormat PreviousSessionWarningFormat =
+        CompositeFormat.Parse(Strings.CashPreviousSessionWarning);
+
     private readonly OpenCashSessionHandler _cashSessionHandler;
     private readonly CloseCashSessionHandler _closeCashSessionHandler;
     private readonly RecordCashMovementHandler _cashMovementHandler;
@@ -136,6 +141,9 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
     [ObservableProperty]
     private long _cashSessionOpeningFloatAr;
+
+    [ObservableProperty]
+    private DateOnly? _cashSessionBusinessDate;
 
     [ObservableProperty]
     private long _openingFloatAr;
@@ -274,6 +282,16 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
     public bool HasClosableCashSession =>
         HasOpenCashSession || RequiresPreviousSessionClosure;
+
+    public string PreviousSessionWarningText =>
+        !RequiresPreviousSessionClosure
+            ? string.Empty
+            : CashSessionBusinessDate is { } date
+                ? string.Format(
+                    CultureInfo.CurrentCulture,
+                    PreviousSessionWarningFormat,
+                    date.ToString("dd/MM", CultureInfo.CurrentCulture))
+                : Strings.CashPreviousDaySessionRequired;
 
     public bool HasCashClosePreview => CashClosePreview is not null;
 
@@ -962,6 +980,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         RequiresPreviousSessionClosure = false;
         CashSessionOpenedAtUtc = null;
         CashSessionOpeningFloatAr = 0;
+        CashSessionBusinessDate = null;
         CashClosePreview = null;
         ResetCashDenominationCounts();
         FloatLeftAr = 0;
@@ -1016,8 +1035,14 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         OnCashSessionAvailabilityChanged();
     }
 
-    partial void OnRequiresPreviousSessionClosureChanged(bool value) =>
+    partial void OnRequiresPreviousSessionClosureChanged(bool value)
+    {
+        OnPropertyChanged(nameof(PreviousSessionWarningText));
         OnCashSessionAvailabilityChanged();
+    }
+
+    partial void OnCashSessionBusinessDateChanged(DateOnly? value) =>
+        OnPropertyChanged(nameof(PreviousSessionWarningText));
 
     partial void OnCashClosePreviewChanged(CashDueSummary? value)
     {
@@ -1083,6 +1108,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         RequiresPreviousSessionClosure = status.RequiresPreviousSessionClosure;
         CashSessionOpenedAtUtc = status.OpenedAtUtc;
         CashSessionOpeningFloatAr = status.OpeningFloatAr ?? 0;
+        CashSessionBusinessDate = status.OpenSessionBusinessDate;
     }
 
     partial void OnCurrentSaleIdChanged(long? value) =>

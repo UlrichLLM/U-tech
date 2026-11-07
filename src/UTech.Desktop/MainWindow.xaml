@@ -115,6 +115,16 @@
                     <TextBlock Text="{Binding Shell.ConnectedAsText}"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
+                    <WrapPanel Visibility="{Binding SalesOperations.RequiresPreviousSessionClosure, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="{Binding SalesOperations.PreviousSessionWarningText}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,4,8,0" />
+                        <Button Content="{x:Static resources:Strings.CashCloseNow}"
+                                Command="{Binding Cashier.OpenCashClosePanelCommand}"
+                                MinHeight="36"
+                                Margin="0,2" />
+                    </WrapPanel>
                 </StackPanel>
             </DockPanel>
         </Border>

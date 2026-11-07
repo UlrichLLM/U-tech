@@ -167,9 +167,31 @@ public sealed class ArchitectureRulesTests
             buttons.Count(element => element.Attribute("Command")?.Value
                 == "{Binding Shell.OpenCashierCommand}"));
         Assert.Equal(
-            2,
+            3,
             buttons.Count(element => element.Attribute("Command")?.Value
                 == "{Binding Cashier.OpenCashClosePanelCommand}"));
+    }
+
+    [Fact]
+    public void Shell_ShowsPreviousSessionWarningAndCloseNowAction()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var mainWindow = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "MainWindow.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "TextBlock"),
+            element => element.Attribute("Text")?.Value
+                == "{Binding SalesOperations.PreviousSessionWarningText}");
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Content")?.Value
+                    == "{x:Static resources:Strings.CashCloseNow}"
+                && element.Attribute("Command")?.Value
+                    == "{Binding Cashier.OpenCashClosePanelCommand}");
     }
 
     private static bool IsColorAttribute(string name) =>

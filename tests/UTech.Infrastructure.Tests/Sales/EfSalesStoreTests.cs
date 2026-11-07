@@ -744,6 +744,7 @@ public sealed class EfSalesStoreTests
 
         state.RequiresPreviousSessionClosure.ShouldBeTrue();
         state.IsOpenForBusinessDate.ShouldBeFalse();
+        state.OpenSessionBusinessDate.ShouldBe(yesterday);
         state.OpenedAtUtc.ShouldBe(AtUtc.AddDays(-1));
         state.OpeningFloatAr.ShouldBe(0);
         result.ShouldBe(CashSessionOpenOutcome.PreviousSessionRequiresClosure);

@@ -479,7 +479,7 @@
                            TextWrapping="Wrap"
                            TextAlignment="Center"
                            Margin="0,0,0,16" />
-                <TextBlock Text="{x:Static resources:Strings.CashPreviousDaySessionRequired}"
+                <TextBlock Text="{Binding SalesOperations.PreviousSessionWarningText}"
                            Visibility="{Binding SalesOperations.RequiresPreviousSessionClosure, Converter={StaticResource BooleanToVisibilityConverter}}"
                            TextWrapping="Wrap"
                            Margin="0,0,0,12" />

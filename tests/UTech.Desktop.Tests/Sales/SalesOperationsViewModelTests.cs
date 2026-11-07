@@ -9,6 +9,7 @@ using UTech.Application.Features.Sales;
 using UTech.Desktop.Features.Catalog;
 using UTech.Desktop.Features.Sales;
 using UTech.Desktop.Resources;
+using UTech.Desktop.Shell;
 using UTech.Domain.Cash;
 using UTech.Domain.Common;
 using UTech.Domain.Identity;
@@ -337,16 +338,31 @@ public sealed class SalesOperationsViewModelTests
         var user = new TestCurrentUser(Role.Seller);
         var authorization = new AuthorizationService(user);
         var salesStore = new MemorySalesStore();
-        var cashStore = new MemoryCashSessionStore { RequiresPreviousSessionClosure = true };
+        var cashStore = new MemoryCashSessionStore
+        {
+            RequiresPreviousSessionClosure = true,
+            OpenSessionBusinessDate = new DateOnly(2026, 11, 6)
+        };
         var viewModel = CreateViewModel(
-            user, authorization, salesStore, cashStore, new HeldCartStore(), CreateCart(user, authorization));
+            user,
+            authorization,
+            salesStore,
+            cashStore,
+            new HeldCartStore(),
+            CreateCart(user, authorization),
+            businessDate: new DateOnly(2026, 11, 7));
 
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
 
         Assert.True(viewModel.RequiresPreviousSessionClosure);
         Assert.False(viewModel.HasOpenCashSession);
+        Assert.Equal("La caisse du 06/11 n'a pas été clôturée.", viewModel.PreviousSessionWarningText);
         Assert.False(viewModel.CanOpenCashSession);
         Assert.False(viewModel.CanCheckout);
+        var userSession = new UserSession();
+        userSession.SignIn(new AuthenticatedUser(42, "seller", "Vendeur", Role.Seller, false));
+        var shell = new ShellViewModel(new NavigationService(authorization, user), userSession, viewModel);
+        Assert.Equal("Caisse ouverte · session du 06/11 à clôturer", shell.CashStatusText);
     }
 
     [Fact]
@@ -551,13 +567,14 @@ public sealed class SalesOperationsViewModelTests
         MemoryCashRemittanceStore? remittanceStore = null,
         MemoryReceiptStore? receiptStore = null,
         MemoryReceiptPrinter? receiptPrinter = null,
-        MemoryInvoiceFileDelivery? invoiceFileDelivery = null)
+        MemoryInvoiceFileDelivery? invoiceFileDelivery = null,
+        DateOnly? businessDate = null)
     {
         remittanceStore ??= new MemoryCashRemittanceStore();
         receiptStore ??= new MemoryReceiptStore(() => salesStore.CompletedSaleCount);
         receiptPrinter ??= new MemoryReceiptPrinter();
         invoiceFileDelivery ??= new MemoryInvoiceFileDelivery();
-        var clock = new FixedClock();
+        var clock = new FixedClock(businessDate);
         var discountPolicy = new GetCartDiscountPolicyHandler(
             new MemoryDiscountStore(),
             authorization,
@@ -764,11 +781,11 @@ public sealed class SalesOperationsViewModelTests
         }
     }
 
-    private sealed class FixedClock : IBusinessClock
+    private sealed class FixedClock(DateOnly? businessDate = null) : IBusinessClock
     {
-        public DateTime UtcNow => new(2026, 11, 5, 8, 0, 0, DateTimeKind.Utc);
+        public DateTime UtcNow => Today.ToDateTime(new TimeOnly(8, 0), DateTimeKind.Utc);
 
-        public DateOnly Today => new(2026, 11, 5);
+        public DateOnly Today => businessDate ?? new DateOnly(2026, 11, 5);
 
         public DateOnly ToBusinessDate(DateTime utc) => DateOnly.FromDateTime(utc);
     }
@@ -780,6 +797,8 @@ public sealed class SalesOperationsViewModelTests
         public bool IsOpen { get; set; }
 
         public bool RequiresPreviousSessionClosure { get; set; }
+
+        public DateOnly? OpenSessionBusinessDate { get; set; }
 
         public CashSessionCloseSnapshot? CloseSnapshot { get; set; }
 
@@ -799,7 +818,8 @@ public sealed class SalesOperationsViewModelTests
             Task.FromResult(new CashSessionStatus(
                 IsOpen || RequiresPreviousSessionClosure ? 1 : null,
                 IsOpen,
-                RequiresPreviousSessionClosure));
+                RequiresPreviousSessionClosure,
+                OpenSessionBusinessDate: OpenSessionBusinessDate));
 
         public Task<CashJournalSummary?> GetCurrentJournalAsync(
             DateOnly businessDate,
@@ -815,6 +835,7 @@ public sealed class SalesOperationsViewModelTests
         {
             LastOpeningFloat = openingFloatAr;
             IsOpen = true;
+            OpenSessionBusinessDate = businessDate;
             return Task.FromResult(CashSessionOpenOutcome.Succeeded);
         }
 

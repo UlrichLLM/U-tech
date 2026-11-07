@@ -26,7 +26,8 @@ public sealed class EfCashSessionStore(UTechDbContext context) : ICashSessionSto
             session?.BusinessDate == businessDate,
             session is not null && session.BusinessDate < businessDate,
             session?.OpenedAtUtc,
-            session?.OpeningFloatAr);
+            session?.OpeningFloatAr,
+            session?.BusinessDate);
     }
 
     public async Task<CashJournalSummary?> GetCurrentJournalAsync(

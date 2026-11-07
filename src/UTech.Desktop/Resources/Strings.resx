@@ -120,6 +120,9 @@
   <data name="ShellCashOpenWithoutTime" xml:space="preserve">
     <value>Caisse ouverte</value>
   </data>
+  <data name="ShellCashOpenPrevious" xml:space="preserve">
+    <value>Caisse ouverte · session du {0} à clôturer</value>
+  </data>
   <data name="LockScreen" xml:space="preserve">
     <value>Verrouiller / Se déconnecter</value>
   </data>
@@ -521,6 +524,12 @@
   </data>
   <data name="CashPreviousDaySessionRequired" xml:space="preserve">
     <value>La session de la veille doit être clôturée avant d'ouvrir la caisse du jour. Les ventes restent bloquées.</value>
+  </data>
+  <data name="CashPreviousSessionWarning" xml:space="preserve">
+    <value>La caisse du {0} n'a pas été clôturée.</value>
+  </data>
+  <data name="CashCloseNow" xml:space="preserve">
+    <value>Clôturer maintenant</value>
   </data>
   <data name="CashCloseTitle" xml:space="preserve">
     <value>Clôturer la caisse</value>

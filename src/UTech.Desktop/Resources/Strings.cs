@@ -81,6 +81,8 @@ public static class Strings
 
     public static string ShellCashOpenWithoutTime => GetString(nameof(ShellCashOpenWithoutTime));
 
+    public static string ShellCashOpenPrevious => GetString(nameof(ShellCashOpenPrevious));
+
     public static string LockScreen => GetString(nameof(LockScreen));
 
     public static string OwnerRole => GetString(nameof(OwnerRole));
@@ -355,6 +357,11 @@ public static class Strings
 
     public static string CashPreviousDaySessionRequired =>
         GetString(nameof(CashPreviousDaySessionRequired));
+
+    public static string CashPreviousSessionWarning =>
+        GetString(nameof(CashPreviousSessionWarning));
+
+    public static string CashCloseNow => GetString(nameof(CashCloseNow));
 
     public static string CashCloseTitle => GetString(nameof(CashCloseTitle));
 

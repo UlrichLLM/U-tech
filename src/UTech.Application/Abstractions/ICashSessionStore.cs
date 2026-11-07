@@ -65,7 +65,8 @@ public sealed record CashSessionStatus(
     bool IsOpenForBusinessDate,
     bool RequiresPreviousSessionClosure,
     DateTime? OpenedAtUtc = null,
-    long? OpeningFloatAr = null);
+    long? OpeningFloatAr = null,
+    DateOnly? OpenSessionBusinessDate = null);
 
 public sealed record CashSessionCloseSnapshot(
     long SessionId,

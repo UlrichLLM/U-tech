@@ -16,6 +16,8 @@ public sealed partial class ShellViewModel : ObservableObject
 {
     private static readonly CompositeFormat ConnectedAsFormat = CompositeFormat.Parse(Strings.ConnectedAs);
     private static readonly CompositeFormat CashOpenFormat = CompositeFormat.Parse(Strings.ShellCashOpen);
+    private static readonly CompositeFormat PreviousCashOpenFormat =
+        CompositeFormat.Parse(Strings.ShellCashOpenPrevious);
 
     private readonly NavigationService _navigationService;
     private readonly UserSession _userSession;
@@ -49,6 +51,16 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         get
         {
+            if (_salesOperations?.RequiresPreviousSessionClosure == true)
+            {
+                return _salesOperations.CashSessionBusinessDate is { } previousDate
+                    ? string.Format(
+                        CultureInfo.CurrentCulture,
+                        PreviousCashOpenFormat,
+                        previousDate.ToString("dd/MM", CultureInfo.CurrentCulture))
+                    : Strings.ShellCashOpenWithoutTime;
+            }
+
             if (_salesOperations?.HasOpenCashSession != true)
             {
                 return Strings.ShellCashClosed;
@@ -142,6 +154,7 @@ public sealed partial class ShellViewModel : ObservableObject
         if (e.PropertyName is nameof(SalesOperationsViewModel.HasOpenCashSession)
             or nameof(SalesOperationsViewModel.CashSessionOpenedAtUtc)
             or nameof(SalesOperationsViewModel.CashSessionOpeningFloatAr)
+            or nameof(SalesOperationsViewModel.CashSessionBusinessDate)
             or nameof(SalesOperationsViewModel.RequiresPreviousSessionClosure)
             or nameof(SalesOperationsViewModel.OpeningFloatAr)
             or nameof(SalesOperationsViewModel.CashJournal))
