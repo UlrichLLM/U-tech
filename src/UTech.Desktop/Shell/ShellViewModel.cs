@@ -76,6 +76,11 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public string PageTitle => SelectedNavigationItem?.Label ?? string.Empty;
 
+    public bool CanOpenCashier =>
+        _salesOperations is not null
+        && !_salesOperations.HasOpenCashSession
+        && !_salesOperations.RequiresPreviousSessionClosure;
+
     public void OnSignedIn()
     {
         NavigationItems.Clear();
@@ -109,6 +114,12 @@ public sealed partial class ShellViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private void OpenCashier()
+    {
+        NavigateTo(NavigationPage.Cashier);
+    }
+
     private void NavigateTo(NavigationPage page)
     {
         if (!_navigationService.CanNavigate(page))
@@ -131,10 +142,12 @@ public sealed partial class ShellViewModel : ObservableObject
         if (e.PropertyName is nameof(SalesOperationsViewModel.HasOpenCashSession)
             or nameof(SalesOperationsViewModel.CashSessionOpenedAtUtc)
             or nameof(SalesOperationsViewModel.CashSessionOpeningFloatAr)
+            or nameof(SalesOperationsViewModel.RequiresPreviousSessionClosure)
             or nameof(SalesOperationsViewModel.OpeningFloatAr)
             or nameof(SalesOperationsViewModel.CashJournal))
         {
             OnPropertyChanged(nameof(CashStatusText));
+            OnPropertyChanged(nameof(CanOpenCashier));
         }
     }
 }

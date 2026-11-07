@@ -80,6 +80,43 @@ public sealed class ArchitectureRulesTests
         Assert.Empty(violations);
     }
 
+    [Fact]
+    public void Theme_DeclaresLightAndDarkPalettesForShellBrushes()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var themePath = Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Resources",
+            "Styles",
+            "Theme.xaml");
+        var keys = XDocument.Load(themePath)
+            .Root!
+            .Elements()
+            .Select(element => (string?)element.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")))
+            .ToHashSet(StringComparer.Ordinal);
+        var brushKeys = new[]
+        {
+            "AppSurfaceBrush",
+            "AppTextBrush",
+            "AppBorderBrush",
+            "AppSelectedBrush",
+            "AppSelectedTextBrush",
+            "AppStatusTextBrush",
+            "AppInfoBackgroundBrush",
+            "AppInfoTextBrush"
+        };
+
+        Assert.All(
+            brushKeys,
+            key =>
+            {
+                Assert.Contains($"Light.{key}", keys);
+                Assert.Contains($"Dark.{key}", keys);
+            });
+    }
+
     private static bool IsColorAttribute(string name) =>
         name is "Background" or "Foreground" or "BorderBrush" or "Color" or "Fill" or "Stroke";
 

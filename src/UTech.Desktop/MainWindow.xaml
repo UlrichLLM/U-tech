@@ -7,6 +7,7 @@
         xmlns:resources="clr-namespace:UTech.Desktop.Resources"
         xmlns:features="clr-namespace:UTech.Desktop.Features.Sales"
         Title="{x:Static resources:Strings.ApplicationName}"
+        Foreground="{DynamicResource AppTextBrush}"
         Height="820"
         Width="1180"
         MinHeight="600"
@@ -50,6 +51,7 @@
             <DockPanel Width="216">
                 <TextBlock DockPanel.Dock="Top"
                            Text="{x:Static resources:Strings.ApplicationName}"
+                           Foreground="{DynamicResource AppTextBrush}"
                            FontSize="20"
                            FontWeight="SemiBold"
                            Margin="8,8,8,20" />
@@ -89,16 +91,22 @@
                         Command="{Binding LockScreenCommand}"
                         MinHeight="44"
                         Margin="12,0,0,0" />
+                <Button DockPanel.Dock="Right"
+                        Content="{x:Static resources:Strings.CashOpen}"
+                        Command="{Binding Shell.OpenCashierCommand}"
+                        Visibility="{Binding Shell.CanOpenCashier, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        MinHeight="44"
+                        Margin="12,0,0,0" />
                 <TextBlock DockPanel.Dock="Right"
                            Text="{Binding Shell.CashStatusText}"
                            VerticalAlignment="Center"
                            Margin="12,0" />
                 <StackPanel>
-                    <TextBlock Text="{Binding Shell.ConnectedAsText}"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Shell.PageTitle}"
                                FontSize="20"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Shell.ConnectedAsText}"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
                 </StackPanel>

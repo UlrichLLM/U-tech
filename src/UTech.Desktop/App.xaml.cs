@@ -48,6 +48,10 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var themeDictionary = Resources.MergedDictionaries.Single(dictionary =>
+            dictionary.Source?.OriginalString.EndsWith("Theme.xaml", StringComparison.Ordinal) == true);
+        WindowsThemeManager.Start(this, themeDictionary);
+
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
         FrameworkElement.LanguageProperty.OverrideMetadata(
@@ -99,6 +103,7 @@ public partial class App : System.Windows.Application
 
     protected override async void OnExit(ExitEventArgs e)
     {
+        WindowsThemeManager.Stop();
         if (_host is not null)
         {
             await _host.StopAsync();
