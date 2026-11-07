@@ -149,6 +149,29 @@ public sealed class ArchitectureRulesTests
                 == "{x:Static resources:Strings.CheckoutStart}");
     }
 
+    [Fact]
+    public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var mainWindow = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "MainWindow.xaml"));
+
+        var buttons = mainWindow.Descendants()
+            .Where(element => element.Name.LocalName == "Button")
+            .ToArray();
+        Assert.Equal(
+            2,
+            buttons.Count(element => element.Attribute("Command")?.Value
+                == "{Binding Shell.OpenCashierCommand}"));
+        Assert.Equal(
+            2,
+            buttons.Count(element => element.Attribute("Command")?.Value
+                == "{Binding Cashier.OpenCashClosePanelCommand}"));
+    }
+
     private static bool IsColorAttribute(string name) =>
         name is "Background" or "Foreground" or "BorderBrush" or "Color" or "Fill" or "Stroke";
 

@@ -221,6 +221,7 @@ public sealed partial class CashierViewModel : ObservableObject
     [RelayCommand]
     private void OpenCashClosePanel()
     {
+        _shell.NavigateCommand.Execute(NavigationPage.Cashier);
         CashCloseStep = 1;
         IsCashClosePanelOpen = true;
     }

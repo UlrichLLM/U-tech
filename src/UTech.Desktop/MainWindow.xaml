@@ -92,9 +92,15 @@
                         MinHeight="44"
                         Margin="12,0,0,0" />
                 <Button DockPanel.Dock="Right"
-                        Content="{x:Static resources:Strings.CashOpen}"
+                        Content="{x:Static resources:Strings.CashOpenTitle}"
                         Command="{Binding Shell.OpenCashierCommand}"
                         Visibility="{Binding Shell.CanOpenCashier, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        MinHeight="44"
+                        Margin="12,0,0,0" />
+                <Button DockPanel.Dock="Right"
+                        Content="{x:Static resources:Strings.CashCloseTitle}"
+                        Command="{Binding Cashier.OpenCashClosePanelCommand}"
+                        Visibility="{Binding SalesOperations.HasClosableCashSession, Converter={StaticResource BooleanToVisibilityConverter}}"
                         MinHeight="44"
                         Margin="12,0,0,0" />
                 <TextBlock DockPanel.Dock="Right"
@@ -348,6 +354,17 @@
                     <StackPanel Margin="0,24,0,0">
                         <StackPanel Visibility="{Binding Shell.CurrentPage, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=CashJournal}"
                                     Margin="0,16,0,0">
+                            <WrapPanel Margin="0,0,0,12">
+                                <Button Content="{x:Static resources:Strings.CashOpenTitle}"
+                                        Command="{Binding Shell.OpenCashierCommand}"
+                                        Visibility="{Binding Shell.CanOpenCashier, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        MinHeight="44"
+                                        Margin="0,0,8,0" />
+                                <Button Content="{x:Static resources:Strings.CashCloseTitle}"
+                                        Command="{Binding Cashier.OpenCashClosePanelCommand}"
+                                        Visibility="{Binding SalesOperations.HasClosableCashSession, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        MinHeight="44" />
+                            </WrapPanel>
                             <TextBlock Text="{x:Static resources:Strings.CashJournalNoSession}"
                                        Visibility="{Binding SalesOperations.NoCashJournal, Converter={StaticResource BooleanToVisibilityConverter}}"
                                        Margin="0,4" />
