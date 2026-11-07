@@ -117,6 +117,38 @@ public sealed class ArchitectureRulesTests
             });
     }
 
+    [Fact]
+    public void CashierPage_IsMappedAndContainsSaleEntryAndCheckout()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var cashierView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Sales",
+            "CashierView.xaml"));
+        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        Assert.Equal(
+            "{DynamicResource AppTextBrush}",
+            cashierView.Root?.Attribute("Foreground")?.Value);
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding Cashier}"
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type features:CashierViewModel}"));
+        Assert.Contains(
+            cashierView.Descendants().Where(element => element.Name.LocalName == "TextBox"),
+            element => element.Attribute(xaml + "Name")?.Value == "SearchBox");
+        Assert.Contains(
+            cashierView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Content")?.Value
+                == "{x:Static resources:Strings.CheckoutStart}");
+    }
+
     private static bool IsColorAttribute(string name) =>
         name is "Background" or "Foreground" or "BorderBrush" or "Color" or "Fill" or "Stroke";
 

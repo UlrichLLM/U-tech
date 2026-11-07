@@ -4,6 +4,7 @@
              xmlns:resources="clr-namespace:UTech.Desktop.Resources"
              xmlns:catalog="clr-namespace:UTech.Domain.Catalog;assembly=UTech.Domain"
              Background="{DynamicResource AppSurfaceBrush}"
+             Foreground="{DynamicResource AppTextBrush}"
              PreviewKeyDown="OnPreviewKeyDown"
              IsVisibleChanged="OnIsVisibleChanged">
     <UserControl.Resources>
