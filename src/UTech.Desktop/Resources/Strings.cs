@@ -35,6 +35,10 @@ public static class Strings
 
     public static string Password => GetString(nameof(Password));
 
+    public static string ShowPassword => GetString(nameof(ShowPassword));
+
+    public static string HidePassword => GetString(nameof(HidePassword));
+
     public static string ConfirmPassword => GetString(nameof(ConfirmPassword));
 
     public static string CreateOwner => GetString(nameof(CreateOwner));
@@ -47,11 +51,45 @@ public static class Strings
 
     public static string SessionTitle => GetString(nameof(SessionTitle));
 
+    public static string NavDashboard => GetString(nameof(NavDashboard));
+
+    public static string NavCashier => GetString(nameof(NavCashier));
+
+    public static string NavCashJournal => GetString(nameof(NavCashJournal));
+
+    public static string NavSales => GetString(nameof(NavSales));
+
+    public static string NavCashSessions => GetString(nameof(NavCashSessions));
+
+    public static string NavProducts => GetString(nameof(NavProducts));
+
+    public static string NavStock => GetString(nameof(NavStock));
+
+    public static string NavUsers => GetString(nameof(NavUsers));
+
+    public static string NavReferenceData => GetString(nameof(NavReferenceData));
+
+    public static string NavSettings => GetString(nameof(NavSettings));
+
+    public static string NavAudit => GetString(nameof(NavAudit));
+
+    public static string ConnectedAs => GetString(nameof(ConnectedAs));
+
+    public static string ShellCashClosed => GetString(nameof(ShellCashClosed));
+
+    public static string ShellCashOpen => GetString(nameof(ShellCashOpen));
+
+    public static string ShellCashOpenWithoutTime => GetString(nameof(ShellCashOpenWithoutTime));
+
     public static string LockScreen => GetString(nameof(LockScreen));
 
     public static string OwnerRole => GetString(nameof(OwnerRole));
 
     public static string SellerRole => GetString(nameof(SellerRole));
+
+    public static string AccountActive => GetString(nameof(AccountActive));
+
+    public static string AccountInactive => GetString(nameof(AccountInactive));
 
     public static string UserManagementTitle => GetString(nameof(UserManagementTitle));
 
@@ -214,6 +252,44 @@ public static class Strings
     public static string PosCartDiscountBasisPointsHelp => GetString(nameof(PosCartDiscountBasisPointsHelp));
 
     public static string PosCartMinimumQuantity => GetString(nameof(PosCartMinimumQuantity));
+
+    public static string CashierSearchPlaceholder => GetString(nameof(CashierSearchPlaceholder));
+
+    public static string CashierNoProducts => GetString(nameof(CashierNoProducts));
+
+    public static string CashierWholesaleBadge => GetString(nameof(CashierWholesaleBadge));
+
+    public static string CashierClosedBlocked => GetString(nameof(CashierClosedBlocked));
+
+    public static string CashierOwnerDiscountAuthorization =>
+        GetString(nameof(CashierOwnerDiscountAuthorization));
+
+    public static string CashierDiscountButton => GetString(nameof(CashierDiscountButton));
+
+    public static string CashierAuthorizeDiscount =>
+        GetString(nameof(CashierAuthorizeDiscount));
+
+    public static string CashierOwnerAuthorizationRequired =>
+        GetString(nameof(CashierOwnerAuthorizationRequired));
+
+    public static string CashierOwnerDiscountAuthorized =>
+        GetString(nameof(CashierOwnerDiscountAuthorized));
+
+    public static string CashierShortcutLegend =>
+        GetString(nameof(CashierShortcutLegend));
+
+    public static string CashierCloseStep => GetString(nameof(CashierCloseStep));
+
+    public static string CashierPrevious => GetString(nameof(CashierPrevious));
+
+    public static string CashierNext => GetString(nameof(CashierNext));
+
+    public static string CashierStockAvailable =>
+        GetString(nameof(CashierStockAvailable));
+
+    public static string CashierStockLow => GetString(nameof(CashierStockLow));
+
+    public static string CashierOutOfStock => GetString(nameof(CashierOutOfStock));
 
     public static string PaymentTitle => GetString(nameof(PaymentTitle));
 
@@ -687,6 +763,10 @@ public static class Strings
     public static string InventoryMovementDelta => GetString(nameof(InventoryMovementDelta));
 
     public static string InventoryMovementUser => GetString(nameof(InventoryMovementUser));
+
+    public static string InventoryMovementUnitCost => GetString(nameof(InventoryMovementUnitCost));
+
+    public static string InventoryMovementReason => GetString(nameof(InventoryMovementReason));
 
     public static string InventoryPageStatus => GetString(nameof(InventoryPageStatus));
 

@@ -1,3 +1,7 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Windows.Media;
+using System.Xml.Linq;
 using NetArchTest.Rules;
 using UTech.Application.Authorization;
 using UTech.Domain.Common;
@@ -7,6 +11,11 @@ namespace UTech.Architecture.Tests;
 
 public sealed class ArchitectureRulesTests
 {
+    private static readonly HashSet<string> NamedColors = typeof(Colors)
+        .GetProperties(BindingFlags.Public | BindingFlags.Static)
+        .Select(property => property.Name)
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     [Fact]
     public void Domain_DoesNotDependOnInfrastructureOrDesktop()
     {
@@ -44,5 +53,62 @@ public sealed class ArchitectureRulesTests
             .GetResult();
 
         Assert.True(result.IsSuccessful);
+    }
+
+    [Fact]
+    public void Xaml_UsesThemeResourcesInsteadOfLiteralColors()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var xamlFiles = Directory.EnumerateFiles(
+            Path.Combine(sourceRoot, "src", "UTech.Desktop"),
+            "*.xaml",
+            SearchOption.AllDirectories)
+            .Where(path => !string.Equals(
+                Path.GetRelativePath(sourceRoot, path).Replace('\\', '/'),
+                "src/UTech.Desktop/Resources/Styles/Theme.xaml",
+                StringComparison.Ordinal));
+
+        var violations = xamlFiles.SelectMany(path =>
+            XDocument.Load(path)
+                .Descendants()
+                .Attributes()
+                .Where(attribute => IsColorAttribute(attribute.Name.LocalName)
+                    && IsLiteralColor(attribute.Value))
+                .Select(attribute => $"{Path.GetRelativePath(sourceRoot, path)}: {attribute}"))
+            .ToArray();
+
+        Assert.Empty(violations);
+    }
+
+    private static bool IsColorAttribute(string name) =>
+        name is "Background" or "Foreground" or "BorderBrush" or "Color" or "Fill" or "Stroke";
+
+    private static bool IsLiteralColor(string value) =>
+        Regex.IsMatch(value, "^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant)
+        || NamedColors.Contains(value);
+
+    private static string FindRepositoryRoot()
+    {
+        var configuredRoot = Environment.GetEnvironmentVariable("UTECH_REPOSITORY_ROOT");
+        if (!string.IsNullOrWhiteSpace(configuredRoot)
+            && Directory.Exists(Path.Combine(configuredRoot, "src", "UTech.Desktop")))
+        {
+            return configuredRoot;
+        }
+
+        foreach (var startPath in new[] { Environment.CurrentDirectory, AppContext.BaseDirectory })
+        {
+            for (var directory = new DirectoryInfo(startPath);
+                 directory is not null;
+                 directory = directory.Parent)
+            {
+                if (Directory.Exists(Path.Combine(directory.FullName, "src", "UTech.Desktop")))
+                {
+                    return directory.FullName;
+                }
+            }
+        }
+
+        throw new DirectoryNotFoundException("Could not locate the U-tech source root.");
     }
 }

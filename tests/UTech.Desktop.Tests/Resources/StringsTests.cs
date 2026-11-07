@@ -13,11 +13,24 @@ public sealed class StringsTests
         Assert.StartsWith("Une erreur inattendue s'est produite.", Strings.UnexpectedError);
         Assert.Equal("Première configuration", Strings.SetupTitle);
         Assert.Equal("Connexion", Strings.LoginTitle);
+        Assert.Equal("Afficher le mot de passe", Strings.ShowPassword);
+        Assert.Equal("Masquer le mot de passe", Strings.HidePassword);
         Assert.Equal("Créer le compte Propriétaire", Strings.CreateOwner);
         Assert.Equal("Gestion des comptes", Strings.UserManagementTitle);
         Assert.Equal("Changement obligatoire du mot de passe", Strings.PasswordChangeRequiredTitle);
         Assert.Equal("Gestion des référentiels", Strings.ReferenceDataTitle);
         Assert.Equal("Panier", Strings.PosCartTitle);
+        Assert.Equal("Caisses et versements", Strings.NavCashSessions);
+        Assert.Equal("Versements en attente", Strings.CashRemittancePendingTitle);
+        Assert.Equal("BORDEREAU DE VERSEMENT DE CAISSE", Strings.CashRemittanceSlipTitle);
+        Assert.Equal("Actif", Strings.AccountActive);
+        Assert.Equal("Inactif", Strings.AccountInactive);
+        Assert.Equal("Date", Strings.InventoryMovementDate);
+        Assert.Equal("Type", Strings.InventoryMovementType);
+        Assert.Equal("Variation", Strings.InventoryMovementDelta);
+        Assert.Equal("Coût unitaire", Strings.InventoryMovementUnitCost);
+        Assert.Equal("Motif", Strings.InventoryMovementReason);
+        Assert.Equal("Utilisateur", Strings.InventoryMovementUser);
         Assert.All(
             new[]
             {
@@ -29,6 +42,8 @@ public sealed class StringsTests
                 Strings.OwnerUsername,
                 Strings.OwnerDisplayName,
                 Strings.Password,
+                Strings.ShowPassword,
+                Strings.HidePassword,
                 Strings.ConfirmPassword,
                 Strings.Username,
                 Strings.SignIn,
@@ -36,6 +51,8 @@ public sealed class StringsTests
                 Strings.LockScreen,
                 Strings.OwnerRole,
                 Strings.SellerRole,
+                Strings.AccountActive,
+                Strings.AccountInactive,
                 Strings.NewAccountUsername,
                 Strings.NewAccountDisplayName,
                 Strings.NewAccountPassword,

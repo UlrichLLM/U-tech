@@ -112,7 +112,8 @@ public sealed partial class PosCartViewModel : ObservableObject
                 line.WholesaleUnitPriceAr,
                 line.QuantityOnHand,
                 Recalculate,
-                line.Quantity)
+                line.Quantity,
+                line.ProductId)
             {
                 DiscountBasisPoints = line.DiscountBasisPoints,
                 DiscountAmountAriary = line.DiscountAmountAr
@@ -156,7 +157,8 @@ public sealed partial class PosCartViewModel : ObservableObject
             variant.UnitPriceAr,
             variant.WholesaleUnitPriceAr,
             variant.QuantityOnHand,
-            Recalculate));
+            Recalculate,
+            productId: product.Id));
         ErrorMessage = string.Empty;
         SuccessMessage = string.Empty;
         Recalculate();
@@ -216,6 +218,17 @@ public sealed partial class PosCartViewModel : ObservableObject
 
     private void Recalculate()
     {
+        var wholesaleProductIds = Lines
+            .GroupBy(line => line.ProductId > 0 ? line.ProductId : -line.VariantId)
+            .Where(group => group.Sum(line => line.Quantity) >= 3)
+            .Select(group => group.Key)
+            .ToHashSet();
+        foreach (var line in Lines)
+        {
+            var productKey = line.ProductId > 0 ? line.ProductId : -line.VariantId;
+            line.SetWholesalePrice(wholesaleProductIds.Contains(productKey));
+        }
+
         var result = CartDiscountCalculator.Calculate(
             Lines.Select(line => new CartDiscountLine(
                 Money.FromAriary(line.UnitPriceAriary),

@@ -40,7 +40,8 @@ public sealed record SaleVariantSnapshot(
     long RetailPriceAr,
     long WholesalePriceAr,
     long? PriceOverrideAr,
-    long? UnitCostSnapshotAr);
+    long? UnitCostSnapshotAr,
+    long ProductId = 0);
 
 public sealed record SalePaymentMethodSnapshot(
     long Id,

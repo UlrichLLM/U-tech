@@ -10,6 +10,7 @@ using UTech.Desktop.Features.ReferenceData;
 using UTech.Desktop.Features.Reports;
 using UTech.Desktop.Features.Sales;
 using UTech.Desktop.Resources;
+using UTech.Desktop.Shell;
 using UTech.Domain.Identity;
 
 namespace UTech.Desktop.Features.Identity;
@@ -34,7 +35,8 @@ public sealed partial class MainWindowViewModel(
     CashSessionHistoryViewModel? cashSessionHistory = null,
     PrinterSettingsViewModel? printerSettings = null,
     ShopLogoViewModel? shopLogo = null,
-    SalesReportViewModel? salesReport = null) : ObservableObject
+    SalesReportViewModel? salesReport = null,
+    ShellViewModel? shell = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
 
@@ -50,6 +52,17 @@ public sealed partial class MainWindowViewModel(
 
     public SalesOperationsViewModel? SalesOperations { get; } = salesOperations;
 
+    public CashierViewModel? Cashier { get; } =
+        salesOperations is not null && shell is not null
+            ? new CashierViewModel(
+                productList,
+                posCart,
+                salesOperations,
+                shell,
+                userSession,
+                signInHandler)
+            : null;
+
     public CashSessionHistoryViewModel? CashSessionHistory { get; } = cashSessionHistory;
 
     public PrinterSettingsViewModel? PrinterSettings { get; } = printerSettings;
@@ -57,6 +70,8 @@ public sealed partial class MainWindowViewModel(
     public ShopLogoViewModel? ShopLogo { get; } = shopLogo;
 
     public SalesReportViewModel? SalesReport { get; } = salesReport;
+
+    public ShellViewModel? Shell { get; } = shell;
 
     [ObservableProperty]
     private bool _isSetupRequired;
@@ -242,6 +257,8 @@ public sealed partial class MainWindowViewModel(
 
             userSession.SignIn(result.Value);
             IsAuthenticated = true;
+            Shell?.OnSignedIn();
+            Cashier?.RefreshRole();
             OnPropertyChanged(nameof(SessionDisplayName));
             OnPropertyChanged(nameof(SessionRole));
             OnPropertyChanged(nameof(IsLoginRequired));
@@ -552,6 +569,7 @@ public sealed partial class MainWindowViewModel(
     {
         userSession.SignOut();
         IsAuthenticated = false;
+        Shell?.Clear();
         Password = string.Empty;
         ErrorMessage = string.Empty;
         Users.Clear();

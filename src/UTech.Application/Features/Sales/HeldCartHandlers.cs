@@ -97,6 +97,7 @@ public sealed class ResumeHeldCartHandler(
                 var variant = variants[line.VariantId];
                 return line with
                 {
+                    ProductId = variant.ProductId,
                     ProductName = variant.ProductName,
                     VariantName = variant.VariantName,
                     RetailUnitPriceAr = variant.PriceOverrideAr ?? variant.RetailPriceAr,

@@ -17,9 +17,11 @@ public sealed partial class PosCartLineViewModel : ObservableObject
         long wholesaleUnitPriceAriary,
         int quantityOnHand,
         Action changed,
-        int quantity = 1)
+        int quantity = 1,
+        long productId = 0)
     {
         VariantId = variantId;
+        ProductId = productId;
         ProductCode = productCode;
         ProductName = productName;
         VariantName = variantName;
@@ -32,6 +34,8 @@ public sealed partial class PosCartLineViewModel : ObservableObject
 
     public long VariantId { get; }
 
+    public long ProductId { get; }
+
     public string ProductCode { get; }
 
     public string ProductName { get; }
@@ -42,15 +46,30 @@ public sealed partial class PosCartLineViewModel : ObservableObject
 
     public long WholesaleUnitPriceAriary { get; }
 
-    public long UnitPriceAriary => Quantity >= 3
+    public long UnitPriceAriary => _usesWholesalePrice
         ? WholesaleUnitPriceAriary
         : RetailUnitPriceAriary;
+
+    public bool IsWholesalePriceApplied => _usesWholesalePrice;
 
     public int QuantityOnHand { get; }
 
     public long LineSubtotalAriary => checked((long)((Int128)UnitPriceAriary * Quantity));
 
     internal Action Changed { get; }
+
+    private bool _usesWholesalePrice;
+
+    internal void SetWholesalePrice(bool usesWholesalePrice)
+    {
+        if (_usesWholesalePrice != usesWholesalePrice)
+        {
+            _usesWholesalePrice = usesWholesalePrice;
+            OnPropertyChanged(nameof(UnitPriceAriary));
+            OnPropertyChanged(nameof(IsWholesalePriceApplied));
+            OnPropertyChanged(nameof(LineSubtotalAriary));
+        }
+    }
 
     public int Quantity
     {

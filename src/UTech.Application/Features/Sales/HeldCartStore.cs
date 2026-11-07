@@ -9,7 +9,10 @@ public sealed record HeldCartLine(
     string VariantName = "",
     long RetailUnitPriceAr = 0,
     long WholesaleUnitPriceAr = 0,
-    int QuantityOnHand = 0);
+    int QuantityOnHand = 0)
+{
+    public long ProductId { get; init; }
+}
 
 public sealed record HeldCart(
     Guid Id,

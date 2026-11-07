@@ -63,10 +63,15 @@ public sealed class CompleteSaleHandler(
             return Result<CompletedSale>.Failure(discountLimit.Error);
         }
 
+        var wholesaleProductIds = command.Lines
+            .GroupBy(line => ProductGroupKey(variants[line.VariantId]))
+            .Where(group => group.Sum(line => line.Quantity) >= 3)
+            .Select(group => group.Key)
+            .ToHashSet();
         var linePrices = command.Lines.Select(line =>
         {
             var variant = variants[line.VariantId];
-            var unitPrice = line.Quantity >= 3
+            var unitPrice = wholesaleProductIds.Contains(ProductGroupKey(variant))
                 ? variant.WholesalePriceAr
                 : variant.PriceOverrideAr ?? variant.RetailPriceAr;
             return new CartDiscountLine(
@@ -123,7 +128,9 @@ public sealed class CompleteSaleHandler(
                 lineDiscount,
                 checked(lineSubtotal - lineDiscount),
                 variant.UnitCostSnapshotAr,
-                line.Quantity >= 3 ? SalePriceTier.Wholesale : SalePriceTier.Retail);
+                wholesaleProductIds.Contains(ProductGroupKey(variant))
+                    ? SalePriceTier.Wholesale
+                    : SalePriceTier.Retail);
         }).ToArray();
 
         var commit = new CompleteSaleCommit(
@@ -158,4 +165,7 @@ public sealed class CompleteSaleHandler(
 
     private static Result<CompletedSale> Failure(string code, string message) =>
         Result<CompletedSale>.Failure(new Error(code, message));
+
+    private static long ProductGroupKey(SaleVariantSnapshot variant) =>
+        variant.ProductId > 0 ? variant.ProductId : -variant.Id;
 }

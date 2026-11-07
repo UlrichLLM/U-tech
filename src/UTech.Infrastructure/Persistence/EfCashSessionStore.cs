@@ -13,12 +13,20 @@ public sealed class EfCashSessionStore(UTechDbContext context) : ICashSessionSto
     {
         var session = await context.CashSessions.AsNoTracking()
             .Where(item => item.Status == "Open")
-            .Select(item => new { item.Id, item.BusinessDate })
+            .Select(item => new
+            {
+                item.Id,
+                item.BusinessDate,
+                item.OpenedAtUtc,
+                item.OpeningFloatAr
+            })
             .SingleOrDefaultAsync(cancellationToken);
         return new CashSessionStatus(
             session?.Id,
             session?.BusinessDate == businessDate,
-            session is not null && session.BusinessDate < businessDate);
+            session is not null && session.BusinessDate < businessDate,
+            session?.OpenedAtUtc,
+            session?.OpeningFloatAr);
     }
 
     public async Task<CashJournalSummary?> GetCurrentJournalAsync(

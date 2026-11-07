@@ -51,6 +51,12 @@
   <data name="Password" xml:space="preserve">
     <value>Mot de passe</value>
   </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Afficher le mot de passe</value>
+  </data>
+  <data name="HidePassword" xml:space="preserve">
+    <value>Masquer le mot de passe</value>
+  </data>
   <data name="ConfirmPassword" xml:space="preserve">
     <value>Confirmer le mot de passe</value>
   </data>
@@ -69,6 +75,51 @@
   <data name="SessionTitle" xml:space="preserve">
     <value>Session ouverte</value>
   </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Tableau de bord</value>
+  </data>
+  <data name="NavCashier" xml:space="preserve">
+    <value>Caisse</value>
+  </data>
+  <data name="NavCashJournal" xml:space="preserve">
+    <value>Journal du jour</value>
+  </data>
+  <data name="NavSales" xml:space="preserve">
+    <value>Ventes</value>
+  </data>
+  <data name="NavCashSessions" xml:space="preserve">
+    <value>Caisses et versements</value>
+  </data>
+  <data name="NavProducts" xml:space="preserve">
+    <value>Produits</value>
+  </data>
+  <data name="NavStock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="NavUsers" xml:space="preserve">
+    <value>Utilisateurs</value>
+  </data>
+  <data name="NavReferenceData" xml:space="preserve">
+    <value>Référentiels</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="NavAudit" xml:space="preserve">
+    <value>Journal d'audit</value>
+  </data>
+  <data name="ConnectedAs" xml:space="preserve">
+    <value>Connecté : {0} ({1})</value>
+  </data>
+  <data name="ShellCashClosed" xml:space="preserve">
+    <value>Caisse fermée</value>
+  </data>
+  <data name="ShellCashOpen" xml:space="preserve">
+    <value>Caisse ouverte depuis {0} · fond {1}</value>
+  </data>
+  <data name="ShellCashOpenWithoutTime" xml:space="preserve">
+    <value>Caisse ouverte</value>
+  </data>
   <data name="LockScreen" xml:space="preserve">
     <value>Verrouiller / Se déconnecter</value>
   </data>
@@ -77,6 +128,12 @@
   </data>
   <data name="SellerRole" xml:space="preserve">
     <value>Vendeur</value>
+  </data>
+  <data name="AccountActive" xml:space="preserve">
+    <value>Actif</value>
+  </data>
+  <data name="AccountInactive" xml:space="preserve">
+    <value>Inactif</value>
   </data>
   <data name="UserManagementTitle" xml:space="preserve">
     <value>Gestion des comptes</value>
@@ -205,10 +262,10 @@
     <value>Prix de détail (Ar)</value>
   </data>
   <data name="WholesalePrice" xml:space="preserve">
-    <value>Prix de gros (Ar, dès 3 variantes identiques)</value>
+    <value>Prix de gros (Ar, dès 3 unités du même produit)</value>
   </data>
   <data name="WholesalePriceThreshold" xml:space="preserve">
-    <value>Le prix de gros s'applique à partir de 3 unités de la même variante.</value>
+    <value>Le prix de gros s'applique dès 3 unités du même produit (toutes couleurs et tailles).</value>
   </data>
   <data name="CostPrice" xml:space="preserve">
     <value>Prix d'achat (Ar, facultatif)</value>
@@ -308,6 +365,54 @@
   </data>
   <data name="PosCartTotal" xml:space="preserve">
     <value>Total à payer</value>
+  </data>
+  <data name="CashierSearchPlaceholder" xml:space="preserve">
+    <value>Scanner ou rechercher (nom, SKU, code-barres)</value>
+  </data>
+  <data name="CashierNoProducts" xml:space="preserve">
+    <value>Aucun produit à afficher.</value>
+  </data>
+  <data name="CashierWholesaleBadge" xml:space="preserve">
+    <value>Gros</value>
+  </data>
+  <data name="CashierClosedBlocked" xml:space="preserve">
+    <value>La caisse est fermée. Ouvrez la caisse pour commencer une vente.</value>
+  </data>
+  <data name="CashierOwnerDiscountAuthorization" xml:space="preserve">
+    <value>Demandez l’autorisation du Propriétaire avant d’appliquer une remise.</value>
+  </data>
+  <data name="CashierDiscountButton" xml:space="preserve">
+    <value>Remise</value>
+  </data>
+  <data name="CashierAuthorizeDiscount" xml:space="preserve">
+    <value>Autoriser la remise</value>
+  </data>
+  <data name="CashierOwnerAuthorizationRequired" xml:space="preserve">
+    <value>Seul le Propriétaire peut autoriser une remise. Le plafond configuré pour le Vendeur reste appliqué.</value>
+  </data>
+  <data name="CashierOwnerDiscountAuthorized" xml:space="preserve">
+    <value>Autorisation du Propriétaire accordée pour ce panier.</value>
+  </data>
+  <data name="CashierShortcutLegend" xml:space="preserve">
+    <value>F2 Recherche · F3 Remise · F4 Attente · F6 Journal · F9 Mouvement · F12 Encaisser · Ctrl+P Réimprimer · Ctrl+L Verrouiller</value>
+  </data>
+  <data name="CashierCloseStep" xml:space="preserve">
+    <value>Étape {0} sur 3</value>
+  </data>
+  <data name="CashierPrevious" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="CashierNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="CashierStockAvailable" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="CashierStockLow" xml:space="preserve">
+    <value>Stock bas</value>
+  </data>
+  <data name="CashierOutOfStock" xml:space="preserve">
+    <value>Épuisé</value>
   </data>
   <data name="PosCartClear" xml:space="preserve">
     <value>Vider le panier</value>
@@ -445,19 +550,19 @@
     <value>Écart</value>
   </data>
   <data name="CashRemittanceAmount" xml:space="preserve">
-    <value>À remettre</value>
+    <value>Montant du versement</value>
   </data>
   <data name="CashRemittancePendingTitle" xml:space="preserve">
-    <value>Remises en attente</value>
+    <value>Versements en attente</value>
   </data>
   <data name="CashRemittanceConfirm" xml:space="preserve">
     <value>Confirmer la réception</value>
   </data>
   <data name="CashRemittanceConfirmSuccess" xml:space="preserve">
-    <value>La réception de la remise est confirmée.</value>
+    <value>La réception du versement est confirmée.</value>
   </data>
   <data name="CashSessionHistoryTitle" xml:space="preserve">
-    <value>Caisses et remises</value>
+    <value>Caisses et versements</value>
   </data>
   <data name="CashSessionHistoryPage" xml:space="preserve">
     <value>Page {0} sur {1} — {2} session(s)</value>
@@ -517,7 +622,7 @@
     <value>Réception</value>
   </data>
   <data name="CashSessionHistoryNoRemittance" xml:space="preserve">
-    <value>Aucune remise</value>
+    <value>Aucun versement</value>
   </data>
   <data name="CashSessionHistoryRemittancePending" xml:space="preserve">
     <value>En attente</value>
@@ -565,7 +670,7 @@
     <value>Vérifiez le nombre de billets saisi pour chaque coupure.</value>
   </data>
   <data name="CashRemittanceSlipTitle" xml:space="preserve">
-    <value>BORDEREAU DE REMISE DE CAISSE</value>
+    <value>BORDEREAU DE VERSEMENT DE CAISSE</value>
   </data>
   <data name="CashSlipDate" xml:space="preserve">
     <value>Date métier</value>
@@ -976,7 +1081,7 @@
     <value>Historique de la variante</value>
   </data>
   <data name="InventoryMovementDate" xml:space="preserve">
-    <value>Date métier</value>
+    <value>Date</value>
   </data>
   <data name="InventoryMovementType" xml:space="preserve">
     <value>Type</value>
@@ -986,6 +1091,12 @@
   </data>
   <data name="InventoryMovementUser" xml:space="preserve">
     <value>Utilisateur</value>
+  </data>
+  <data name="InventoryMovementUnitCost" xml:space="preserve">
+    <value>Coût unitaire</value>
+  </data>
+  <data name="InventoryMovementReason" xml:space="preserve">
+    <value>Motif</value>
   </data>
   <data name="InventoryPageStatus" xml:space="preserve">
     <value>Page {0} sur {1}</value>

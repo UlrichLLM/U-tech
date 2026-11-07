@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Markup;
 using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +29,7 @@ using UTech.Desktop.Features.ReferenceData;
 using UTech.Desktop.Features.Reports;
 using UTech.Desktop.Features.Sales;
 using UTech.Desktop.Resources;
+using UTech.Desktop.Shell;
 using UTech.Infrastructure.Images;
 using UTech.Infrastructure.Persistence;
 using UTech.Infrastructure.Printing;
@@ -45,6 +48,11 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
+        FrameworkElement.LanguageProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("fr-FR")));
 
         if (!InstanceMutex.WaitOne(TimeSpan.Zero))
         {
@@ -202,6 +210,8 @@ public partial class App : System.Windows.Application
                 services.AddScoped<SalesReportViewModel>();
                 services.AddTransient<CashSessionHistoryViewModel>();
                 services.AddTransient<PrinterSettingsViewModel>();
+                services.AddTransient<NavigationService>();
+                services.AddTransient<ShellViewModel>();
                 services.AddTransient<MainWindowViewModel>();
                 services.AddTransient<MainWindow>();
             })

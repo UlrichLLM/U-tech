@@ -63,7 +63,9 @@ public enum CashSessionOpenOutcome
 public sealed record CashSessionStatus(
     long? OpenSessionId,
     bool IsOpenForBusinessDate,
-    bool RequiresPreviousSessionClosure);
+    bool RequiresPreviousSessionClosure,
+    DateTime? OpenedAtUtc = null,
+    long? OpeningFloatAr = null);
 
 public sealed record CashSessionCloseSnapshot(
     long SessionId,

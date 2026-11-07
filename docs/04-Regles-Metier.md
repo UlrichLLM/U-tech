@@ -11,13 +11,18 @@ Retour : [[00-INDEX]] · Données : [[03-Modele-de-donnees]] · Écrans : [[05-E
 > [!important] Source de vérité
 > Toute règle ci-dessous (`BR-xx`) doit avoir **au moins un test** dont le nom ou le commentaire cite son identifiant. En cas de doute : ne pas deviner, ajouter une question dans [[11-Decisions-Risques-Questions]].
 
+### Glossaire d'interface
+
+- **Remise** : réduction du prix de vente, exprimée en pourcentage ou en Ariary.
+- **Versement** : argent de la caisse remis au Propriétaire après clôture. L'interface dit « versement », « Caisses et versements », « Versements en attente » et « Bordereau de versement »; les noms techniques `CashRemittance` restent inchangés.
+
 ## 1. Vente
 
 | ID | Règle |
 |---|---|
 | BR-01 | Une vente exige une **caisse ouverte** (`CashSession.Status = Open`). Sinon : « Ouvrez la caisse avant de vendre ». |
 | BR-02 | Une ligne = une **variante** (couleur × taille) active, quantité entière ≥ 1, ≤ stock disponible (sauf `AllowNegativeStock`). |
-| BR-03 | Prix unitaire = `WholesalePriceAr` du produit dès 3 unités de la même variante ; sinon `PriceOverrideAr` de la variante si défini, sinon `SalePriceAr` du produit. Le prix est **figé** dans `SaleLine.UnitPriceAr` (le vendeur ne le modifie pas). |
+| BR-03 | Prix unitaire = `WholesalePriceAr` du produit dès 3 unités cumulées de ce produit, toutes couleurs et tailles confondues ; sinon `PriceOverrideAr` de la variante si défini, sinon `SalePriceAr` du produit. Le prix est **figé** dans `SaleLine.UnitPriceAr` (le vendeur ne le modifie pas). |
 | BR-04 | Remise : par ligne ou globale, en % (points de base) ou montant. Vendeur : plafonnée par `MaxSellerDiscountBp` (défaut **0** → remise réservée au Propriétaire). Total jamais < 0. |
 | BR-05 | `Subtotal = Σ lignes` ; `Total = Subtotal − Remises`. Pas de TVA (`TaxEnabled = 0`). Tous les calculs via `Money` (entiers, arrondi half-up). |
 | BR-06 | Paiement : Σ des paiements affectés = `Total` exactement. Plusieurs modes possibles (ex. 20 000 Ar espèces + 10 000 Ar MVola). |
@@ -28,7 +33,7 @@ Retour : [[00-INDEX]] · Données : [[03-Modele-de-donnees]] · Écrans : [[05-E
 | BR-11 | L'impression suit le `COMMIT`. Échec d'impression → vente conservée, message, bouton « Réimprimer ». |
 | BR-12 | Une vente validée est **immuable**. Les seules évolutions : annulation (§3), facture associée (§2). |
 | BR-13 | Panier en attente : conservé en mémoire pour la session de caisse seulement ; **ne réserve pas** le stock. Revalidé à la reprise. |
-| BR-14 | Le Propriétaire fixe le prix de détail et le prix de gros d'un produit. À partir de **3 unités de la même variante** dans le panier, chaque unité de cette variante est facturée au prix de gros ; les variantes différentes ne sont pas cumulées. Le prix de gros est enregistré dans la vente. |
+| BR-14 | Le Propriétaire fixe le prix de détail et le prix de gros d'un produit. Dès **3 unités du même produit** dans le panier, toutes couleurs et tailles confondues, chaque unité de ce produit est facturée au prix de gros. Le prix de gros est enregistré dans la vente. |
 
 ## 2. Facture (document A4)
 
@@ -133,8 +138,8 @@ Le journal affiche, **ligne par ligne**, le montant espèces conservé de chaque
 |---|---|
 | BR-54 | Clôturer = saisir le **comptage des espèces** (aide : décompte par coupures/billets Ar), saisir le **fond laissé**, voir l'écart, confirmer. |
 | BR-55 | Écart ≠ 0 : **motif obligatoire** ; l'écart est tracé dans l'audit et visible du Propriétaire. |
-| BR-56 | La clôture fige la session (**immuable**), crée une `CashRemittance(AmountAr = ÀRemettre)`, imprime le **bordereau de remise** (liste récapitulative, signature vendeur/propriétaire) et déclenche une **sauvegarde**. |
-| BR-57 | Le Propriétaire **confirme la réception** (`ConfirmedByUserId`, `ConfirmedAtUtc`) ; les deux valeurs sont enregistrées ensemble avec un audit. Tant que non confirmée : badge « remise en attente » sur son tableau de bord. |
+| BR-56 | La clôture fige la session (**immuable**), crée une `CashRemittance(AmountAr = ÀRemettre)`, imprime le **bordereau de versement** (liste récapitulative, signature vendeur/propriétaire) et déclenche une **sauvegarde**. |
+| BR-57 | Le Propriétaire **confirme la réception** (`ConfirmedByUserId`, `ConfirmedAtUtc`) ; les deux valeurs sont enregistrées ensemble avec un audit. Tant que non confirmé : badge « Versements en attente » sur son tableau de bord. |
 | BR-58 | Mouvements de caisse (sortie/retrait/dépôt) : motif obligatoire, montant > 0, espèces seulement ; impossibles sur session fermée. |
 
 ## 6. Comptes et sécurité métier

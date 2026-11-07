@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using UTech.Desktop.Features.Identity;
@@ -13,6 +14,7 @@ namespace UTech.Desktop;
 public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
+    private bool _isLoginPasswordVisible;
 
     public MainWindow(MainWindowViewModel viewModel)
     {
@@ -33,6 +35,36 @@ public partial class MainWindow : Window
 
     private void OnLoginPasswordChanged(object sender, RoutedEventArgs e) =>
         _viewModel.Password = LoginPassword.Password;
+
+    private void OnToggleLoginPasswordVisibility(object sender, RoutedEventArgs e)
+    {
+        _isLoginPasswordVisible = !_isLoginPasswordVisible;
+        if (_isLoginPasswordVisible)
+        {
+            LoginPasswordVisible.Text = LoginPassword.Password;
+            LoginPassword.Visibility = Visibility.Collapsed;
+            LoginPasswordVisible.Visibility = Visibility.Visible;
+            LoginPasswordVisible.CaretIndex = LoginPasswordVisible.Text.Length;
+            LoginPasswordVisible.Focus();
+            ToggleLoginPasswordVisibility.Content = "\uE8A7";
+            ToggleLoginPasswordVisibility.ToolTip = Strings.HidePassword;
+            ToggleLoginPasswordVisibility.SetCurrentValue(
+                AutomationProperties.NameProperty,
+                Strings.HidePassword);
+        }
+        else
+        {
+            LoginPassword.Password = LoginPasswordVisible.Text;
+            LoginPasswordVisible.Visibility = Visibility.Collapsed;
+            LoginPassword.Visibility = Visibility.Visible;
+            LoginPassword.Focus();
+            ToggleLoginPasswordVisibility.Content = "\uE890";
+            ToggleLoginPasswordVisibility.ToolTip = Strings.ShowPassword;
+            ToggleLoginPasswordVisibility.SetCurrentValue(
+                AutomationProperties.NameProperty,
+                Strings.ShowPassword);
+        }
+    }
 
     private void OnNewAccountPasswordChanged(object sender, RoutedEventArgs e) =>
         _viewModel.NewUserPassword = NewAccountPassword.Password;
@@ -110,13 +142,20 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnOpenPrinterSettingsClick(object sender, RoutedEventArgs e) =>
-        PrinterSettingsPanel.BringIntoView();
-
     private async void OnCheckoutClick(object sender, RoutedEventArgs e)
+    {
+        await CheckoutAsync();
+    }
+
+    public async Task CheckoutAsync()
     {
         var operations = _viewModel.SalesOperations
             ?? throw new InvalidOperationException("Sales operations are not registered.");
+        if (!operations.CanCheckout)
+        {
+            return;
+        }
+
         var methods = await operations.GetPaymentMethodsAsync(CancellationToken.None);
         if (!methods.IsSuccess)
         {
@@ -204,6 +243,15 @@ public partial class MainWindow : Window
         {
             SetupPassword.Clear();
             LoginPassword.Clear();
+            LoginPasswordVisible.Clear();
+            LoginPasswordVisible.Visibility = Visibility.Collapsed;
+            LoginPassword.Visibility = Visibility.Visible;
+            _isLoginPasswordVisible = false;
+            ToggleLoginPasswordVisibility.Content = "\uE890";
+            ToggleLoginPasswordVisibility.ToolTip = Strings.ShowPassword;
+            ToggleLoginPasswordVisibility.SetCurrentValue(
+                AutomationProperties.NameProperty,
+                Strings.ShowPassword);
         }
 
         if (e.PropertyName == nameof(MainWindowViewModel.PasswordConfirmation)

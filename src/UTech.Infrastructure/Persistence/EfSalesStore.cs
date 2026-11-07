@@ -66,7 +66,8 @@ public sealed class EfSalesStore(
                 variant.Product.SalePrice.Ariary,
                 variant.Product.WholesalePrice.Ariary,
                 variant.PriceOverride?.Ariary,
-                variant.Product.CostPrice?.Ariary));
+                variant.Product.CostPrice?.Ariary,
+                variant.ProductId));
         }
 
         var methods = await context.PaymentMethods.AsNoTracking()
@@ -123,11 +124,16 @@ public sealed class EfSalesStore(
                 return (CompleteSaleSaveOutcome.VariantUnavailable, null);
             }
 
+            var wholesaleProductIds = commit.Lines
+                .GroupBy(line => variants[line.VariantId].ProductId)
+                .Where(group => group.Sum(line => line.Quantity) >= 3)
+                .Select(group => group.Key)
+                .ToHashSet();
             var pricedLines = new List<CartDiscountLine>(commit.Lines.Count);
             foreach (var line in commit.Lines)
             {
                 var variant = variants[line.VariantId];
-                var price = line.Quantity >= 3
+                var price = wholesaleProductIds.Contains(variant.ProductId)
                     ? variant.Product.WholesalePrice.Ariary
                     : variant.PriceOverride?.Ariary ?? variant.Product.SalePrice.Ariary;
                 if (price != line.UnitPriceAr)

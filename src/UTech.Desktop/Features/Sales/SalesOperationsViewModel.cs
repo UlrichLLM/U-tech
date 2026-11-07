@@ -92,6 +92,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(HasHeldCarts));
             OnPropertyChanged(nameof(NoHeldCarts));
+            OnPropertyChanged(nameof(CanHoldCart));
+            HoldCurrentCartCommand.NotifyCanExecuteChanged();
         };
         Sales.CollectionChanged += (_, _) =>
         {
@@ -128,6 +130,12 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _requiresPreviousSessionClosure;
+
+    [ObservableProperty]
+    private DateTime? _cashSessionOpenedAtUtc;
+
+    [ObservableProperty]
+    private long _cashSessionOpeningFloatAr;
 
     [ObservableProperty]
     private long _openingFloatAr;
@@ -236,7 +244,10 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         && !_currentUser.MustChangePassword
         && Permissions.For(_currentUser.Role).Contains(Permission.ManageShopSettings);
 
-    public bool CanHoldCart => !_posCart.IsEmpty && !IsBusy;
+    public bool CanHoldCart =>
+        !_posCart.IsEmpty
+        && CashierViewModel.CanHoldAnotherCart(HeldCarts.Count)
+        && !IsBusy;
 
     public bool CanCheckout => HasOpenCashSession && !_posCart.IsEmpty && !IsBusy;
 
@@ -309,8 +320,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             return;
         }
 
-        HasOpenCashSession = session.Value.IsOpenForBusinessDate;
-        RequiresPreviousSessionClosure = session.Value.RequiresPreviousSessionClosure;
+        ApplySessionStatus(session.Value);
         var closeSnapshot = await _closeCashSessionHandler.GetSnapshotAsync(cancellationToken);
         if (!closeSnapshot.IsSuccess)
         {
@@ -598,7 +608,14 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
                 return;
             }
 
-            HasOpenCashSession = true;
+            var session = await _cashSessionHandler.GetSessionStatusAsync(CancellationToken.None);
+            if (!session.IsSuccess)
+            {
+                ErrorMessage = session.Error.Message;
+                return;
+            }
+
+            ApplySessionStatus(session.Value);
             CashClosePreview = null;
             CountedCashAr = 0;
             FloatLeftAr = OpeningFloatAr;
@@ -676,8 +693,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
                 return;
             }
 
-            HasOpenCashSession = session.Value.IsOpenForBusinessDate;
-            RequiresPreviousSessionClosure = session.Value.RequiresPreviousSessionClosure;
+            ApplySessionStatus(session.Value);
             SuccessMessage = Strings.CashCloseSuccess;
             ErrorMessage = result.Value.BackupError?.Message ?? string.Empty;
             CashRemittanceSlip = result.Value.RemittanceSlip;
@@ -729,7 +745,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanHoldCart))]
     private void HoldCurrentCart()
     {
-        if (_posCart.IsEmpty)
+        if (!CanHoldCart)
         {
             return;
         }
@@ -743,7 +759,10 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             line.VariantName,
             line.RetailUnitPriceAriary,
             line.WholesaleUnitPriceAriary,
-            line.QuantityOnHand)).ToArray();
+            line.QuantityOnHand)
+        {
+            ProductId = line.ProductId
+        }).ToArray();
         var result = _holdCartHandler.Execute(new HoldCartCommand(
             lines,
             _posCart.GlobalDiscountBasisPoints,
@@ -941,6 +960,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         CurrentTicketNumber = string.Empty;
         HasOpenCashSession = false;
         RequiresPreviousSessionClosure = false;
+        CashSessionOpenedAtUtc = null;
+        CashSessionOpeningFloatAr = 0;
         CashClosePreview = null;
         ResetCashDenominationCounts();
         FloatLeftAr = 0;
@@ -1054,6 +1075,14 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         RefreshCashClosePreviewCommand.NotifyCanExecuteChanged();
         CloseCashSessionCommand.NotifyCanExecuteChanged();
         NotifyCashMovementCommands();
+    }
+
+    private void ApplySessionStatus(CashSessionStatus status)
+    {
+        HasOpenCashSession = status.IsOpenForBusinessDate;
+        RequiresPreviousSessionClosure = status.RequiresPreviousSessionClosure;
+        CashSessionOpenedAtUtc = status.OpenedAtUtc;
+        CashSessionOpeningFloatAr = status.OpeningFloatAr ?? 0;
     }
 
     partial void OnCurrentSaleIdChanged(long? value) =>

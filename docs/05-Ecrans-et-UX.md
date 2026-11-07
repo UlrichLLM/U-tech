@@ -12,41 +12,48 @@ Retour : [[00-INDEX]] · Règles : [[04-Regles-Metier]] · Architecture : [[02-A
 
 ```mermaid
 flowchart TD
-  L[Connexion] --> S{Rôle}
+  L[Connexion] --> S{Rôle et permissions}
   S -->|Vendeur| C[Caisse]
+  S -->|Vendeur| J[Journal du jour]
+  S -->|Vendeur, lecture seule| P[Produits]
+  S -->|Vendeur, lecture seule| ST[Stock]
   S -->|Propriétaire| D[Tableau de bord]
-  C --> J[Journal du jour]
-  C --> K[Clôture de caisse]
-  C --> Q[Consulter produits / stock - lecture]
   D --> C
-  D --> P[Produits]
-  D --> ST[Stock]
-  D --> V[Ventes - historique]
-  D --> CA[Caisses & remises]
-  D --> R[Rapports]
+  D --> J
+  D --> P
+  D --> ST
+  D --> V[Ventes]
+  D --> CA[Caisses et versements]
   D --> U[Utilisateurs]
   D --> RF[Référentiels]
-  D --> PA[Paramètres / Sauvegarde / Audit]
+  D --> PA[Paramètres]
+  D --> AU[Journal d'audit]
 ```
 
-Barre latérale (NavigationView maison, icônes Segoe Fluent) : les entrées **non autorisées ne sont pas affichées** (le cas d'usage les refuse de toute façon).
+La fenêtre authentifiée comporte une barre latérale permanente (icônes Segoe Fluent), une barre haute « Connecté : nom (rôle) » avec l'état de la caisse et le verrouillage, puis un `ContentControl` qui affiche l'écran sélectionné. Les entrées non autorisées ne sont pas affichées; les cas d'usage continuent aussi de vérifier les permissions côté Application. Le Vendeur arrive sur Caisse et le Propriétaire sur Tableau de bord. Installation, connexion et changement obligatoire de mot de passe restent des écrans hors navigation authentifiée.
+
+| Navigation vendeur | Navigation propriétaire |
+|---|---|
+| Caisse · Journal du jour · Produits (lecture) · Stock (lecture) | Tableau de bord · Caisse · Ventes · Caisses et versements · Produits · Stock · Utilisateurs · Référentiels · Paramètres · Journal d'audit |
+
+Une fonction correspond à une page dédiée; seuls les cadres de listes défilent. À 1366×768, la page doit rester visible à 100 % et à 125 % d'échelle. Les formulaires secondaires utilisent des dialogues ou des volets. Les rapports et sauvegardes ne sont pas ajoutés au menu avant leurs jalons.
 
 ## 2. Liste des écrans
 
 | Écran | Rôle | Contenu clé | Règles liées |
 |---|---|---|---|
 | **Assistant 1ʳᵉ exécution** | — | Infos boutique, NIF/STAT, création du Propriétaire, test imprimante (facultatif) | AUTH-01 |
-| **Connexion** | tous | Nom d'utilisateur, mot de passe, message de verrouillage | BR-62 |
+| **Connexion** | tous | Nom d'utilisateur, mot de passe avec affichage/masquage, message de verrouillage | BR-62 |
 | **Caisse (POS)** | tous | Recherche/scan, grille produits, panier, remise, paiement | BR-01…13 |
 | **Ouverture de caisse** | tous | Fond de caisse | BR-50 |
 | **Journal du jour** | tous (vendeur : limité) | Tickets, heure, articles, total, mode, **À remettre**, cumul, annulée ? | BR-52, §5.3 |
 | **Mouvements de caisse** | tous | Sortie/retrait/dépôt + motif | BR-58 |
 | **Clôture de caisse** | tous | Comptage billets, écart, fond laissé, bordereau | BR-54…57 |
-| **Tableau de bord** | Owner | CA jour/semaine/mois/année, top produits, alertes stock, remises en attente | DSH-01…04 |
+| **Tableau de bord** | Owner | CA jour/semaine/mois/année, top produits, alertes stock, versements en attente | DSH-01…04 |
 | **Produits** | Owner (lecture : Vendeur) | Liste filtrable, fiche, variantes, image, SKU/code-barres | PRD-* |
 | **Stock** | Owner | Niveaux, mouvements, réception, ajustement, alertes | STK-* |
 | **Ventes (historique)** | Owner | Filtres date/ticket/vendeur, détail fondé sur les instantanés, **annulation** avec motif ; les factures restent prévues en M4 | VTE-05…07 |
-| **Caisses & remises** | Owner | Sessions, écarts, confirmation de réception | BR-57 |
+| **Caisses et versements** | Owner | Sessions, écarts, confirmation de réception | BR-57 |
 | **Rapports** | Owner | Filtres, graphiques, export CSV | §7 de [[04-Regles-Metier]] |
 | **Utilisateurs** | Owner | Créer, désactiver, réinitialiser | AUTH-03 |
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
@@ -55,59 +62,138 @@ Barre latérale (NavigationView maison, icônes Segoe Fluent) : les entrées **n
 
 **Tableau de bord (M5-02)** : le Propriétaire voit le CA, le CA de la période précédente de même durée, l'écart en Ariary et en pourcentage, ainsi que le panier moyen. Les périodes jour/semaine/mois/année utilisent une date de référence; « Personnalisée » demande deux dates inclusives. Les mesures ne comptent que les ventes validées. Sans vente, l'écran affiche un message explicite; si le CA précédent est nul, le pourcentage indique « Non comparable ».
 
-## 3. Écran Caisse — maquette
+## 3. Écran Caisse — wireframe validé
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ U-tech    Caisse ouverte 08:02 · Fond 20 000 Ar     Rivo (Vendeur)  🔒  ⏻   │
-├───────────────────────────────────────────┬──────────────────────────────────┤
-│ 🔍 Scanner ou rechercher (nom, SKU, code)   │  PANIER (3 articles)             │
-│ ┌───────────────────────────────────────┐ │  T-shirt coton · Noir · M        │
-│ │ ▢ ▢ ▢ ▢   Filtres : [Cat▼][Genre▼]    │ │   [−] 2 [+]  25 000      50 000  🗑│
-│ └───────────────────────────────────────┘ │  Jean slim · Bleu · 42           │
-│ ┌────────┐ ┌────────┐ ┌────────┐ ┌──────┐ │   [−] 1 [+]  65 000      65 000  🗑│
-│ │ image  │ │ image  │ │ image  │ │image │ │  ──────────────────────────────  │
-│ │T-shirt │ │ Jean   │ │ Robe   │ │ …    │ │  Sous-total            115 000   │
-│ │25 000  │ │65 000  │ │48 000  │ │      │ │  Remise [ 0 %▼ ]            0    │
-│ └────────┘ └────────┘ └────────┘ └──────┘ │  TOTAL              115 000 Ar   │
-│  ← pastilles : stock (vert/orange/rouge)   │                                  │
-│                                           │  [ Mettre en attente ] [ENCAISSER F12]│
-└───────────────────────────────────────────┴──────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────┐
+│ Connecté : Rivo (Vendeur)  Caisse ouverte depuis 08:02 · fond 20 000 Ar  [🔒] │
+├──────────────────────────────────────┬─────────────────────────────────────────┤
+│ CATALOGUE                            │ PANIER                                  │
+│ [Scanner ou rechercher              ]│ T-shirt · Noir · M                     │
+│  (nom, SKU, code-barres)  [F2]       │  [−] 2 [+] 25 000 Ar · détail [Retirer]│
+│ [Catégorie v] [Genre v] [Couleur v]  │ Jean · Bleu · 42                        │
+│                                      │  [−] 1 [+] 65 000 Ar · détail [Retirer]│
+│ ┌────────────┐ ┌────────────┐        │ ─────────────────────────────────────── │
+│ │ Image      │ │ Image      │        │ Sous-total                    115 000 Ar│
+│ │ Nom        │ │ Nom        │        │ [Gros] si le seuil produit est atteint │
+│ │ Prix détail│ │ Prix détail│        │ Remise (%) [          ] (Propriétaire)  │
+│ │ ● Stock 12 │ │ ● Stock bas│        │ Remise (Ar) [        ] (Propriétaire)  │
+│ └────────────┘ └────────────┘        │ [Remise F3] (Vendeur)                   │
+│                                      │ TOTAL                       115 000 Ar│
+│ (catalogue visible par défaut)       │ [Vider le panier] [Mettre en attente F4]│
+│                                      │                      [ENCAISSER F12]    │
+├──────────────────────────────────────┴─────────────────────────────────────────┤
+│ Raccourcis : F2 Rechercher · F3 Remise · F4 Mettre en attente (5 max) ·       │
+│ F6 Journal du jour · F9 Mouvement de caisse · F12 Encaisser ·                 │
+│ Ctrl+P Réimprimer le dernier ticket · Ctrl+L Verrouiller                       │
+└────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Sélecteur de variante** (clic sur un produit) : matrice **couleur × taille** limitée aux tailles du référentiel de la catégorie ; cases grisées si stock = 0 ; stock restant affiché.
+Le contenu reste sur un seul écran sans défilement de page à 1366 × 768, à 100 % et à 125 % d'échelle; seuls les cadres catalogue et panier peuvent faire défiler leur liste. Les colonnes restent côte à côte. Le champ « Scanner ou rechercher (nom, SKU, code-barres) » garde le focus après chaque ajout et F2 le refocalise. À l'ouverture, le catalogue est affiché; « Aucun produit » n'apparaît qu'après une recherche sans résultat. La pastille de stock combine couleur issue du thème et libellé explicite (disponible, stock bas ou épuisé).
 
-Le panier ajoute la variante sélectionnée avec son prix de vente (prix spécial de la variante s'il existe), permet d'augmenter/réduire la quantité dans la limite du stock affiché, de retirer une ligne et de vider le panier. Les remises par ligne et globales acceptent un pourcentage en points de base (100 = 1 %) ou un montant en Ariary. Le total est recalculé en entiers avec l'arrondi half-up ; pour le Vendeur, le cumul des remises ne peut pas dépasser `MaxSellerDiscountBp`.
+Un clic sur une tuile ouvre un sélecteur couleur × taille indiquant le stock de chaque variante; les cases à stock nul sont grisées et non sélectionnables. Le panier affiche la quantité modifiable par −/+, le prix unitaire appliqué et la suppression de ligne. Le badge « Gros » apparaît dès que le total des unités du même produit atteint 3, toutes couleurs et tailles confondues. Le Vendeur voit un bouton « Remise » ouvrant l'autorisation du Propriétaire; le Propriétaire voit les champs « Remise (%) » et « Remise (Ar) ». La remise reste une réduction de prix, sans autre unité visible. F4 permet de mettre en attente ou reprendre un panier, avec cinq paniers maximum.
 
-**Fenêtre d'encaissement (F12)** : total et reste à affecter ; modes actifs de la boutique ; paiement mixte par ajout/suppression de lignes ; pour chaque ligne espèces, montant affecté et montant remis, avec calcul de la monnaie ; référence obligatoire pour tout mode qui l'exige ; validation autorisée uniquement si les montants affectés totalisent exactement la vente. L'attribution du ticket et l'enregistrement de la vente sont atomiques. Après validation, l'impression du ticket est automatique et peut être relancée depuis l'écran Caisse; les factures restent prévues en M4.
+Quand la caisse est fermée, le statut devient « Caisse fermée »; la vente et les commandes de panier sont bloquées par un message explicite et le bouton « Ouvrir la caisse » est présenté. La barre du haut affiche autrement « Caisse ouverte depuis <heure> · fond <montant> Ar ». Les textes et états utilisent `Strings.resx` et les brosses du thème, sans couleurs codées en dur.
+
+**Réalisation M5-UX — étape Caisse** : `CashierView` est désormais l'écran unique affiché pour la Caisse; la vue monolithique ne contient plus ses anciens blocs de vente et de paniers suspendus. Les opérations existantes restent réutilisées, y compris le paiement modal, les mouvements, les paniers en attente et la clôture en trois étapes. La recette visuelle à 1366 × 768 et les modes clair/sombre reste à valider par le Propriétaire avant toute migration de Produits.
+
+**Fenêtre modale Encaisser (F12)** :
+
+```text
+┌───────────────────────────────────────────────┐
+│ ENCAISSEMENT                                  │
+│ TOTAL : 115 000 Ar                            │
+│ Mode de paiement [Espèces v] [Montant      ]  │
+│ Espèces reçues    [             ]             │
+│ Rendu monnaie     5 000 Ar                    │
+│ [5 000] [10 000] [20 000] [50 000]            │
+│ Référence mobile money [                    ] │
+│ [ ] Facture A4                                │
+│                    [Annuler] [Valider vente]  │
+└───────────────────────────────────────────────┘
+```
+
+Le total et la monnaie à rendre sont affichés en grand, la monnaie étant la valeur la plus visible après le total. La fenêtre présente les modes actifs et autorise le paiement mixte; les coupures rapides ne s'affichent que pour les espèces. Une référence est demandée pour les modes qui l'exigent, notamment le mobile money. La case « Facture A4 » permet de saisir les coordonnées client avant validation. La validation enregistre la vente et son ticket de façon atomique; l'impression suit l'enregistrement et peut être relancée avec le bouton prévu.
+
+## 4. Écran Produits — wireframe à valider
+
+**Liste des produits** (le Vendeur dispose d'une vue en lecture seule) :
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────┐
+│ PRODUITS                                  [Nouveau produit]                    │
+│ [Rechercher nom ou code] [Catégorie v] [Genre v] [ ] Stock bas                 │
+├────────┬──────────┬────────────┬────────────┬────────────┬───────────┬─────────┤
+│ Image  │ Code     │ Nom        │ Catégorie  │ Prix détail│ Prix gros │Stock total│
+├────────┼──────────┼────────────┼────────────┼────────────┼───────────┼─────────┤
+│ [img]  │ TS-001   │ T-shirt    │ Hauts      │ 25 000 Ar  │ 20 000 Ar │ 12      │
+│ [img]  │ JE-002   │ Jean       │ Pantalons  │ 65 000 Ar  │ —         │ 4       │
+├────────────────────────────────────────────────────────────────────────────────┤
+│                                  [Précédent]  1 / 4  [Suivant]                 │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+
+La liste filtre par recherche, catégorie, genre et stock bas; la pagination reste en bas de la liste. Le rôle Vendeur ne voit jamais le prix d'achat ni les commandes de modification. « Nouveau produit » ouvre une page dédiée, avec une seule étape visible à la fois :
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────┐
+│ Nouveau produit — étape 2/4 : Prix                                             │
+│ [1 Identité] ───────── [2 Prix] ───────── [3 Image] ───────── [4 Variantes]    │
+├───────────────────────────────────┬──────────────────────────────────────────┤
+│ Prix de détail *                  │ [                   ] Ar                  │
+│ Prix de gros (facultatif)         │ [                   ] Ar                  │
+│ Coût d'achat (facultatif)         │ [                   ] Ar                  │
+│                                   │ Message français si gros ≥ détail          │
+├───────────────────────────────────┴──────────────────────────────────────────┤
+│                                      [Précédent] [Continuer]                   │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+
+À l'étape Variantes, les couleurs et les tailles disponibles pour la catégorie alimentent une grille couleur × taille :
+
+```text
+Couleur \ Taille      S        M        L       XL
+Noir                 [ 4 ]    [ 2 ]    [  ]    [  ]
+Bleu                 [ 1 ]    [  ]     [ 3 ]    [  ]
+[ ] Même quantité pour toutes   Quantité commune [   ]
+
+Aperçu (lecture seule)
+Code produit : TS-001
+Noir / S : SKU TS-001-NO-S · code-barres 200000000001
+Noir / M : SKU TS-001-NO-M · code-barres 200000000002
+```
+
+Chaque case reçoit sa quantité initiale; l'option « Même quantité pour toutes » applique une quantité commune. L'aperçu complet, incluant le code produit, chaque SKU et chaque code-barres, apparaît avant confirmation et ne peut pas être modifié dans cet aperçu. La création du produit, des variantes et du stock initial est une transaction unique. Après succès, un message de confirmation propose « Créer un autre produit » et « Voir la liste ».
+
+Le parcours contient **Identité** (nom, description, catégorie), **Prix** (détail obligatoire, gros et achat facultatifs), **Image** (choisir/retirer et aperçu), puis **Variantes et stock initial**. Le prix de gros doit être strictement inférieur au prix de détail; sinon un message d'erreur en français bloque la suite. Les champs numériques sont limités à 150–300 px, les formulaires utilisent deux colonnes, et les boutons Précédent/Suivant sont alignés à droite avec une seule action principale par étape. Les textes viennent de `Strings.resx`; les couleurs et états proviennent du thème, sans couleurs codées en dur. « Versement » désigne l'argent remis au Propriétaire; « remise » désigne uniquement une réduction de prix. Ce wireframe doit être validé avant toute migration de l'écran Produits.
 
 **Historique des ventes (Propriétaire)** : filtres documentés par numéro de ticket, bornes de date métier et vendeur ; pagination ; détail des lignes et paiements à partir des instantanés conservés. Le Vendeur ne voit ni l'écran ni les commandes correspondantes ; la protection est aussi appliquée dans les handlers.
 
 **Paniers en attente** : conservés en mémoire pour la session utilisateur uniquement, sans réservation du stock ; la reprise vérifie à nouveau l'état actif des références et le stock. Ils sont supprimés au verrouillage/déconnexion.
 
-**Clôture de caisse (M3-05)** : dans l'écran Caisse, saisir le nombre de billets pour chaque coupure (20 000, 10 000, 5 000, 2 000, 1 000, 500, 200 et 100 Ar), puis le fond laissé. Le total compté, les espèces attendues, l'écart et le montant à remettre sont prévisualisés; un écart exige un motif. La confirmation clôture la session avec audit et crée une remise liée; une sauvegarde SQLite est déclenchée après le commit. Le bordereau récapitulatif est présenté à l'écran et peut être imprimé depuis la boîte de dialogue Windows. La confirmation de réception reste M3-06.
+**Clôture de caisse (M3-05)** : dans l'écran Caisse, saisir le nombre de billets pour chaque coupure (20 000, 10 000, 5 000, 2 000, 1 000, 500, 200 et 100 Ar), puis le fond laissé. Le total compté, les espèces attendues, l'écart et le montant du versement sont prévisualisés; un écart exige un motif. La confirmation clôture la session avec audit et crée un versement lié; une sauvegarde SQLite est déclenchée après le commit. Le bordereau de versement est présenté à l'écran et peut être imprimé depuis la boîte de dialogue Windows. La confirmation de réception reste M3-06.
 
 ### Vérification manuelle de clôture (M3-05)
 
-Connecté comme Vendeur, ouvrir une caisse et réaliser plusieurs ventes. Compter les coupures dans la grille, vérifier le total, puis saisir le fond laissé et actualiser l'aperçu. Vérifier qu'un écart sans motif est refusé, qu'un motif valide permet de clôturer, et que la remise égale espèces comptées moins fond laissé. Après clôture, vérifier le bordereau (date, session, vendeur, fond, espèces attendues/comptées, écart, remise, tickets, signatures), lancer son impression Windows, et vérifier qu'une copie `utech-after-close-*.db` contient la session clôturée et sa remise. Cette recette manuelle n'a pas été exécutée.
+Connecté comme Vendeur, ouvrir une caisse et réaliser plusieurs ventes. Compter les coupures dans la grille, vérifier le total, puis saisir le fond laissé et actualiser l'aperçu. Vérifier qu'un écart sans motif est refusé, qu'un motif valide permet de clôturer, et que le versement égale les espèces comptées moins le fond laissé. Après clôture, vérifier le bordereau (date, session, vendeur, fond, espèces attendues/comptées, écart, versement, tickets, signatures), lancer son impression Windows, et vérifier qu'une copie `utech-after-close-*.db` contient la session clôturée et son versement. Cette recette manuelle n'a pas été exécutée.
 
-**Réception des remises (M3-06)** : sur l'écran principal après connexion comme Propriétaire, le badge affiche le nombre de remises non confirmées et chaque ligne donne session, date et montant. Le bouton « Confirmer la réception » enlève la remise de la liste après enregistrement de l'horodatage, de l'identifiant du Propriétaire et de l'audit. Le Vendeur ne voit ni badge ni lignes.
+**Réception des versements (M3-06)** : sur l'écran principal après connexion comme Propriétaire, le badge affiche le nombre de versements non confirmés et chaque ligne donne session, date et montant. Le bouton « Confirmer la réception » enlève le versement de la liste après enregistrement de l'horodatage, de l'identifiant du Propriétaire et de l'audit. Le Vendeur ne voit ni badge ni lignes.
 
 ### Vérification manuelle de réception (M3-06)
 
-Clôturer une session avec une remise, puis se connecter comme Propriétaire : vérifier que le badge apparaît avec le bon nombre et que la ligne affiche le montant attendu. Confirmer la réception, vérifier que le badge/l'entrée disparaît et que l'identité, l'heure UTC et l'audit sont enregistrés. Se connecter comme Vendeur et confirmer que ces informations ne sont pas visibles. Cette recette manuelle n'a pas été exécutée.
+Clôturer une session avec un versement, puis se connecter comme Propriétaire : vérifier que le badge apparaît avec le bon nombre et que la ligne affiche le montant attendu. Confirmer la réception, vérifier que le badge/l'entrée disparaît et que l'identité, l'heure UTC et l'audit sont enregistrés. Se connecter comme Vendeur et confirmer que ces informations ne sont pas visibles. Cette recette manuelle n'a pas été exécutée.
 
-**Registre propriétaire des caisses (M3-07)** : le Propriétaire consulte les sessions ouvertes et clôturées, triées par date métier décroissante, avec filtres par dates et utilisateur d'ouverture et pagination de 25 lignes. Chaque ligne affiche le vendeur, l'état, le fond d'ouverture, les espèces attendues/comptées, l'écart et son motif, le fond laissé, la remise et son état de réception; une remise reçue indique aussi la date UTC et le Propriétaire confirmateur. Sans vendeur sélectionné, le filtre inclut tous les utilisateurs. L'écran et le cas d'usage exigent `ViewSalesHistory`; le Vendeur ne voit pas le panneau et est aussi refusé avant lecture du store.
+**Registre propriétaire des caisses (M3-07)** : le Propriétaire consulte les sessions ouvertes et clôturées, triées par date métier décroissante, avec filtres par dates et utilisateur d'ouverture et pagination de 25 lignes. Chaque ligne affiche le vendeur, l'état, le fond d'ouverture, les espèces attendues/comptées, l'écart et son motif, le fond laissé, le versement et son état de réception; un versement reçu indique aussi la date UTC et le Propriétaire confirmateur. Sans vendeur sélectionné, le filtre inclut tous les utilisateurs. L'écran et le cas d'usage exigent `ViewSalesHistory`; le Vendeur ne voit pas le panneau et est aussi refusé avant lecture du store.
 
 ### Vérification manuelle du registre M3-07
 
-Connecté comme Propriétaire, ouvrir « Caisses et remises » et vérifier que les sessions ouvertes et clôturées apparaissent par date décroissante. Filtrer par dates et vendeur, parcourir les pages, puis comparer une session avec écart à son bordereau. Vérifier qu'une remise non confirmée est marquée « En attente » et qu'une remise reçue indique la date UTC et le nom du Propriétaire. Se connecter comme Vendeur et confirmer que le registre n'est pas affiché. Cette recette manuelle Windows n'a pas été exécutée.
+Connecté comme Propriétaire, ouvrir « Caisses et versements » et vérifier que les sessions ouvertes et clôturées apparaissent par date décroissante. Filtrer par dates et vendeur, parcourir les pages, puis comparer une session avec écart à son bordereau. Vérifier qu'un versement non confirmé est marqué « En attente » et qu'un versement reçu indique la date UTC et le nom du Propriétaire. Se connecter comme Vendeur et confirmer que le registre n'est pas affiché. Cette recette manuelle Windows n'a pas été exécutée.
 
 **Annulation** : action Owner seulement, motif obligatoire et confirmation ; une vente déjà annulée est refusée. La remise en stock est journalisée ; un remboursement espèces écrit un mouvement négatif sur la session ouverte du jour.
 
 **Journal de caisse** : sous la caisse, le Vendeur consulte uniquement le journal de la session ouverte pour la date métier courante; il ne dispose d'aucun sélecteur de date ou d'accès aux sessions précédentes. Chaque ticket affiche son total, son statut, les espèces conservées et le cumul espèces; les paiements non-espèces sont détaillés par mode. Le résumé affiche les ventes validées/annulées, le fond d'ouverture, les totaux par mode, les mouvements signés et les espèces attendues. Le journal est actualisé après validation d'une vente et après annulation. Le journal propriétaire multi-sessions est prévu en M3-07.
 
-Le journal courant propose « Imprimer le récapitulatif du jour » sur le ticket thermique; après clôture, le bordereau de remise peut être imprimé depuis le même écran. Les deux utilisent les réglages ESC/POS et conservent un aperçu texte si l'imprimante n'est pas configurée; le Propriétaire peut alors ouvrir Paramètres imprimante.
+Le journal courant propose « Imprimer le récapitulatif du jour » sur le ticket thermique; après clôture, le bordereau de versement peut être imprimé depuis le même écran. Les deux utilisent les réglages ESC/POS et conservent un aperçu texte si l'imprimante n'est pas configurée; le Propriétaire peut alors ouvrir Paramètres imprimante.
 
 **Mouvements de caisse (M3-04)** : pendant une session ouverte, le Vendeur ou le Propriétaire saisit un montant strictement positif et un motif de 5 à 250 caractères, puis enregistre une dépense, un retrait ou un dépôt. Dépense et retrait sont persistés comme sorties négatives; dépôt comme entrée positive. Chaque mouvement et son audit sont écrits transactionnellement, puis le journal et les espèces attendues sont actualisés. Aucune opération n'est possible sur une session fermée.
 
@@ -184,7 +270,7 @@ Vendeur : **aucun sélecteur de date**, pas de bouton « Annuler ». Propriétai
 ## 5. Fiche produit (Propriétaire)
 
 1. **Identité** : nom, catégorie (détermine le référentiel de tailles), genre, description.
-2. **Prix** : prix de détail et prix de gros (obligatoires, fixés par le Propriétaire), prix d'achat (optionnel, jamais visible du vendeur). Le prix de gros s'applique à partir de trois unités de la même variante.
+2. **Prix** : prix de détail obligatoire, prix de gros facultatif et strictement inférieur au détail, prix d'achat facultatif et jamais visible du Vendeur. Le prix de gros s'applique dès trois unités du même produit, toutes couleurs et tailles confondues.
 3. **Image** : choix d'un fichier JPEG/PNG de 20 Mo maximum, aperçu avec recadrage carré centré ; l'image est convertie localement en JPEG carré 1024 × 1024 et en miniature 256 × 256, stockées sous `data/images/products` avec chemins relatifs.
 4. **Variantes** : tableau couleur × taille généré (cases à cocher des tailles du référentiel, choix des couleurs) ; stock initial à zéro ; seuil de réapprovisionnement par défaut depuis les paramètres boutique. Le stock évolue ensuite par mouvements dédiés.
 5. **Référencement** : à la validation, code produit par catégorie, SKU et code-barres EAN-13 interne sont générés puis affichés en lecture seule ; bouton « Prévisualiser l'étiquette » (V2).

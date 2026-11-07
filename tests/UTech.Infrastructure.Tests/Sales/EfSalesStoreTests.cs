@@ -433,27 +433,30 @@ public sealed class EfSalesStoreTests
     }
 
     [Fact]
-    public async Task Complete_BR14UsesWholesalePriceOnlyForThreeUnitsOfSameVariant()
+    public async Task Complete_BR14UsesWholesalePriceForThreeUnitsAcrossVariantsOfSameProduct()
     {
         await using var database = new SqliteTestDatabase();
         await database.InitializeAsync();
         var ownerId = await CreateOwnerAsync(database);
-        var variantId = await CreateVariantAsync(database, ownerId, stock: 5);
+        var variantIds = await CreateProductVariantsAsync(database, ownerId);
         await OpenSessionAsync(database, ownerId);
         await using var context = database.CreateContext();
         var handler = CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId));
         var command = new CompleteSaleCommand(
-            [new SaleCartLine(variantId, 3, 0, 0)],
+            variantIds.Select(id => new SaleCartLine(id, 1, 0, 0)).ToArray(),
             0,
             0,
             [new SalePayment(1, 60_000, 60_000, null)]);
 
         var result = await handler.ExecuteAsync(command, TestContext.Current.CancellationToken);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess.ShouldBeTrue(
+            result.IsSuccess ? null : $"{result.Error.Code}: {result.Error.Message}");
         result.Value.TotalAr.ShouldBe(60_000);
-        (await context.SaleLines.SingleAsync(TestContext.Current.CancellationToken))
-            .UnitPriceAr.ShouldBe(20_000);
+        var lines = await context.SaleLines.ToListAsync(TestContext.Current.CancellationToken);
+        lines.Count.ShouldBe(3);
+        lines.ShouldAllBe(line =>
+            line.UnitPriceAr == 20_000 && line.PriceTier == nameof(SalePriceTier.Wholesale));
     }
 
     [Fact]
@@ -741,6 +744,8 @@ public sealed class EfSalesStoreTests
 
         state.RequiresPreviousSessionClosure.ShouldBeTrue();
         state.IsOpenForBusinessDate.ShouldBeFalse();
+        state.OpenedAtUtc.ShouldBe(AtUtc.AddDays(-1));
+        state.OpeningFloatAr.ShouldBe(0);
         result.ShouldBe(CashSessionOpenOutcome.PreviousSessionRequiresClosure);
         (await context.CashSessions.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
     }
@@ -1424,6 +1429,48 @@ public sealed class EfSalesStoreTests
             TestContext.Current.CancellationToken);
         movement.ShouldBe(StockMovementSaveOutcome.Succeeded);
         return variantId;
+    }
+
+    private static async Task<long[]> CreateProductVariantsAsync(
+        SqliteTestDatabase database,
+        long actorId)
+    {
+        await using var context = database.CreateContext();
+        var saved = await new EfCatalogStore(context).CreateProductAsync(
+            new CreateProductCommand(
+                "T-shirt coton",
+                null,
+                1,
+                ProductGender.Unisex,
+                25_000,
+                12_000,
+                [
+                    new ProductVariantRequest(1, 3, null),
+                    new ProductVariantRequest(4, 4, null),
+                    new ProductVariantRequest(1, 4, null)
+                ],
+                WholesalePriceAr: 20_000),
+            actorId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        saved.Outcome.ShouldBe(CatalogSaveOutcome.Succeeded);
+        var variantIds = await context.ProductVariants
+            .OrderBy(variant => variant.ColorId)
+            .ThenBy(variant => variant.SizeId)
+            .Select(variant => variant.Id)
+            .ToArrayAsync(TestContext.Current.CancellationToken);
+        foreach (var variantId in variantIds)
+        {
+            var movement = await new EfInventoryStore(context).RecordMovementAsync(
+                new RecordStockMovementCommand(variantId, StockMovementType.Receipt, 5, 12_000, null),
+                actorId,
+                AtUtc,
+                BusinessDate,
+                TestContext.Current.CancellationToken);
+            movement.ShouldBe(StockMovementSaveOutcome.Succeeded);
+        }
+
+        return variantIds;
     }
 
     private static SaleRecord CreateCashSale(
