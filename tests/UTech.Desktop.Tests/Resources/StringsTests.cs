@@ -21,6 +21,7 @@ public sealed class StringsTests
         Assert.Equal("Gestion des référentiels", Strings.ReferenceDataTitle);
         Assert.Equal("Panier", Strings.PosCartTitle);
         Assert.Equal("Caisses et versements", Strings.NavCashSessions);
+        Assert.Equal("Tous", Strings.All);
         Assert.Equal("La caisse du {0} n'a pas été clôturée.", Strings.CashPreviousSessionWarning);
         Assert.Equal("Clôturer maintenant", Strings.CashCloseNow);
         Assert.Equal("Versements en attente", Strings.CashRemittancePendingTitle);
@@ -50,6 +51,7 @@ public sealed class StringsTests
                 Strings.Username,
                 Strings.SignIn,
                 Strings.SessionTitle,
+                Strings.All,
                 Strings.ShellCashOpenPrevious,
                 Strings.LockScreen,
                 Strings.OwnerRole,

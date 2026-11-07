@@ -111,6 +111,9 @@
   <data name="ConnectedAs" xml:space="preserve">
     <value>Connecté : {0} ({1})</value>
   </data>
+  <data name="All" xml:space="preserve">
+    <value>Tous</value>
+  </data>
   <data name="ShellCashClosed" xml:space="preserve">
     <value>Caisse fermée</value>
   </data>

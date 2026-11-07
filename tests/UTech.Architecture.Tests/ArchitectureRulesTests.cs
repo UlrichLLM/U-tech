@@ -212,6 +212,40 @@ public sealed class ArchitectureRulesTests
                     && element.Attribute("Margin")?.Value == "16,8,16,16");
     }
 
+    [Fact]
+    public void FiltersAndReferenceInputs_HaveVisibleLabelsAndAllDefaults()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var mainWindow = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "MainWindow.xaml"));
+        var visibleLabels = mainWindow.Descendants()
+            .Where(element => element.Name.LocalName == "TextBlock")
+            .Select(element => element.Attribute("Text")?.Value)
+            .ToArray();
+
+        Assert.Contains("{x:Static resources:Strings.HistoryTicketFilter}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.HistoryFromDate}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.HistoryToDate}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.HistorySeller}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.CatalogSearch}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.CatalogCategoryFilter}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.CatalogGenderFilter}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.CatalogColorFilter}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.CatalogSizeFilter}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.CancellationReason}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.RefundMethod}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.HexColor}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.SizeScale}", visibleLabels);
+        Assert.Contains("{x:Static resources:Strings.Order}", visibleLabels);
+
+        Assert.True(mainWindow.Descendants().Count(element =>
+            element.Name.LocalName == "ComboBox"
+            && element.Attribute("Style")?.Value == "{StaticResource AllFilterComboBoxStyle}") >= 4);
+    }
+
     private static bool IsColorAttribute(string name) =>
         name is "Background" or "Foreground" or "BorderBrush" or "Color" or "Fill" or "Stroke";
 

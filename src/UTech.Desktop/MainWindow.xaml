@@ -22,6 +22,17 @@
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         <shell:PageVisibilityConverter x:Key="PageVisibilityConverter" />
         <shell:SizeScaleNameConverter x:Key="SizeScaleNameConverter" />
+        <Style x:Key="AllFilterComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="IsEditable" Value="True" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="Text" Value="{x:Static resources:Strings.All}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedItem, RelativeSource={RelativeSource Self}}"
+                             Value="{x:Null}">
+                    <Setter Property="Text" Value="{x:Static resources:Strings.All}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="NavigationButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
@@ -516,26 +527,31 @@
                                 Margin="0,24,0,0">
                         <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Sales}">
                         <WrapPanel Margin="0,0,0,8">
-                            <TextBox Text="{Binding SalesOperations.TicketFilter, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="{x:Static resources:Strings.HistoryTicketFilter}"
-                                     MinWidth="180"
-                                     MinHeight="44"
-                                     Margin="0,0,8,8" />
-                            <DatePicker SelectedDate="{Binding SalesOperations.FromDate}"
-                                        ToolTip="{x:Static resources:Strings.HistoryFromDate}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8" />
-                            <DatePicker SelectedDate="{Binding SalesOperations.ToDate}"
-                                        ToolTip="{x:Static resources:Strings.HistoryToDate}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8" />
-                            <ComboBox ItemsSource="{Binding SalesOperations.Sellers}"
-                                      SelectedItem="{Binding SalesOperations.SelectedSeller}"
-                                      DisplayMemberPath="DisplayName"
-                                      ToolTip="{x:Static resources:Strings.HistorySeller}"
-                                      MinWidth="180"
-                                      MinHeight="44"
-                                      Margin="0,0,8,8" />
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.HistoryTicketFilter}" />
+                                <TextBox Text="{Binding SalesOperations.TicketFilter, UpdateSourceTrigger=PropertyChanged}"
+                                         MinWidth="180"
+                                         MinHeight="44" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.HistoryFromDate}" />
+                                <DatePicker SelectedDate="{Binding SalesOperations.FromDate}"
+                                            MinHeight="44" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.HistoryToDate}" />
+                                <DatePicker SelectedDate="{Binding SalesOperations.ToDate}"
+                                            MinHeight="44" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.HistorySeller}" />
+                                <ComboBox ItemsSource="{Binding SalesOperations.Sellers}"
+                                          SelectedItem="{Binding SalesOperations.SelectedSeller}"
+                                          DisplayMemberPath="DisplayName"
+                                          Style="{StaticResource AllFilterComboBoxStyle}"
+                                          MinWidth="180"
+                                          MinHeight="44" />
+                            </StackPanel>
                             <Button Content="{x:Static resources:Strings.HistoryRefresh}"
                                     Command="{Binding SalesOperations.LoadHistoryCommand}"
                                     MinHeight="44"
@@ -576,19 +592,21 @@
                                     Click="OnIssueSelectedInvoiceClick"
                                     MinHeight="44"
                                     Margin="0,0,8,8" />
-                            <TextBox Text="{Binding SalesOperations.CancellationReason, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="{x:Static resources:Strings.CancellationReason}"
-                                     MinWidth="240"
-                                     MinHeight="44"
-                                     Margin="0,0,8,8" />
-                            <ComboBox ItemsSource="{Binding SalesOperations.PaymentMethods}"
-                                      SelectedValue="{Binding SalesOperations.RefundPaymentMethodId}"
-                                      SelectedValuePath="Id"
-                                      DisplayMemberPath="Name"
-                                      ToolTip="{x:Static resources:Strings.RefundMethod}"
-                                      MinWidth="180"
-                                      MinHeight="44"
-                                      Margin="0,0,8,8" />
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.CancellationReason}" />
+                                <TextBox Text="{Binding SalesOperations.CancellationReason, UpdateSourceTrigger=PropertyChanged}"
+                                         MinWidth="240"
+                                         MinHeight="44" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.RefundMethod}" />
+                                <ComboBox ItemsSource="{Binding SalesOperations.PaymentMethods}"
+                                          SelectedValue="{Binding SalesOperations.RefundPaymentMethodId}"
+                                          SelectedValuePath="Id"
+                                          DisplayMemberPath="Name"
+                                          MinWidth="180"
+                                          MinHeight="44" />
+                            </StackPanel>
                             <Button Content="{x:Static resources:Strings.HistoryCancelSale}"
                                     Click="OnCancelSaleClick"
                                     IsEnabled="{Binding SalesOperations.CanCancelSale}"
@@ -637,22 +655,26 @@
                                     Margin="0,24,0,0">
                             <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=CashSessions}">
                             <WrapPanel Margin="0,0,0,8">
-                                <DatePicker SelectedDate="{Binding FromDate}"
-                                            ToolTip="{x:Static resources:Strings.HistoryFromDate}"
-                                            MinHeight="44"
-                                            Margin="0,0,8,8" />
-                                <DatePicker SelectedDate="{Binding ToDate}"
-                                            ToolTip="{x:Static resources:Strings.HistoryToDate}"
-                                            MinHeight="44"
-                                            Margin="0,0,8,8" />
-                                <ComboBox ItemsSource="{Binding Sellers}"
-                                          SelectedValue="{Binding SelectedSellerId}"
-                                          SelectedValuePath="Id"
-                                          DisplayMemberPath="DisplayName"
-                                          ToolTip="{x:Static resources:Strings.CashSessionHistorySellerFilter}"
-                                          MinWidth="180"
-                                          MinHeight="44"
-                                          Margin="0,0,8,8" />
+                                <StackPanel Margin="0,0,8,8">
+                                    <TextBlock Text="{x:Static resources:Strings.HistoryFromDate}" />
+                                    <DatePicker SelectedDate="{Binding FromDate}"
+                                                MinHeight="44" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,8,8">
+                                    <TextBlock Text="{x:Static resources:Strings.HistoryToDate}" />
+                                    <DatePicker SelectedDate="{Binding ToDate}"
+                                                MinHeight="44" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,8,8">
+                                    <TextBlock Text="{x:Static resources:Strings.CashSessionHistorySellerFilter}" />
+                                    <ComboBox ItemsSource="{Binding Sellers}"
+                                              SelectedValue="{Binding SelectedSellerId}"
+                                              SelectedValuePath="Id"
+                                              DisplayMemberPath="DisplayName"
+                                              Style="{StaticResource AllFilterComboBoxStyle}"
+                                              MinWidth="180"
+                                              MinHeight="44" />
+                                </StackPanel>
                                 <Button Content="{x:Static resources:Strings.CashSessionHistorySearch}"
                                         Command="{Binding LoadCommand}"
                                         MinHeight="44"
@@ -869,46 +891,58 @@
                                 DataContext="{Binding ProductList}"
                                 Margin="0,24,0,0">
                         <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Products}">
+                        <TextBlock Text="{x:Static resources:Strings.CatalogSearch}" />
                         <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="120"
                                  MinHeight="44"
+                                 MaxWidth="320"
                                  ToolTip="{x:Static resources:Strings.CatalogSearch}"
                                  Margin="0,0,0,8" />
                         <WrapPanel Margin="0,0,0,8">
-                            <ComboBox ItemsSource="{Binding Categories}"
-                                      SelectedItem="{Binding SelectedCategory}"
-                                      DisplayMemberPath="Name"
-                                      MinWidth="180"
-                                      MinHeight="44"
-                                      ToolTip="{x:Static resources:Strings.CatalogCategoryFilter}"
-                                      Margin="0,0,8,8" />
-                            <ComboBox SelectedValue="{Binding SelectedGender}"
-                                      SelectedValuePath="Tag"
-                                      MinWidth="140"
-                                      MinHeight="44"
-                                      ToolTip="{x:Static resources:Strings.CatalogGenderFilter}"
-                                      Margin="0,0,8,8">
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.CatalogCategoryFilter}" />
+                                <ComboBox ItemsSource="{Binding Categories}"
+                                          SelectedItem="{Binding SelectedCategory}"
+                                          DisplayMemberPath="Name"
+                                          Style="{StaticResource AllFilterComboBoxStyle}"
+                                          MinWidth="180"
+                                          MinHeight="44" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.CatalogGenderFilter}" />
+                                <ComboBox SelectedValue="{Binding SelectedGender}"
+                                          SelectedValuePath="Tag"
+                                          Style="{StaticResource AllFilterComboBoxStyle}"
+                                          MinWidth="140"
+                                          MinHeight="44">
+                                <ComboBoxItem Content="{x:Static resources:Strings.All}"
+                                              Tag="{x:Null}" />
                                 <ComboBoxItem Content="{x:Static resources:Strings.Men}"
                                               Tag="{x:Static catalog:ProductGender.Men}" />
                                 <ComboBoxItem Content="{x:Static resources:Strings.Women}"
                                               Tag="{x:Static catalog:ProductGender.Women}" />
                                 <ComboBoxItem Content="{x:Static resources:Strings.Unisex}"
                                               Tag="{x:Static catalog:ProductGender.Unisex}" />
-                            </ComboBox>
-                            <ComboBox ItemsSource="{Binding Colors}"
-                                      SelectedItem="{Binding SelectedColor}"
-                                      DisplayMemberPath="Name"
-                                      MinWidth="140"
-                                      MinHeight="44"
-                                      ToolTip="{x:Static resources:Strings.CatalogColorFilter}"
-                                      Margin="0,0,8,8" />
-                            <ComboBox ItemsSource="{Binding Sizes}"
-                                      SelectedItem="{Binding SelectedSize}"
-                                      DisplayMemberPath="Label"
-                                      MinWidth="120"
-                                      MinHeight="44"
-                                      ToolTip="{x:Static resources:Strings.CatalogSizeFilter}"
-                                      Margin="0,0,8,8" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.CatalogColorFilter}" />
+                                <ComboBox ItemsSource="{Binding Colors}"
+                                          SelectedItem="{Binding SelectedColor}"
+                                          DisplayMemberPath="Name"
+                                          Style="{StaticResource AllFilterComboBoxStyle}"
+                                          MinWidth="140"
+                                          MinHeight="44" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Text="{x:Static resources:Strings.CatalogSizeFilter}" />
+                                <ComboBox ItemsSource="{Binding Sizes}"
+                                          SelectedItem="{Binding SelectedSize}"
+                                          DisplayMemberPath="Label"
+                                          Style="{StaticResource AllFilterComboBoxStyle}"
+                                          MinWidth="120"
+                                          MinHeight="44" />
+                            </StackPanel>
                             <CheckBox Content="{x:Static resources:Strings.CatalogLowStockOnly}"
                                       IsChecked="{Binding LowStockOnly}"
                                       VerticalContentAlignment="Center"
@@ -1324,10 +1358,22 @@
                                         </DataGrid.Columns>
                                     </DataGrid>
                                     <WrapPanel Margin="0,8,0,0">
-                                        <TextBox Text="{Binding CategoryCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="3" Width="70" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding CategoryName, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Width="150" Margin="0,0,8,8" />
-                                        <ComboBox ItemsSource="{Binding SizeScales}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding CategorySizeScaleId}" Width="180" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding CategorySortOrder}" Width="55" Margin="0,0,8,8" />
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Code}" />
+                                            <TextBox Text="{Binding CategoryCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="3" Width="70" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Name}" />
+                                            <TextBox Text="{Binding CategoryName, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Width="150" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.SizeScale}" />
+                                            <ComboBox ItemsSource="{Binding SizeScales}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding CategorySizeScaleId}" Width="180" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Order}" />
+                                            <TextBox Text="{Binding CategorySortOrder}" Width="55" />
+                                        </StackPanel>
                                         <CheckBox Content="{x:Static resources:Strings.Active}" IsChecked="{Binding CategoryIsActive}" VerticalAlignment="Center" Margin="0,0,8,8" />
                                     </WrapPanel>
                                     <WrapPanel>
@@ -1366,10 +1412,22 @@
                                         </DataGrid.Columns>
                                     </DataGrid>
                                     <WrapPanel Margin="0,8,0,0">
-                                        <ComboBox ItemsSource="{Binding SizeScales}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding SizeSizeScaleId}" Width="180" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding SizeCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="8" Width="70" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding SizeLabel, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Width="120" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding SizeSortOrder}" Width="55" Margin="0,0,8,8" />
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.SizeScale}" />
+                                            <ComboBox ItemsSource="{Binding SizeScales}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding SizeSizeScaleId}" Width="180" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Code}" />
+                                            <TextBox Text="{Binding SizeCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="8" Width="70" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Label}" />
+                                            <TextBox Text="{Binding SizeLabel, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" Width="120" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Order}" />
+                                            <TextBox Text="{Binding SizeSortOrder}" Width="55" />
+                                        </StackPanel>
                                         <CheckBox Content="{x:Static resources:Strings.Active}" IsChecked="{Binding SizeIsActive}" VerticalAlignment="Center" Margin="0,0,8,8" />
                                     </WrapPanel>
                                     <WrapPanel>
@@ -1393,9 +1451,18 @@
                                         </DataGrid.Columns>
                                     </DataGrid>
                                     <WrapPanel Margin="0,8,0,0">
-                                        <TextBox Text="{Binding ColorCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="3" Width="70" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding ColorName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Width="150" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding ColorHex, UpdateSourceTrigger=PropertyChanged}" MaxLength="7" Width="90" Margin="0,0,8,8" />
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Code}" />
+                                            <TextBox Text="{Binding ColorCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="3" Width="70" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Name}" />
+                                            <TextBox Text="{Binding ColorName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Width="150" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.HexColor}" />
+                                            <TextBox Text="{Binding ColorHex, UpdateSourceTrigger=PropertyChanged}" MaxLength="7" Width="90" />
+                                        </StackPanel>
                                         <CheckBox Content="{x:Static resources:Strings.Active}" IsChecked="{Binding ColorIsActive}" VerticalAlignment="Center" Margin="0,0,8,8" />
                                     </WrapPanel>
                                     <WrapPanel>
@@ -1421,9 +1488,18 @@
                                         </DataGrid.Columns>
                                     </DataGrid>
                                     <WrapPanel Margin="0,8,0,0">
-                                        <TextBox Text="{Binding PaymentMethodCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Width="100" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding PaymentMethodName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Width="150" Margin="0,0,8,8" />
-                                        <TextBox Text="{Binding PaymentMethodSortOrder}" Width="55" Margin="0,0,8,8" />
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Code}" />
+                                            <TextBox Text="{Binding PaymentMethodCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="16" Width="100" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Name}" />
+                                            <TextBox Text="{Binding PaymentMethodName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Width="150" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,8">
+                                            <TextBlock Text="{x:Static resources:Strings.Order}" />
+                                            <TextBox Text="{Binding PaymentMethodSortOrder}" Width="55" />
+                                        </StackPanel>
                                         <CheckBox Content="{x:Static resources:Strings.Cash}" IsChecked="{Binding PaymentMethodIsCash}" VerticalAlignment="Center" Margin="0,0,8,8" />
                                         <CheckBox Content="{x:Static resources:Strings.ReferenceRequired}" IsChecked="{Binding PaymentMethodRequiresReference}" VerticalAlignment="Center" Margin="0,0,8,8" />
                                         <CheckBox Content="{x:Static resources:Strings.Active}" IsChecked="{Binding PaymentMethodIsActive}" VerticalAlignment="Center" Margin="0,0,8,8" />

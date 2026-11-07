@@ -75,6 +75,8 @@ public static class Strings
 
     public static string ConnectedAs => GetString(nameof(ConnectedAs));
 
+    public static string All => GetString(nameof(All));
+
     public static string ShellCashClosed => GetString(nameof(ShellCashClosed));
 
     public static string ShellCashOpen => GetString(nameof(ShellCashOpen));

@@ -145,7 +145,7 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | Symbole | Fichier / projet | Rôle | Tests | Statut |
 |---|---|---|---|---|
 | `Strings` | `UTech.Desktop/Resources` | Accès centralisé aux ressources UI françaises | `StringsTests` | ACTIF |
-| `App`, `MainWindow` | `UTech.Desktop` | Composition de l'hôte et fenêtre WPF, avec affichage/masquage du mot de passe à la connexion | `StringsTests`, démarrage manuel Windows | ACTIF |
+| `App`, `MainWindow`, `AllFilterComboBoxStyle` | `UTech.Desktop` | Composition de l'hôte et fenêtre WPF; filtres partagés avec valeur par défaut « Tous » et libellés accessibles | `StringsTests`, `ArchitectureRulesTests` | ACTIF |
 | `NavigationPage`, `NavigationItem` | `UTech.Desktop/Shell` | Identifiant et libellé d'une page de navigation du shell | `NavigationServiceTests` | ACTIF |
 | `NavigationService` | `UTech.Desktop/Shell` | Filtre les pages avec `IAuthorizationService` et choisit l'accueil selon les permissions; Journal du jour accessible au Vendeur et au Propriétaire | `NavigationServiceTests` | ACTIF |
 | `ShellViewModel` | `UTech.Desktop/Shell` | Menu par permission, accueil selon le rôle, identité affichée, état réel de session et alerte datée avec accès à la clôture | `NavigationServiceTests`, `SalesOperationsViewModelTests.InitializePreviousDaySession_ShowsAlertAndBlocksOpeningAndCheckout`, `ArchitectureRulesTests.Shell_ShowsPreviousSessionWarningAndCloseNowAction` | ACTIF |
