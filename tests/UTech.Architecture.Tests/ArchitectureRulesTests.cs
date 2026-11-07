@@ -194,6 +194,24 @@ public sealed class ArchitectureRulesTests
                     == "{Binding Cashier.OpenCashClosePanelCommand}");
     }
 
+    [Fact]
+    public void MainContent_IsTopAlignedWithSharedMaximumWidthAndMargins()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var mainWindow = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "MainWindow.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "StackPanel"),
+            element => element.Attribute("MaxWidth")?.Value == "1120"
+                    && element.Attribute("HorizontalAlignment")?.Value == "Left"
+                    && element.Attribute("VerticalAlignment")?.Value == "Top"
+                    && element.Attribute("Margin")?.Value == "16,8,16,16");
+    }
+
     private static bool IsColorAttribute(string name) =>
         name is "Background" or "Foreground" or "BorderBrush" or "Color" or "Fill" or "Stroke";
 

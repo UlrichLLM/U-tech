@@ -132,9 +132,10 @@
                         Grid.Row="1">
             <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel MaxWidth="1040"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
+            <StackPanel MaxWidth="1120"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="16,8,16,16">
                 <StackPanel Visibility="{Binding IsSetupRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <TextBlock Text="{x:Static resources:Strings.SetupTitle}"
                                FontSize="28"
