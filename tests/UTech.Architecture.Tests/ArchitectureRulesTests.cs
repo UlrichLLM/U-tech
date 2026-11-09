@@ -348,6 +348,49 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void SalesHistoryPage_IsMappedAndSeparatesHistoryFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var salesHistoryView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Sales",
+            "SalesHistoryView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "Sales",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "SalesHistoryView")));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Name.LocalName == "StackPanel"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "ConverterParameter=Sales",
+                    StringComparison.Ordinal) == true);
+        Assert.Contains(
+            salesHistoryView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding SalesOperations.Sales}");
+        Assert.Contains(
+            salesHistoryView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Content")?.Value
+                    == "{x:Static resources:Strings.HistoryCancelSale}"
+                && element.Attribute("Click")?.Value == "OnCancelSaleClick");
+        Assert.Contains(
+            salesHistoryView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Click")?.Value == "OnIssueSelectedInvoiceClick");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
@@ -441,8 +484,16 @@ public sealed class ArchitectureRulesTests
             "Features",
             "Catalog",
             "ProductsView.xaml"));
+        var salesHistoryView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Sales",
+            "SalesHistoryView.xaml"));
         var desktopElements = mainWindow.Descendants()
             .Concat(productsView.Descendants())
+            .Concat(salesHistoryView.Descendants())
             .ToArray();
         var visibleLabels = desktopElements
             .Where(element => element.Name.LocalName == "TextBlock")

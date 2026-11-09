@@ -186,7 +186,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OnIssueSelectedInvoiceClick(object sender, RoutedEventArgs e)
+    internal async Task IssueSelectedInvoiceAsync()
     {
         var operations = _viewModel.SalesOperations
             ?? throw new InvalidOperationException("Sales operations are not registered.");
@@ -219,7 +219,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnCancelSaleClick(object sender, RoutedEventArgs e)
+    internal void ConfirmSelectedSaleCancellation()
     {
         if (MessageBox.Show(
                 this,

@@ -52,7 +52,7 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Tableau de bord** | Owner | CA jour/semaine/mois/année, top produits, alertes stock, versements en attente | DSH-01…04 |
 | **Produits** | Owner (lecture : Vendeur) | Liste filtrable, fiche, variantes, image, SKU/code-barres | PRD-* |
 | **Stock** | Owner | Niveaux, mouvements, réception, ajustement, alertes | STK-* |
-| **Ventes (historique)** | Owner | Filtres date/ticket/vendeur, détail fondé sur les instantanés, **annulation** avec motif ; les factures restent prévues en M4 | VTE-05…07 |
+| **Ventes (historique)** | Owner | Page dédiée; filtres date/ticket/vendeur, détail fondé sur les instantanés, émission de facture, **annulation** avec motif | VTE-05…07 |
 | **Caisses et versements** | Owner | Sessions, écarts, confirmation de réception | BR-57 |
 | **Rapports** | Owner | Filtres, graphiques, export CSV | §7 de [[04-Regles-Metier]] |
 | **Utilisateurs** | Owner | Créer, désactiver, réinitialiser | AUTH-03 |
