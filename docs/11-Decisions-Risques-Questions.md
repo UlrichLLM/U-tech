@@ -48,6 +48,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | R-12 | WPF en « maintenance » (peu d'évolutions) | Faible | Faible | Architecture en couches : Domain/Application réutilisables si migration UI un jour |
 | R-13 | Mauvaise adoption par le personnel | Moyenne | Moyen | Écran caisse simple, raccourcis, formation de 1 h, manuel court |
 | R-14 | Propriétaire hors ligne qui oublie son mot de passe : accès à l'application bloqué | Faible | Élevé | À étudier avant mise en production : mécanisme de récupération local, sans réinitialisation distante |
+| R-15 | Défauts visuels ou d'accessibilité dans les pages M5-UX extraites non détectés par les tests automatisés | Moyenne | Moyen | Recette Windows finale à 1366 × 768, modes clair/sombre et échelles 100 %/125 %; validation du Propriétaire requise avant M5-03 |
 
 ## 3. Questions ouvertes (hypothèse par défaut → l'agent continue avec elle)
 

@@ -55,7 +55,7 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Ventes (historique)** | Owner | Page dédiée; filtres date/ticket/vendeur, détail fondé sur les instantanés, émission de facture, **annulation** avec motif | VTE-05…07 |
 | **Caisses et versements** | Owner | Page dédiée : sessions, écarts, filtres/pagination, versements en attente et confirmation de réception | BR-57 |
 | **Rapports** | Owner | Filtres, graphiques, export CSV | §7 de [[04-Regles-Metier]] |
-| **Utilisateurs** | Owner | Créer, désactiver, réinitialiser | AUTH-03 |
+| **Utilisateurs** | Owner | Page dédiée : création, changement de rôle, réinitialisation de mot de passe et désactivation | AUTH-03 |
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
 | **Paramètres** | Owner | Boutique, imprimante + test, sauvegarde/restauration, remise max vendeur | SYS-* |
 | **Journal d'audit** | Owner | Filtres date/utilisateur/action | SYS-02 |

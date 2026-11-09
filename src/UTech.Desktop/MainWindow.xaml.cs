@@ -84,12 +84,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnNewAccountPasswordChanged(object sender, RoutedEventArgs e) =>
-        _viewModel.NewUserPassword = NewAccountPassword.Password;
-
-    private void OnTemporaryPasswordChanged(object sender, RoutedEventArgs e) =>
-        _viewModel.TemporaryPassword = TemporaryPassword.Password;
-
     private void OnNewPasswordChanged(object sender, RoutedEventArgs e) =>
         _viewModel.NewPassword = NewPassword.Password;
 
@@ -265,18 +259,6 @@ public partial class MainWindow : Window
             && _viewModel.PasswordConfirmation.Length == 0)
         {
             SetupPasswordConfirmation.Clear();
-        }
-
-        if (e.PropertyName == nameof(MainWindowViewModel.NewUserPassword)
-            && _viewModel.NewUserPassword.Length == 0)
-        {
-            NewAccountPassword.Clear();
-        }
-
-        if (e.PropertyName == nameof(MainWindowViewModel.TemporaryPassword)
-            && _viewModel.TemporaryPassword.Length == 0)
-        {
-            TemporaryPassword.Clear();
         }
 
         if (e.PropertyName == nameof(MainWindowViewModel.NewPassword)

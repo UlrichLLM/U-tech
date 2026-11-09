@@ -478,6 +478,53 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void UsersPage_IsMappedAndSeparatesUserManagementFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var usersView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Identity",
+            "UsersView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "Users",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "UsersView")));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Name.LocalName == "StackPanel"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "ConverterParameter=Users",
+                    StringComparison.Ordinal) == true);
+        Assert.Contains(
+            usersView.Descendants().Where(element => element.Name.LocalName == "ListBox"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Users}");
+        Assert.Contains(
+            usersView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding CreateUserCommand}");
+        Assert.Contains(
+            usersView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding ChangeSelectedUserRoleCommand}");
+        Assert.Contains(
+            usersView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding ResetUserPasswordCommand}");
+        Assert.Contains(
+            usersView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding DeactivateUserCommand}");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
