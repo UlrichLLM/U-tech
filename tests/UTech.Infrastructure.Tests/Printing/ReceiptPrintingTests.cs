@@ -87,7 +87,7 @@ public sealed class ReceiptPrintingTests
         var document = CashReportDocumentBuilder.BuildRemittanceSlip(
             slip,
             new CashReportLabels(
-                "BORDEREAU DE REMISE",
+                "BORDEREAU DE VERSEMENT",
                 "RECAPITULATIF DE FIN DE JOURNEE",
                 "Date",
                 "Session",
@@ -98,7 +98,7 @@ public sealed class ReceiptPrintingTests
                 "Écart",
                 "Motif",
                 "Fond laissé",
-                "À remettre",
+                "Montant du versement",
                 "Tickets",
                 "Aucun ticket",
                 "Signature vendeur",

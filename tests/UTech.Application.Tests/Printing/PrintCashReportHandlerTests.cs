@@ -27,7 +27,7 @@ public sealed class PrintCashReportHandlerTests
         result.IsSuccess.ShouldBeTrue();
         printer.PrintCount.ShouldBe(1);
         printer.Document.ShouldNotBeNull();
-        TextPreviewRenderer.Render(printer.Document!).ShouldContain("BORDEREAU DE REMISE");
+        TextPreviewRenderer.Render(printer.Document!).ShouldContain("BORDEREAU DE VERSEMENT");
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class PrintCashReportHandlerTests
         110_000);
 
     private static CashReportLabels CreateLabels() => new(
-        "BORDEREAU DE REMISE",
+        "BORDEREAU DE VERSEMENT",
         "RECAPITULATIF DE FIN DE JOURNEE",
         "Date",
         "Session",
@@ -144,7 +144,7 @@ public sealed class PrintCashReportHandlerTests
         "Écart",
         "Motif",
         "Fond laissé",
-        "À remettre",
+        "Montant du versement",
         "Tickets",
         "Aucun ticket",
         "Signature vendeur",

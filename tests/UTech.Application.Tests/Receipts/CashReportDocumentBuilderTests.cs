@@ -96,7 +96,7 @@ public sealed class CashReportDocumentBuilderTests
     }
 
     private static CashReportLabels CreateLabels() => new(
-        "BORDEREAU DE REMISE",
+        "BORDEREAU DE VERSEMENT",
         "RECAPITULATIF DE FIN DE JOURNEE",
         "Date",
         "Session",
@@ -107,7 +107,7 @@ public sealed class CashReportDocumentBuilderTests
         "Écart",
         "Motif",
         "Fond laissé",
-        "À remettre",
+        "Montant du versement",
         "Tickets",
         "Aucun ticket",
         "Signature vendeur",

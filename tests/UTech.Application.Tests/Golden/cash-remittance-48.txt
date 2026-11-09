@@ -1,4 +1,4 @@
-              BORDEREAU DE REMISE
+             BORDEREAU DE VERSEMENT
 Date                                  05/11/2026
 Session                                       12
 Vendeur                                     Rivo
@@ -9,7 +9,7 @@ Espèces comptées                      111 000 Ar
 Écart                                  -1 000 Ar
 Motif : Écart constaté
 Fond laissé                            20 000 Ar
-À remettre                             91 000 Ar
+Montant du versement                   91 000 Ar
 ------------------------------------------------
 Tickets
 T-2026-000001
