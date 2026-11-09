@@ -198,17 +198,16 @@ public partial class MainWindow : Window
         await IssueInvoiceAsync(operations, sale.Id);
     }
 
-    private async void OnIssueJournalInvoiceClick(object sender, RoutedEventArgs e)
+    internal async Task IssueJournalInvoiceAsync(long saleId)
     {
-        if (sender is not FrameworkElement { DataContext: UTech.Domain.Cash.CashJournalSale sale }
-            || sale.SaleId <= 0)
+        if (saleId <= 0)
         {
             return;
         }
 
         var operations = _viewModel.SalesOperations
             ?? throw new InvalidOperationException("Sales operations are not registered.");
-        await IssueInvoiceAsync(operations, sale.SaleId);
+        await IssueInvoiceAsync(operations, saleId);
     }
 
     private async Task IssueInvoiceAsync(SalesOperationsViewModel operations, long saleId)

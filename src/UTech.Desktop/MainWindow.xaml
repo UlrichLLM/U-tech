@@ -6,6 +6,7 @@
         xmlns:identityViewModels="clr-namespace:UTech.Desktop.Features.Identity"
         xmlns:catalogViews="clr-namespace:UTech.Desktop.Features.Catalog"
         xmlns:inventoryViews="clr-namespace:UTech.Desktop.Features.Inventory"
+        xmlns:salesViews="clr-namespace:UTech.Desktop.Features.Sales"
         xmlns:shell="clr-namespace:UTech.Desktop.Shell"
         xmlns:resources="clr-namespace:UTech.Desktop.Resources"
         xmlns:features="clr-namespace:UTech.Desktop.Features.Sales"
@@ -304,156 +305,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
-                    <StackPanel Margin="0,24,0,0">
-                        <StackPanel Visibility="{Binding Shell.CurrentPage, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=CashJournal}"
-                                    Margin="0,16,0,0">
-                            <WrapPanel Margin="0,0,0,12">
-                                <Button Content="{x:Static resources:Strings.CashOpenTitle}"
-                                        Command="{Binding Shell.OpenCashierCommand}"
-                                        Visibility="{Binding Shell.CanOpenCashier, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,0" />
-                                <Button Content="{x:Static resources:Strings.CashCloseTitle}"
-                                        Command="{Binding Cashier.OpenCashClosePanelCommand}"
-                                        Visibility="{Binding SalesOperations.HasClosableCashSession, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        MinHeight="44" />
-                            </WrapPanel>
-                            <TextBlock Text="{x:Static resources:Strings.CashJournalNoSession}"
-                                       Visibility="{Binding SalesOperations.NoCashJournal, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                       Margin="0,4" />
-                            <StackPanel Visibility="{Binding SalesOperations.HasCashJournal, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <WrapPanel Margin="0,0,0,8">
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalCompletedCount}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.CompletedSalesCount}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,16,0" />
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalCancelledCount}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.CancelledSalesCount}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,0,0" />
-                                </WrapPanel>
-                                <WrapPanel Margin="0,0,0,8">
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalOpeningFloat}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.OpeningFloatAr, StringFormat={}{0:N0} Ar}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,16,0" />
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalSalesTotal}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.CompletedSalesTotalAr, StringFormat={}{0:N0} Ar}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,16,0" />
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalCashSales}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.CashSalesAr, StringFormat={}{0:N0} Ar}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,0,0" />
-                                </WrapPanel>
-                                <WrapPanel Margin="0,0,0,8">
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalOtherPayments}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.OtherPaymentsTotalAr, StringFormat={}{0:N0} Ar}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,0,0" />
-                                    <ItemsControl ItemsSource="{Binding SalesOperations.CashJournal.OtherPaymentsAr}"
-                                                  Margin="12,0">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Margin="4,0">
-                                                    <Run Text="{Binding Key}" />
-                                                    <Run Text=": " />
-                                                    <Run Text="{Binding Value, StringFormat={}{0:N0} Ar}" />
-                                                </TextBlock>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </WrapPanel>
-                                <WrapPanel Margin="0,0,0,8">
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalMovements}" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.CashMovementsAr, StringFormat={}{0:N0} Ar}"
-                                               Margin="4,0,16,0" />
-                                    <TextBlock Text="{x:Static resources:Strings.CashJournalExpected}"
-                                               FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding SalesOperations.CashJournal.ExpectedCashAr, StringFormat={}{0:N0} Ar}"
-                                               FontWeight="SemiBold"
-                                               Margin="4,0,0,0" />
-                                </WrapPanel>
-                                <Button Content="{x:Static resources:Strings.CashDailySummaryPrint}"
-                                        Command="{Binding SalesOperations.PrintCashDailySummaryCommand}"
-                                        MinHeight="44"
-                                        HorizontalAlignment="Left"
-                                        Margin="0,0,0,8" />
-                                <ItemsControl ItemsSource="{Binding SalesOperations.CashJournalSales}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
-                                                    BorderThickness="0,0,0,1"
-                                                    Padding="4"
-                                                    Margin="0,2">
-                                                <StackPanel>
-                                                    <WrapPanel>
-                                                        <TextBlock Text="{x:Static resources:Strings.CashJournalTicket}" />
-                                                        <TextBlock Text="{Binding TicketNumber}"
-                                                                   FontWeight="SemiBold"
-                                                                   Margin="4,0,12,0" />
-                                                        <TextBlock Text="{Binding CreatedAtUtc, StringFormat={}{0:yyyy-MM-dd HH:mm} UTC}"
-                                                                   Margin="0,0,12,0" />
-                                                        <TextBlock Text="{Binding TotalAr, StringFormat={}{0:N0} Ar}"
-                                                                   Margin="0,0,12,0" />
-                                                        <TextBlock>
-                                                            <TextBlock.Style>
-                                                                <Style TargetType="TextBlock">
-                                                                    <Setter Property="Text"
-                                                                            Value="{x:Static resources:Strings.CashJournalStatusCompleted}" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding IsCancelled}"
-                                                                                     Value="True">
-                                                                            <Setter Property="Text"
-                                                                                    Value="{x:Static resources:Strings.CashJournalStatusCancelled}" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </TextBlock.Style>
-                                                        </TextBlock>
-                                                        <Button Content="{x:Static resources:Strings.HistoryIssueInvoice}"
-                                                                Click="OnIssueJournalInvoiceClick"
-                                                                MinHeight="44"
-                                                                Margin="8,0,0,0" />
-                                                    </WrapPanel>
-                                                    <WrapPanel Margin="0,4,0,0">
-                                                        <TextBlock Text="{x:Static resources:Strings.CashJournalCashRetained}" />
-                                                        <TextBlock Text="{Binding CashSalesAr, StringFormat={}{0:N0} Ar}"
-                                                                   Margin="4,0,12,0" />
-                                                        <TextBlock Text="{x:Static resources:Strings.CashJournalCashCumulative}" />
-                                                        <TextBlock Text="{Binding CumulativeCashSalesAr, StringFormat={}{0:N0} Ar}"
-                                                                   FontWeight="SemiBold"
-                                                                   Margin="4,0,12,0" />
-                                                        <ItemsControl ItemsSource="{Binding OtherPaymentsAr}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <WrapPanel />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate>
-                                                                    <TextBlock Margin="4,0">
-                                                                        <Run Text="{Binding Key}" />
-                                                                        <Run Text=": " />
-                                                                        <Run Text="{Binding Value, StringFormat={}{0:N0} Ar}" />
-                                                                    </TextBlock>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                    </WrapPanel>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </StackPanel>
                     </StackPanel>
                     <StackPanel Visibility="{Binding SalesOperations.CanViewHistory, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 Margin="0,24,0,0">
@@ -1143,6 +994,14 @@
                 <ContentControl.Resources>
                     <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
                         <inventoryViews:StockView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+            <ContentControl Content="{Binding}"
+                            Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=CashJournal}">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
+                        <salesViews:CashJournalView />
                     </DataTemplate>
                 </ContentControl.Resources>
             </ContentControl>

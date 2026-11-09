@@ -308,6 +308,46 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void CashJournalPage_IsMappedAndSeparatesJournalFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var cashJournalView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Sales",
+            "CashJournalView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "CashJournal",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "CashJournalView")));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Name.LocalName == "StackPanel"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "ConverterParameter=CashJournal",
+                    StringComparison.Ordinal) == true);
+        Assert.Contains(
+            cashJournalView.Descendants().Where(element => element.Name.LocalName == "ItemsControl"),
+            element => element.Attribute("ItemsSource")?.Value
+                == "{Binding SalesOperations.CashJournalSales}");
+        Assert.Contains(
+            cashJournalView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding SalesOperations.PrintCashDailySummaryCommand}");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
@@ -316,18 +356,33 @@ public sealed class ArchitectureRulesTests
             "src",
             "UTech.Desktop",
             "MainWindow.xaml"));
+        var cashJournalView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Sales",
+            "CashJournalView.xaml"));
 
         var buttons = mainWindow.Descendants()
             .Where(element => element.Name.LocalName == "Button")
             .ToArray();
         Assert.Equal(
-            2,
+            1,
             buttons.Count(element => element.Attribute("Command")?.Value
                 == "{Binding Shell.OpenCashierCommand}"));
         Assert.Equal(
-            3,
+            2,
             buttons.Count(element => element.Attribute("Command")?.Value
                 == "{Binding Cashier.OpenCashClosePanelCommand}"));
+        Assert.Contains(
+            cashJournalView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding Shell.OpenCashierCommand}");
+        Assert.Contains(
+            cashJournalView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding Cashier.OpenCashClosePanelCommand}");
     }
 
     [Fact]
