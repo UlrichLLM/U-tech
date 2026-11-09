@@ -5,6 +5,7 @@
         xmlns:identity="clr-namespace:UTech.Domain.Identity;assembly=UTech.Domain"
         xmlns:identityViewModels="clr-namespace:UTech.Desktop.Features.Identity"
         xmlns:catalogViews="clr-namespace:UTech.Desktop.Features.Catalog"
+        xmlns:inventoryViews="clr-namespace:UTech.Desktop.Features.Inventory"
         xmlns:shell="clr-namespace:UTech.Desktop.Shell"
         xmlns:resources="clr-namespace:UTech.Desktop.Resources"
         xmlns:features="clr-namespace:UTech.Desktop.Features.Sales"
@@ -815,125 +816,6 @@
                                 Command="{Binding CompletePasswordChangeCommand}"
                                 MinHeight="48" />
                     </StackPanel>
-                    <StackPanel Visibility="{Binding CanManageInventory, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                DataContext="{Binding Inventory}"
-                                Margin="0,24,0,0">
-                        <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Stock}">
-                        <CheckBox Content="{x:Static resources:Strings.InventoryLowStockOnly}"
-                                  IsChecked="{Binding LowStockOnly}"
-                                  MinHeight="44"
-                                  VerticalContentAlignment="Center"
-                                  Margin="0,0,0,8" />
-                        <DataGrid ItemsSource="{Binding Variants}"
-                                  SelectedItem="{Binding SelectedVariant}"
-                                  AutoGenerateColumns="False"
-                                  CanUserAddRows="False"
-                                  IsReadOnly="True"
-                                  MinHeight="100"
-                                  MaxHeight="300">
-                            <DataGrid.RowStyle>
-                                <Style TargetType="DataGridRow">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsLowStock}" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource AppStatusTextBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </DataGrid.RowStyle>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryVariant}"
-                                                    Binding="{Binding ProductName}" Width="2*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryColor}"
-                                                    Binding="{Binding ColorName}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventorySize}"
-                                                    Binding="{Binding SizeLabel}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.Code}"
-                                                    Binding="{Binding Sku}" Width="2*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryQuantity}"
-                                                    Binding="{Binding QuantityOnHand}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryReorderLevel}"
-                                                    Binding="{Binding ReorderLevel}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <WrapPanel HorizontalAlignment="Center" Margin="0,8,0,16">
-                            <Button Content="{x:Static resources:Strings.InventoryPreviousPage}"
-                                    Command="{Binding PreviousPageCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,8,0" />
-                            <TextBlock Text="{Binding PageStatus}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                            <Button Content="{x:Static resources:Strings.InventoryNextPage}"
-                                    Command="{Binding NextPageCommand}"
-                                    MinHeight="44" />
-                        </WrapPanel>
-                        <TextBlock Text="{x:Static resources:Strings.InventoryMovementQuantity}" />
-                        <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"
-                                 MinHeight="44"
-                                 Margin="0,4,0,12" />
-                        <TextBlock Text="{x:Static resources:Strings.InventoryUnitCost}" />
-                        <TextBox Text="{Binding UnitCostAr, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
-                                 MinHeight="44"
-                                 Margin="0,4,0,12" />
-                        <TextBlock Text="{x:Static resources:Strings.InventoryReason}" />
-                        <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"
-                                 MaxLength="250"
-                                 MinHeight="44"
-                                 Margin="0,4,0,12" />
-                        <WrapPanel Margin="0,0,0,12">
-                            <Button Content="{x:Static resources:Strings.InventoryReceive}"
-                                    Command="{Binding ReceiveStockCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,8,8" />
-                            <Button Content="{x:Static resources:Strings.InventoryAdjust}"
-                                    Command="{Binding AdjustStockCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,8,8" />
-                        </WrapPanel>
-                        <controls:StatusMessage Message="{Binding SuccessMessage}"
-                                                Kind="{x:Static controls:StatusMessageKind.Success}"
-                                                Margin="0,0,0,8" />
-                        <controls:StatusMessage Message="{Binding ErrorMessage}"
-                                                Kind="{x:Static controls:StatusMessageKind.Error}"
-                                                Margin="0,0,0,8" />
-                        <TextBlock Text="{x:Static resources:Strings.InventoryHistory}"
-                                   FontWeight="SemiBold"
-                                   Margin="0,8,0,8" />
-                        <DataGrid ItemsSource="{Binding Movements}"
-                                  AutoGenerateColumns="False"
-                                  CanUserAddRows="False"
-                                  IsReadOnly="True"
-                                  MinHeight="80"
-                                  MaxHeight="240">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementDate}"
-                                                    Binding="{Binding BusinessDate, StringFormat=dd/MM/yyyy}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementType}"
-                                                    Binding="{Binding TypeLabel}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementDelta}"
-                                                    Binding="{Binding QuantityDelta}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementUnitCost}"
-                                                    Binding="{Binding UnitCostAr}" Width="*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementReason}"
-                                                    Binding="{Binding Reason}" Width="2*" />
-                                <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementUser}"
-                                                    Binding="{Binding Username}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <WrapPanel HorizontalAlignment="Center" Margin="0,8,0,0">
-                            <Button Content="{x:Static resources:Strings.InventoryPreviousPage}"
-                                    Command="{Binding PreviousHistoryPageCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,8,0" />
-                            <TextBlock Text="{Binding HistoryPageStatus}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                            <Button Content="{x:Static resources:Strings.InventoryNextPage}"
-                                    Command="{Binding NextHistoryPageCommand}"
-                                    MinHeight="44" />
-                        </WrapPanel>
-                        </StackPanel>
-                    </StackPanel>
                     <StackPanel Visibility="{Binding CanManageUsers, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 Margin="0,24,0,0">
                         <StackPanel Visibility="{Binding Shell.CurrentPage, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Users}">
@@ -1253,6 +1135,14 @@
                 <ContentControl.Resources>
                     <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
                         <catalogViews:ProductsView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+            <ContentControl Content="{Binding}"
+                            Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Stock}">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
+                        <inventoryViews:StockView />
                     </DataTemplate>
                 </ContentControl.Resources>
             </ContentControl>

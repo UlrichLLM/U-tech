@@ -16,7 +16,7 @@ flowchart TD
   S -->|Vendeur| C[Caisse]
   S -->|Vendeur| J[Journal du jour]
   S -->|Vendeur, lecture seule| P[Produits]
-  S -->|Vendeur, lecture seule| ST[Stock]
+  S -->|Propriétaire| ST[Stock]
   S -->|Propriétaire| D[Tableau de bord]
   D --> C
   D --> J
@@ -34,7 +34,7 @@ La fenêtre authentifiée comporte une barre latérale permanente (icônes Segoe
 
 | Navigation vendeur | Navigation propriétaire |
 |---|---|
-| Caisse · Journal du jour · Produits (lecture) · Stock (lecture) | Tableau de bord · Caisse · Ventes · Caisses et versements · Produits · Stock · Utilisateurs · Référentiels · Paramètres · Journal d'audit |
+| Caisse · Journal du jour · Produits (lecture) | Tableau de bord · Caisse · Ventes · Caisses et versements · Produits · Stock · Utilisateurs · Référentiels · Paramètres · Journal d'audit |
 
 Une fonction correspond à une page dédiée; seuls les cadres de listes défilent. À 1366×768, la page doit rester visible à 100 % et à 125 % d'échelle. Les formulaires secondaires utilisent des dialogues ou des volets. Les rapports et sauvegardes ne sont pas ajoutés au menu avant leurs jalons.
 
@@ -144,7 +144,7 @@ Le texte d'aide sous NIF et STAT précise qu'ils ne sont imprimés que lorsqu'il
 
 La règle des 8 caractères est visible avant la saisie et sa coche suit la validation; la confirmation signale en direct si les deux mots de passe sont identiques. « Créer le compte Propriétaire » reste désactivé tant que le formulaire est invalide. Les erreurs apparaissent sous les champs concernés et une raison près des actions. Précédent conserve les valeurs non secrètes et les mots de passe saisis; après une erreur serveur, seuls les mots de passe sont vidés. Entrée déclenche Créer quand le formulaire est valide.
 
-**Recette manuelle à effectuer — non exécutée** : sur une base de développement vierge, parcourir l'assistant avec Entrée et Tab, vérifier les erreurs et la conservation des valeurs avec Précédent, puis créer le Propriétaire et se connecter. Sur une base configurée, contrôler l'affichage/masquage du mot de passe, Verr. Maj, les messages d'identifiants invalides, de compte désactivé et de verrouillage. Répéter Connexion et les deux étapes de configuration en modes clair/sombre à 100 % et 125 % sur un écran 1366 × 768; confirmer centrage, focus, contraste, ordre clavier et absence de défilement. La validation visuelle du Propriétaire reste requise avant toute autre migration M5-UX.
+**Recette manuelle à effectuer — non exécutée** : sur une base de développement vierge, parcourir l'assistant avec Entrée et Tab, vérifier les erreurs et la conservation des valeurs avec Précédent, puis créer le Propriétaire et se connecter. Sur une base configurée, contrôler l'affichage/masquage du mot de passe, Verr. Maj, les messages d'identifiants invalides, de compte désactivé et de verrouillage. Répéter Connexion et les deux étapes de configuration en modes clair/sombre à 100 % et 125 % sur un écran 1366 × 768; confirmer centrage, focus, contraste, ordre clavier et absence de défilement. À la demande du Propriétaire, la revue visuelle globale est regroupée en fin de M5-UX; elle reste obligatoire avant M5-03.
 
 **Tableau de bord (M5-02)** : le Propriétaire voit le CA, le CA de la période précédente de même durée, l'écart en Ariary et en pourcentage, ainsi que le panier moyen. Les périodes jour/semaine/mois/année utilisent une date de référence; « Personnalisée » demande deux dates inclusives. Les mesures ne comptent que les ventes validées. Sans vente, l'écran affiche un message explicite; si le CA précédent est nul, le pourcentage indique « Non comparable ».
 
@@ -250,7 +250,11 @@ Le parcours contient **Identité** (nom, description, catégorie, genre), **Prix
 
 **Réalisation M5-UX — étape Produits** : la liste et la création sont maintenant une page dédiée; les filtres, pagination, détails/variantes et désactivation réutilisent `ProductListViewModel`, et la création réutilise `CatalogProductViewModel` et `CreateProductHandler`. Le parcours de création présente une étape à la fois. Les nouvelles variantes gardent un stock initial nul; les références générées sont affichées seulement après confirmation. La recette visuelle à 1366 × 768, à 100 %/125 % et en modes clair/sombre reste à effectuer par le Propriétaire avant une autre migration d'écran.
 
-**Recette manuelle M5-UX Produits (non exécutée)** : sur Windows, ouvrir Produits en modes clair et sombre à 1366 × 768, à 100 % puis 125 %. Comme Propriétaire, vérifier les filtres, la pagination, les variantes, les commandes de désactivation et l'ouverture/annulation du parcours; parcourir Identité → Prix → Image → Variantes dans les deux sens, confirmer le retrait d'image et le stock initial nul, puis créer un produit de test. Vérifier que les références générées apparaissent après succès, que « Créer un autre produit » réinitialise le formulaire et que « Voir la liste » rafraîchit le catalogue. En Vendeur, confirmer que la liste et les détails restent consultables sans prix d'achat ni commandes de création/désactivation. Consigner le résultat et les défauts avant validation du Propriétaire.
+**Recette manuelle M5-UX Produits (non exécutée)** : sur Windows, ouvrir Produits en modes clair et sombre à 1366 × 768, à 100 % puis 125 %. Comme Propriétaire, vérifier les filtres, la pagination, les variantes, les commandes de désactivation et l'ouverture/annulation du parcours; parcourir Identité → Prix → Image → Variantes dans les deux sens, confirmer le retrait d'image et le stock initial nul, puis créer un produit de test. Vérifier que les références générées apparaissent après succès, que « Créer un autre produit » réinitialise le formulaire et que « Voir la liste » rafraîchit le catalogue. En Vendeur, confirmer que la liste et les détails restent consultables sans prix d'achat ni commandes de création/désactivation. La recette visuelle fait partie de la revue globale M5-UX regroupée en fin de phase, avant M5-03.
+
+**Réalisation M5-UX — étape Stock** : l'inventaire et son historique sont maintenant dans `StockView`, une page distincte mappée par le shell. Elle réutilise `InventoryViewModel`, ses filtres, paginations, mouvements et protections Application; aucun calcul ni enregistrement métier n'a été ajouté. Le Stock est réservé au Propriétaire conformément à `ManageInventory` et à la règle §6; le Vendeur ne voit pas la navigation Stock.
+
+**Recette manuelle M5-UX Stock (non exécutée)** : sur Windows à 1366 × 768, vérifier Stock comme Propriétaire en modes clair/sombre et à 100 %/125 %. Filtrer le stock bas, sélectionner une variante, recevoir une quantité positive avec coût/motif, puis vérifier solde et historique; faire un ajustement signé avec motif et vérifier le résultat. Confirmer les paginations de l'inventaire et de l'historique, les erreurs de saisie et la mise à jour des messages. En Vendeur, vérifier que l'entrée Stock n'est pas proposée et que l'accès direct est refusé. La revue visuelle détaillée est regroupée en fin de M5-UX.
 
 **Historique des ventes (Propriétaire)** : filtres documentés par numéro de ticket, bornes de date métier et vendeur ; pagination ; détail des lignes et paiements à partir des instantanés conservés. Le Vendeur ne voit ni l'écran ni les commandes correspondantes ; la protection est aussi appliquée dans les handlers.
 

@@ -20,7 +20,7 @@ public sealed class NavigationService(
             "\uE9D2",
             Permission.ViewCurrentCashJournal),
         new(NavigationPage.Products, Strings.NavProducts, "\uE7F4", Permission.ViewCatalog),
-        new(NavigationPage.Stock, Strings.NavStock, "\uE8D1", Permission.ViewCatalog),
+        new(NavigationPage.Stock, Strings.NavStock, "\uE8D1", Permission.ManageInventory, Role.Owner),
         new(NavigationPage.Users, Strings.NavUsers, "\uE77B", Permission.ManageUsers),
         new(NavigationPage.ReferenceData, Strings.NavReferenceData, "\uE8B7", Permission.ManageReferenceData),
         new(NavigationPage.Settings, Strings.NavSettings, "\uE713", Permission.ManageShopSettings),

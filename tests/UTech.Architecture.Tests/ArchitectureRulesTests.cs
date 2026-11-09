@@ -273,6 +273,41 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void StockPage_IsMappedAndSeparatesInventoryFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var stockView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Inventory",
+            "StockView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                    && element.Attribute("Visibility")?.Value?.Contains("Stock", StringComparison.Ordinal)
+                        == true
+                    && element.Descendants().Any(descendant =>
+                        descendant.Name.LocalName == "DataTemplate"
+                        && descendant.Attribute("DataType")?.Value
+                            == "{x:Type identityViewModels:MainWindowViewModel}"
+                        && descendant.Descendants().Any(view =>
+                            view.Name.LocalName == "StockView")));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Attribute("DataContext")?.Value == "{Binding Inventory}");
+        Assert.Contains(
+            stockView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Inventory.Variants}");
+        Assert.Contains(
+            stockView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                    == "{Binding Inventory.ReceiveStockCommand}");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
