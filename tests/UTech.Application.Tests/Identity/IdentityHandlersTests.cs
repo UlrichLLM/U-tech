@@ -158,7 +158,7 @@ public sealed class IdentityHandlersTests
             TestContext.Current.CancellationToken);
 
         result.IsSuccess.ShouldBeFalse();
-        result.Error.Code.ShouldBe("Auth.InvalidCredentials");
+        result.Error.Code.ShouldBe("Auth.Inactive");
         store.SignInAttempts.ShouldBe([(user.Id, false)]);
     }
 
@@ -183,9 +183,12 @@ public sealed class IdentityHandlersTests
         }
 
         store.Users.Single().LockedUntilUtc.ShouldBe(NowUtc.AddMinutes(1));
-        (await handler.ExecuteAsync(
+        var result = await handler.ExecuteAsync(
             new SignInCommand("owner", "motdepasse"),
-            TestContext.Current.CancellationToken)).IsSuccess.ShouldBeFalse();
+            TestContext.Current.CancellationToken);
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Auth.Locked");
+        result.Error.Message.ShouldBe("1");
         store.SignInAttempts.Count.ShouldBe(6);
         store.SignInAttempts.ShouldAllBe(attempt => !attempt.Succeeded);
     }
@@ -232,6 +235,9 @@ public sealed class IdentityHandlersTests
 
         public Task<bool> HasUsersAsync(CancellationToken cancellationToken) =>
             Task.FromResult(_users.Count > 0);
+
+        public Task<string?> GetShopNameAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(ShopProfile?.ShopName);
 
         public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken) =>
             Task.FromResult(_users.SingleOrDefault(user =>

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using UTech.Desktop.Features.Identity;
@@ -26,6 +27,23 @@ public partial class MainWindow : Window
 
     public Task InitializeAsync(CancellationToken cancellationToken) =>
         _viewModel.InitializeAsync(cancellationToken);
+
+    private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdateCapsLockWarning();
+        Keyboard.Focus(_viewModel.IsSetupRequired ? SetupShopName : LoginUsername);
+    }
+
+    private void OnAuthenticationInputGotKeyboardFocus(object sender, RoutedEventArgs e) =>
+        UpdateCapsLockWarning();
+
+    private void OnAuthenticationKeyStateChanged(object sender, KeyEventArgs e) =>
+        UpdateCapsLockWarning();
+
+    private void UpdateCapsLockWarning() =>
+        CapsLockWarning.Visibility = Keyboard.IsKeyToggled(Key.CapsLock)
+            ? Visibility.Visible
+            : Visibility.Hidden;
 
     private void OnSetupPasswordChanged(object sender, RoutedEventArgs e) =>
         _viewModel.Password = SetupPassword.Password;
@@ -239,6 +257,14 @@ public partial class MainWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if ((e.PropertyName == nameof(MainWindowViewModel.IsSetupRequired)
+                && !_viewModel.IsSetupRequired)
+            || (e.PropertyName == nameof(MainWindowViewModel.IsAuthenticated)
+                && !_viewModel.IsAuthenticated))
+        {
+            Dispatcher.BeginInvoke(new Action(() => Keyboard.Focus(LoginUsername)));
+        }
+
         if (e.PropertyName == nameof(MainWindowViewModel.Password) && _viewModel.Password.Length == 0)
         {
             SetupPassword.Clear();

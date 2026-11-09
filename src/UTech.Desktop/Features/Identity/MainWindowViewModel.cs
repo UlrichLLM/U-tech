@@ -86,6 +86,9 @@ public sealed partial class MainWindowViewModel(
     private string _shopName = string.Empty;
 
     [ObservableProperty]
+    private int _setupStep = 1;
+
+    [ObservableProperty]
     private string _address = string.Empty;
 
     [ObservableProperty]
@@ -111,6 +114,12 @@ public sealed partial class MainWindowViewModel(
 
     [ObservableProperty]
     private string _errorMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _authenticationShopName = string.Empty;
+
+    [ObservableProperty]
+    private string _setupCompleteMessage = string.Empty;
 
     [ObservableProperty]
     private string _newUsername = string.Empty;
@@ -185,15 +194,66 @@ public sealed partial class MainWindowViewModel(
 
     public string SessionRole => userSession.Role == Role.Owner ? Strings.OwnerRole : Strings.SellerRole;
 
+    public bool PasswordHasMinimumLength => Password.Length >= 8;
+
+    public bool PasswordsMatch =>
+        PasswordConfirmation.Length > 0
+        && string.Equals(Password, PasswordConfirmation, StringComparison.Ordinal);
+
+    public string ShopNameError =>
+        string.IsNullOrWhiteSpace(ShopName) || ShopName.Trim().Length > 120
+            ? Strings.SetupShopNameError
+            : string.Empty;
+
+    public string UsernameError =>
+        !IsValidSetupUsername(Username)
+            ? Strings.SetupUsernameError
+            : string.Empty;
+
+    public string DisplayNameError =>
+        string.IsNullOrWhiteSpace(DisplayName) || DisplayName.Trim().Length > 80
+            ? Strings.SetupDisplayNameError
+            : string.Empty;
+
+    public string PasswordError =>
+        !PasswordHasMinimumLength
+            ? Strings.SetupPasswordError
+            : string.Empty;
+
+    public string PasswordConfirmationError =>
+        !PasswordsMatch
+            ? Strings.SetupPasswordConfirmationError
+            : string.Empty;
+
+    public string SetupActionReason =>
+        SetupStep == 1
+            ? ShopNameError
+            : ShopNameError.Length > 0
+                ? ShopNameError
+                : UsernameError.Length > 0
+                    ? UsernameError
+                    : DisplayNameError.Length > 0
+                        ? DisplayNameError
+                        : PasswordError.Length > 0
+                            ? PasswordError
+                            : PasswordConfirmationError.Length > 0
+                                ? PasswordConfirmationError
+                                : IsOwnerFormValid
+                                    ? string.Empty
+                                    : Strings.SetupValidationSummary;
+
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         IsSetupRequired = !await identityStore.HasUsersAsync(cancellationToken);
+        AuthenticationShopName = IsSetupRequired
+            ? string.Empty
+            : await identityStore.GetShopNameAsync(cancellationToken) ?? string.Empty;
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanCreateOwner))]
     private async Task CreateOwnerAsync()
     {
-        if (IsBusy)
+        if (IsBusy || !IsOwnerFormValid)
         {
             return;
         }
@@ -223,6 +283,8 @@ public sealed partial class MainWindowViewModel(
             }
 
             IsSetupRequired = false;
+            AuthenticationShopName = ShopName.Trim();
+            SetupCompleteMessage = Strings.AuthenticationSetupSuccess;
             Password = string.Empty;
             PasswordConfirmation = string.Empty;
             ErrorMessage = string.Empty;
@@ -231,6 +293,25 @@ public sealed partial class MainWindowViewModel(
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private void ContinueSetup()
+    {
+        if (string.IsNullOrWhiteSpace(ShopName) || ShopName.Trim().Length > 120)
+        {
+            return;
+        }
+
+        SetupStep = 2;
+        ErrorMessage = string.Empty;
+    }
+
+    [RelayCommand]
+    private void PreviousSetupStep()
+    {
+        SetupStep = 1;
+        ErrorMessage = string.Empty;
     }
 
     [RelayCommand]
@@ -251,10 +332,11 @@ public sealed partial class MainWindowViewModel(
             Password = string.Empty;
             if (!result.IsSuccess)
             {
-                ErrorMessage = result.Error.Message;
+                ErrorMessage = AuthenticationErrorMessageFormatter.Format(result.Error);
                 return;
             }
 
+            SetupCompleteMessage = string.Empty;
             userSession.SignIn(result.Value);
             IsAuthenticated = true;
             Shell?.OnSignedIn();
@@ -572,6 +654,7 @@ public sealed partial class MainWindowViewModel(
         Shell?.Clear();
         Password = string.Empty;
         ErrorMessage = string.Empty;
+        SetupCompleteMessage = string.Empty;
         Users.Clear();
         OnPropertyChanged(nameof(SessionDisplayName));
         OnPropertyChanged(nameof(SessionRole));
@@ -624,5 +707,76 @@ public sealed partial class MainWindowViewModel(
     }
 
     partial void OnIsSetupRequiredChanged(bool value) =>
+        OnIsSetupRequiredChangedCore();
+
+    partial void OnShopNameChanged(string value) => RefreshSetupValidation();
+
+    partial void OnUsernameChanged(string value) => RefreshSetupValidation();
+
+    partial void OnDisplayNameChanged(string value) => RefreshSetupValidation();
+
+    partial void OnPasswordChanged(string value)
+    {
+        RefreshSetupValidation();
+        OnPropertyChanged(nameof(PasswordHasMinimumLength));
+        OnPropertyChanged(nameof(PasswordsMatch));
+    }
+
+    partial void OnPasswordConfirmationChanged(string value)
+    {
+        RefreshSetupValidation();
+        OnPropertyChanged(nameof(PasswordsMatch));
+    }
+
+    partial void OnSetupStepChanged(int value)
+    {
+        OnPropertyChanged(nameof(SetupStepText));
+        OnPropertyChanged(nameof(IsSetupShopStep));
+        OnPropertyChanged(nameof(IsSetupOwnerStep));
+        RefreshSetupValidation();
+    }
+
+    public string SetupStepText =>
+        SetupStep == 1 ? Strings.SetupStepOneOfTwo : Strings.SetupStepTwoOfTwo;
+
+    public bool IsSetupShopStep => IsSetupRequired && SetupStep == 1;
+
+    public bool IsSetupOwnerStep => IsSetupRequired && SetupStep == 2;
+
+    private bool CanCreateOwner() => IsOwnerFormValid && !IsBusy;
+
+    private bool IsOwnerFormValid =>
+        IsSetupRequired
+        && SetupStep == 2
+        && ShopNameError.Length == 0
+        && UsernameError.Length == 0
+        && DisplayNameError.Length == 0
+        && PasswordHasMinimumLength
+        && PasswordsMatch;
+
+    private static bool IsValidSetupUsername(string value)
+    {
+        var username = value.Trim();
+        return username.Length is > 0 and <= 40
+            && !username.Any(char.IsWhiteSpace);
+    }
+
+    private void RefreshSetupValidation()
+    {
+        OnPropertyChanged(nameof(ShopNameError));
+        OnPropertyChanged(nameof(UsernameError));
+        OnPropertyChanged(nameof(DisplayNameError));
+        OnPropertyChanged(nameof(PasswordError));
+        OnPropertyChanged(nameof(PasswordConfirmationError));
+        OnPropertyChanged(nameof(SetupActionReason));
+        CreateOwnerCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnIsSetupRequiredChangedCore()
+    {
         OnPropertyChanged(nameof(IsLoginRequired));
+        OnPropertyChanged(nameof(IsSetupShopStep));
+        OnPropertyChanged(nameof(IsSetupOwnerStep));
+        RefreshSetupValidation();
+    }
 }

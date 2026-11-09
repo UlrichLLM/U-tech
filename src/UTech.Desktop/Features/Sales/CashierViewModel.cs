@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Features.Identity;
 using UTech.Desktop.Features.Catalog;
+using UTech.Desktop.Features.Identity;
 using UTech.Desktop.Resources;
 using UTech.Desktop.Shell;
 using UTech.Domain.Identity;
@@ -196,7 +197,7 @@ public sealed partial class CashierViewModel : ObservableObject
         DiscountOwnerPassword = string.Empty;
         if (!result.IsSuccess)
         {
-            DiscountAuthorizationMessage = result.Error.Message;
+            DiscountAuthorizationMessage = AuthenticationErrorMessageFormatter.Format(result.Error);
             return;
         }
 

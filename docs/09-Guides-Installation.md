@@ -163,6 +163,36 @@ Créer un `.gitignore` .NET (`dotnet new gitignore`) et y ajouter : `*.db`, `*.d
 - Contrôle d'intégrité : `PRAGMA integrity_check;` doit répondre `ok`.
 - Ne **jamais** modifier la base à la main pendant qu'une transaction est en cours.
 
+### Réinitialiser les données de test (développement seulement)
+
+Cette opération supprime les comptes, produits, ventes et réglages de la base, ainsi que ses sauvegardes et images associées. **Ne pas l'exécuter sur le poste d'une boutique ni sur des données à conserver.** Fermer U-tech, vérifier que le poste et le chemin sont ceux du test, puis exécuter dans PowerShell et saisir exactement `RESET-UTECH-TEST-DATA` à l'invite :
+
+```powershell
+$data = Join-Path $env:ProgramData 'U-tech\data'
+if (-not (Test-Path -LiteralPath $data -PathType Container)) {
+    throw "Dossier de données introuvable : $data"
+}
+$confirmation = Read-Host "Données jetables de développement uniquement. Tapez RESET-UTECH-TEST-DATA"
+if ($confirmation -cne 'RESET-UTECH-TEST-DATA') {
+    throw 'Réinitialisation annulée.'
+}
+foreach ($file in @('utech.db', 'utech.db-wal', 'utech.db-shm')) {
+    $path = Join-Path $data $file
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        Remove-Item -LiteralPath $path -Force
+    }
+}
+foreach ($directory in @('backups', 'images\products')) {
+    $path = Join-Path $data $directory
+    if (Test-Path -LiteralPath $path -PathType Container) {
+        Get-ChildItem -LiteralPath $path -File | Remove-Item -Force
+    }
+}
+```
+
+Au prochain lancement, les migrations recréent la base et l'assistant de première configuration apparaît. Seuls les fichiers directs de `backups` et `images\products` sont supprimés; les autres sous-dossiers ne sont pas parcourus.
+Cette procédure sert uniquement à préparer la recette manuelle d'authentification décrite dans [[05-Ecrans-et-UX]] §2.1; elle n'a pas été exécutée pendant cette tâche.
+
 ## 8. Construire l'installateur (poste de développement)
 
 ```powershell

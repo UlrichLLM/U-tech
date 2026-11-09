@@ -17,6 +17,20 @@ public static class Strings
 
     public static string UnexpectedError => GetString(nameof(UnexpectedError));
 
+    public static string AuthenticationInvalidCredentials => GetString(nameof(AuthenticationInvalidCredentials));
+
+    public static string AuthenticationInactiveAccount => GetString(nameof(AuthenticationInactiveAccount));
+
+    public static string AuthenticationLockedAccount => GetString(nameof(AuthenticationLockedAccount));
+
+    public static string AuthenticationCapsLock => GetString(nameof(AuthenticationCapsLock));
+
+    public static string AuthenticationSetupSuccess => GetString(nameof(AuthenticationSetupSuccess));
+
+    public static string AuthenticationRequiredField => GetString(nameof(AuthenticationRequiredField));
+
+    public static string AuthenticationCheckMark => GetString(nameof(AuthenticationCheckMark));
+
     public static string SetupTitle => GetString(nameof(SetupTitle));
 
     public static string ShopName => GetString(nameof(ShopName));
@@ -42,6 +56,57 @@ public static class Strings
     public static string ConfirmPassword => GetString(nameof(ConfirmPassword));
 
     public static string CreateOwner => GetString(nameof(CreateOwner));
+
+    public static string SetupWelcome => GetString(nameof(SetupWelcome));
+
+    public static string SetupStepOneOfTwo => GetString(nameof(SetupStepOneOfTwo));
+
+    public static string SetupStepTwoOfTwo => GetString(nameof(SetupStepTwoOfTwo));
+
+    public static string SetupShopSection => GetString(nameof(SetupShopSection));
+
+    public static string SetupOwnerSection => GetString(nameof(SetupOwnerSection));
+
+    public static string SetupShopNameRequiredLabel => GetString(nameof(SetupShopNameRequiredLabel));
+
+    public static string SetupOwnerUsernameLabel => GetString(nameof(SetupOwnerUsernameLabel));
+
+    public static string SetupOwnerDisplayNameLabel => GetString(nameof(SetupOwnerDisplayNameLabel));
+
+    public static string SetupPasswordRequiredLabel => GetString(nameof(SetupPasswordRequiredLabel));
+
+    public static string SetupPasswordConfirmationRequiredLabel =>
+        GetString(nameof(SetupPasswordConfirmationRequiredLabel));
+
+    public static string SetupOptionalNif => GetString(nameof(SetupOptionalNif));
+
+    public static string SetupOptionalStat => GetString(nameof(SetupOptionalStat));
+
+    public static string SetupOptionalTaxIdHint => GetString(nameof(SetupOptionalTaxIdHint));
+
+    public static string SetupUsernameHint => GetString(nameof(SetupUsernameHint));
+
+    public static string SetupPasswordMinimum => GetString(nameof(SetupPasswordMinimum));
+
+    public static string SetupPasswordsMatch => GetString(nameof(SetupPasswordsMatch));
+
+    public static string SetupPasswordsDoNotMatch => GetString(nameof(SetupPasswordsDoNotMatch));
+
+    public static string SetupNext => GetString(nameof(SetupNext));
+
+    public static string SetupPrevious => GetString(nameof(SetupPrevious));
+
+    public static string SetupShopNameError => GetString(nameof(SetupShopNameError));
+
+    public static string SetupUsernameError => GetString(nameof(SetupUsernameError));
+
+    public static string SetupDisplayNameError => GetString(nameof(SetupDisplayNameError));
+
+    public static string SetupPasswordError => GetString(nameof(SetupPasswordError));
+
+    public static string SetupPasswordConfirmationError => GetString(nameof(SetupPasswordConfirmationError));
+
+    public static string SetupValidationSummary => GetString(nameof(SetupValidationSummary));
 
     public static string LoginTitle => GetString(nameof(LoginTitle));
 

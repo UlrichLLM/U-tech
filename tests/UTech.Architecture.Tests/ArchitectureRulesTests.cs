@@ -155,6 +155,58 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void AuthenticationScreens_UseSharedCenteredAuthCardAndNoFormScrolling()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var cardStyles = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Resources",
+            "Styles",
+            "AuthCard.xaml"));
+        var card = mainWindow.Descendants()
+            .Single(element => element.Name.LocalName == "AuthCard");
+        var styleValues = cardStyles.Descendants()
+            .Attributes()
+            .Select(attribute => attribute.Value)
+            .ToArray();
+
+        Assert.Equal("{Binding AuthenticationShopName}", card.Attribute("ShopName")?.Value);
+        Assert.DoesNotContain(
+            card.Descendants(),
+            element => element.Name.LocalName == "ScrollViewer");
+        Assert.Contains(
+            card.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding SignInCommand}"
+                && element.Attribute("IsDefault")?.Value == "True");
+        Assert.Contains(
+            card.Descendants().Where(element => element.Name.LocalName == "TextBox"),
+            element => element.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))
+                ?.Value == "LoginUsername"
+                && element.Attribute("GotKeyboardFocus")?.Value
+                    == "OnAuthenticationInputGotKeyboardFocus");
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "Style"),
+            element => element.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml"))
+                    ?.Value == "SetupNextDefaultButtonStyle"
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "Setter"
+                    && descendant.Attribute("Property")?.Value == "IsDefault"
+                    && descendant.Attribute("Value")?.Value == "True"));
+        Assert.Contains(
+            card.Descendants().Where(element => element.Name.LocalName == "PasswordBox"),
+            element => element.Attribute("PasswordChanged")?.Value == "OnSetupPasswordChanged");
+        Assert.Contains("420", styleValues);
+        Assert.Contains("320", styleValues);
+        Assert.Contains("{DynamicResource AppSurfaceBrush}", styleValues);
+        Assert.Contains("{DynamicResource AppTextBrush}", styleValues);
+        Assert.DoesNotContain(styleValues, value =>
+            Regex.IsMatch(value, @"#[0-9A-Fa-f]{6}\b", RegexOptions.CultureInvariant)
+            || NamedColors.Contains(value));
+    }
+
+    [Fact]
     public void CashierPage_IsMappedAndContainsSaleEntryAndCheckout()
     {
         var sourceRoot = FindRepositoryRoot();

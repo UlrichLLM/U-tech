@@ -13,6 +13,18 @@ public sealed class StringsTests
         Assert.StartsWith("Une erreur inattendue s'est produite.", Strings.UnexpectedError);
         Assert.Equal("Première configuration", Strings.SetupTitle);
         Assert.Equal("Connexion", Strings.LoginTitle);
+        Assert.Equal("Identifiant ou mot de passe incorrect.", Strings.AuthenticationInvalidCredentials);
+        Assert.Equal("Compte verrouillé. Réessayez dans {0} min.", Strings.AuthenticationLockedAccount);
+        Assert.Equal("Connexion impossible. Contactez le Propriétaire.", Strings.AuthenticationInactiveAccount);
+        Assert.Equal("Compte créé. Connectez-vous.", Strings.AuthenticationSetupSuccess);
+        Assert.Equal("Étape 1 sur 2", Strings.SetupStepOneOfTwo);
+        Assert.Equal("Étape 2 sur 2", Strings.SetupStepTwoOfTwo);
+        Assert.Equal("8 caractères minimum", Strings.SetupPasswordMinimum);
+        Assert.Equal("Les mots de passe sont identiques", Strings.SetupPasswordsMatch);
+        Assert.Equal("* champ obligatoire", Strings.AuthenticationRequiredField);
+        Assert.Equal(
+            "Bienvenue. Ces informations apparaîtront sur vos tickets et factures. Vous pourrez les modifier plus tard dans Paramètres.",
+            Strings.SetupWelcome);
         Assert.Equal("Afficher le mot de passe", Strings.ShowPassword);
         Assert.Equal("Masquer le mot de passe", Strings.HidePassword);
         Assert.Equal("Créer le compte Propriétaire", Strings.CreateOwner);
@@ -38,6 +50,37 @@ public sealed class StringsTests
             new[]
             {
                 Strings.ShopName,
+                Strings.AuthenticationCapsLock,
+                Strings.AuthenticationCheckMark,
+                Strings.AuthenticationInvalidCredentials,
+                Strings.AuthenticationInactiveAccount,
+                Strings.AuthenticationLockedAccount,
+                Strings.AuthenticationRequiredField,
+                Strings.AuthenticationSetupSuccess,
+                Strings.SetupWelcome,
+                Strings.SetupStepOneOfTwo,
+                Strings.SetupStepTwoOfTwo,
+                Strings.SetupShopSection,
+                Strings.SetupOwnerSection,
+                Strings.SetupShopNameRequiredLabel,
+                Strings.SetupOwnerUsernameLabel,
+                Strings.SetupOwnerDisplayNameLabel,
+                Strings.SetupPasswordRequiredLabel,
+                Strings.SetupPasswordConfirmationRequiredLabel,
+                Strings.SetupOptionalNif,
+                Strings.SetupOptionalStat,
+                Strings.SetupOptionalTaxIdHint,
+                Strings.SetupUsernameHint,
+                Strings.SetupPasswordMinimum,
+                Strings.SetupPasswordsMatch,
+                Strings.SetupNext,
+                Strings.SetupPrevious,
+                Strings.SetupShopNameError,
+                Strings.SetupUsernameError,
+                Strings.SetupDisplayNameError,
+                Strings.SetupPasswordError,
+                Strings.SetupPasswordConfirmationError,
+                Strings.SetupValidationSummary,
                 Strings.ShopAddress,
                 Strings.ShopPhone,
                 Strings.ShopNif,

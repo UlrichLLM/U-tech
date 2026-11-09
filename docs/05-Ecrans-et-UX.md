@@ -42,7 +42,7 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 
 | Écran | Rôle | Contenu clé | Règles liées |
 |---|---|---|---|
-| **Assistant 1ʳᵉ exécution** | — | Infos boutique, NIF/STAT, création du Propriétaire, test imprimante (facultatif) | AUTH-01 |
+| **Assistant 1ʳᵉ exécution** | — | Deux étapes : informations boutique, puis création du compte Propriétaire | AUTH-01 |
 | **Connexion** | tous | Nom d'utilisateur, mot de passe avec affichage/masquage, message de verrouillage | BR-62 |
 | **Caisse (POS)** | tous | Recherche/scan, grille produits, panier, remise, paiement | BR-01…13 |
 | **Ouverture de caisse** | tous | Fond de caisse | BR-50 |
@@ -59,6 +59,92 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
 | **Paramètres** | Owner | Boutique, imprimante + test, sauvegarde/restauration, remise max vendeur | SYS-* |
 | **Journal d'audit** | Owner | Filtres date/utilisateur/action | SYS-02 |
+
+## 2.1 Écrans d'authentification — wireframes
+
+`AuthCard` est centré horizontalement et verticalement, d'une largeur de 420 px (réduite si nécessaire, minimum 320 px), avec une marge de 24 px. Les champs remplissent la carte; le nom U-tech reste visible en haut, suivi du nom de la boutique après la première configuration. Toutes les chaînes sont dans `Strings.resx` et les surfaces/texte utilisent les brosses du thème.
+
+**Connexion** :
+
+```text
+┌──────────────────────────────────────────┐
+│                 U-tech                   │
+│              Boutique U                  │
+│                                          │
+│ Connexion                                │
+│ Nom d'utilisateur                       │
+│ [____________________________________]   │
+│ Mot de passe                             │
+│ [••••••••••••••••••••••••] [œil]        │
+│ Verr. Maj activé                         │
+│ [             Se connecter             ] │
+│ ┌ message d'erreur (zone réservée) ─────┐│
+│ └───────────────────────────────────────┘│
+└──────────────────────────────────────────┘
+```
+
+Le focus initial est sur Nom d'utilisateur; Entrée déclenche « Se connecter » et Tab suit l'ordre des champs, du bouton œil puis de l'action principale. Le bouton œil occupe sa propre colonne, sans recouvrir le texte. Les erreurs restent sous le bouton dans une zone réservée : identifiants invalides (« Identifiant ou mot de passe incorrect. »), verrouillage avec durée, ou message neutre pour un compte désactivé. L'avertissement Verr. Maj n'est visible que lorsque la touche est active.
+
+**Première configuration — étape 1 sur 2** :
+
+```text
+┌──────────────────────────────────────────┐
+│                 U-tech                   │
+│                                          │
+│ Étape 1 sur 2                            │
+│ Première configuration                  │
+│ Bienvenue. Ces informations apparaîtront │
+│ sur vos tickets et factures. Vous pourrez│
+│ les modifier plus tard dans Paramètres.  │
+│ La boutique                              │
+│ Nom de la boutique *                     │
+│ [____________________________________]   │
+│ Adresse                                  │
+│ [____________________________________]   │
+│ Téléphone                                │
+│ [____________________________________]   │
+│ NIF (facultatif)                         │
+│ [____________________________________]   │
+│ Imprimés si renseignés.                  │
+│ STAT (facultatif)                        │
+│ [____________________________________]   │
+│ Imprimés si renseignés.                  │
+│ * champ obligatoire                      │
+│ [                 Suivant              ] │
+└──────────────────────────────────────────┘
+```
+
+Le texte d'aide sous NIF et STAT précise qu'ils ne sont imprimés que lorsqu'ils sont renseignés. Le focus initial va sur Nom de la boutique; Entrée passe à l'étape 2 lorsque la boutique est valide. Une erreur de validation apparaît sous son champ et près du bouton. La carte doit tenir sans défilement à 1366 × 768, à 100 % et 125 %; ce critère reste à vérifier visuellement.
+
+**Première configuration — étape 2 sur 2** :
+
+```text
+┌──────────────────────────────────────────┐
+│                 U-tech                   │
+│                                          │
+│ Étape 2 sur 2                            │
+│ Votre compte Propriétaire                │
+│ Identifiant *                            │
+│ [____________________________________]   │
+│ Sert à vous connecter, ex. G-01,         │
+│ sans espaces.                            │
+│ Nom affiché *                            │
+│ [____________________________________]   │
+│ Mot de passe *                           │
+│ [____________________________________]   │
+│ □ 8 caractères minimum                   │
+│ Confirmer le mot de passe *              │
+│ [____________________________________]   │
+│ ✓ Les mots de passe sont identiques      │
+│ * champ obligatoire                      │
+│ raison de validation près des boutons    │
+│ [Précédent] [Créer le compte Propriétaire]│
+└──────────────────────────────────────────┘
+```
+
+La règle des 8 caractères est visible avant la saisie et sa coche suit la validation; la confirmation signale en direct si les deux mots de passe sont identiques. « Créer le compte Propriétaire » reste désactivé tant que le formulaire est invalide. Les erreurs apparaissent sous les champs concernés et une raison près des actions. Précédent conserve les valeurs non secrètes et les mots de passe saisis; après une erreur serveur, seuls les mots de passe sont vidés. Entrée déclenche Créer quand le formulaire est valide.
+
+**Recette manuelle à effectuer — non exécutée** : sur une base de développement vierge, parcourir l'assistant avec Entrée et Tab, vérifier les erreurs et la conservation des valeurs avec Précédent, puis créer le Propriétaire et se connecter. Sur une base configurée, contrôler l'affichage/masquage du mot de passe, Verr. Maj, les messages d'identifiants invalides, de compte désactivé et de verrouillage. Répéter Connexion et les deux étapes de configuration en modes clair/sombre à 100 % et 125 % sur un écran 1366 × 768; confirmer centrage, focus, contraste, ordre clavier et absence de défilement. La validation visuelle du Propriétaire reste requise avant toute autre migration M5-UX.
 
 **Tableau de bord (M5-02)** : le Propriétaire voit le CA, le CA de la période précédente de même durée, l'écart en Ariary et en pourcentage, ainsi que le panier moyen. Les périodes jour/semaine/mois/année utilisent une date de référence; « Personnalisée » demande deux dates inclusives. Les mesures ne comptent que les ventes validées. Sans vente, l'écran affiche un message explicite; si le CA précédent est nul, le pourcentage indique « Non comparable ».
 

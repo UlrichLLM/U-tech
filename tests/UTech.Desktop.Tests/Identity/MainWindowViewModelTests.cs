@@ -29,8 +29,10 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.IsSetupRequired);
         Assert.False(viewModel.IsLoginRequired);
+        Assert.Empty(viewModel.AuthenticationShopName);
 
         viewModel.ShopName = "Boutique U";
+        viewModel.ContinueSetupCommand.Execute(null);
         viewModel.Username = "owner";
         viewModel.DisplayName = "Propriétaire";
         viewModel.Password = "motdepasse";
@@ -39,9 +41,71 @@ public sealed class MainWindowViewModelTests
 
         Assert.False(viewModel.IsSetupRequired);
         Assert.True(viewModel.IsLoginRequired);
+        Assert.Equal("Boutique U", viewModel.AuthenticationShopName);
         Assert.Empty(viewModel.Password);
         Assert.Empty(viewModel.PasswordConfirmation);
         Assert.Single(store.Users);
+    }
+
+    [Fact]
+    public async Task SetupWizard_NavigatesAndPreservesShopValues()
+    {
+        var viewModel = CreateViewModel(new MemoryIdentityStore());
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        viewModel.ContinueSetupCommand.Execute(null);
+        Assert.Equal(1, viewModel.SetupStep);
+        Assert.NotEmpty(viewModel.ShopNameError);
+
+        viewModel.ShopName = "Boutique U";
+        viewModel.Address = "Antananarivo";
+        viewModel.ContinueSetupCommand.Execute(null);
+
+        Assert.Equal(2, viewModel.SetupStep);
+        Assert.Equal("Boutique U", viewModel.ShopName);
+        Assert.Equal("Antananarivo", viewModel.Address);
+        viewModel.Username = "owner";
+        viewModel.Password = "motdepasse";
+        viewModel.PasswordConfirmation = "motdepasse";
+
+        viewModel.PreviousSetupStepCommand.Execute(null);
+
+        Assert.Equal(1, viewModel.SetupStep);
+        Assert.Equal("Boutique U", viewModel.ShopName);
+        Assert.Equal("Antananarivo", viewModel.Address);
+        Assert.Equal("owner", viewModel.Username);
+        Assert.Equal("motdepasse", viewModel.Password);
+        Assert.Equal("motdepasse", viewModel.PasswordConfirmation);
+    }
+
+    [Fact]
+    public async Task CreateOwnerCommand_RequiresValidRequiredFieldsAndMatchingPassword()
+    {
+        var viewModel = CreateViewModel(new MemoryIdentityStore());
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.ShopName = "Boutique U";
+        viewModel.ContinueSetupCommand.Execute(null);
+
+        Assert.False(viewModel.CreateOwnerCommand.CanExecute(null));
+        viewModel.Username = "owner";
+        viewModel.DisplayName = "Propriétaire";
+        viewModel.Password = "1234567";
+        viewModel.PasswordConfirmation = "1234567";
+        Assert.False(viewModel.CreateOwnerCommand.CanExecute(null));
+
+        viewModel.Username = "owner with spaces";
+        viewModel.Password = "12345678";
+        viewModel.PasswordConfirmation = "12345678";
+        Assert.False(viewModel.CreateOwnerCommand.CanExecute(null));
+
+        viewModel.Username = "owner";
+        viewModel.Password = "12345678";
+        viewModel.PasswordConfirmation = "different";
+        Assert.False(viewModel.CreateOwnerCommand.CanExecute(null));
+        viewModel.PasswordConfirmation = "12345678";
+        Assert.True(viewModel.CreateOwnerCommand.CanExecute(null));
+        Assert.True(viewModel.PasswordHasMinimumLength);
+        Assert.True(viewModel.PasswordsMatch);
     }
 
     [Fact]
@@ -133,8 +197,85 @@ public sealed class MainWindowViewModelTests
         await viewModel.SignInCommand.ExecuteAsync(null);
 
         Assert.False(viewModel.IsAuthenticated);
-        Assert.Equal("Nom d'utilisateur ou mot de passe incorrect.", viewModel.ErrorMessage);
+        Assert.Equal("Identifiant ou mot de passe incorrect.", viewModel.ErrorMessage);
         Assert.Empty(viewModel.Password);
+    }
+
+    [Fact]
+    public async Task SignIn_WithUnknownUsername_ShowsSameGenericCredentialMessage()
+    {
+        var viewModel = CreateViewModel(new MemoryIdentityStore());
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.Username = "absent";
+        viewModel.Password = "motdepasse";
+
+        await viewModel.SignInCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.IsAuthenticated);
+        Assert.Equal("Identifiant ou mot de passe incorrect.", viewModel.ErrorMessage);
+        Assert.DoesNotContain("motdepasse", viewModel.ErrorMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SignIn_AfterFifthInvalidAttempt_ShowsLockoutDurationAndNeverPassword()
+    {
+        var store = new MemoryIdentityStore();
+        store.AddOwner("owner", "motdepasse");
+        var viewModel = CreateViewModel(store);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            viewModel.Username = "owner";
+            viewModel.Password = "incorrect";
+            await viewModel.SignInCommand.ExecuteAsync(null);
+        }
+
+        Assert.Equal("Compte verrouillé. Réessayez dans 1 min.", viewModel.ErrorMessage);
+        Assert.DoesNotContain("incorrect", viewModel.ErrorMessage, StringComparison.Ordinal);
+        Assert.Empty(viewModel.Password);
+    }
+
+    [Fact]
+    public async Task SignIn_WithDeactivatedAccount_ShowsNeutralMessage()
+    {
+        var store = new MemoryIdentityStore();
+        store.AddOwner("owner", "motdepasse");
+        store.Users.Single().Deactivate();
+        var viewModel = CreateViewModel(store);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.Username = "owner";
+        viewModel.Password = "motdepasse";
+
+        await viewModel.SignInCommand.ExecuteAsync(null);
+
+        Assert.Equal("Connexion impossible. Contactez le Propriétaire.", viewModel.ErrorMessage);
+        Assert.DoesNotContain("motdepasse", viewModel.ErrorMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CreateOwner_WhenServerRejectsSetup_KeepsNonSecretValuesAndClearsPasswords()
+    {
+        var store = new MemoryIdentityStore();
+        var viewModel = CreateViewModel(store);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        store.AddOwner("existing", "motdepasse");
+
+        viewModel.ShopName = "Boutique U";
+        viewModel.ContinueSetupCommand.Execute(null);
+        viewModel.Username = "owner";
+        viewModel.DisplayName = "Propriétaire";
+        viewModel.Password = "motdepasse";
+        viewModel.PasswordConfirmation = "motdepasse";
+
+        await viewModel.CreateOwnerCommand.ExecuteAsync(null);
+
+        Assert.Equal("Boutique U", viewModel.ShopName);
+        Assert.Equal("owner", viewModel.Username);
+        Assert.Equal("Propriétaire", viewModel.DisplayName);
+        Assert.Empty(viewModel.Password);
+        Assert.Empty(viewModel.PasswordConfirmation);
+        Assert.DoesNotContain("motdepasse", viewModel.ErrorMessage, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -334,8 +475,13 @@ public sealed class MainWindowViewModelTests
 
         public List<User> Users => _users;
 
+        public ShopProfile? ShopProfile { get; private set; }
+
         public Task<bool> HasUsersAsync(CancellationToken cancellationToken) =>
             Task.FromResult(_users.Count > 0);
+
+        public Task<string?> GetShopNameAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(ShopProfile?.ShopName);
 
         public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken) =>
             Task.FromResult(_users.SingleOrDefault(user =>
@@ -352,6 +498,7 @@ public sealed class MainWindowViewModelTests
             }
 
             _users.Add(owner);
+            ShopProfile = shopProfile;
             return Task.FromResult(true);
         }
 

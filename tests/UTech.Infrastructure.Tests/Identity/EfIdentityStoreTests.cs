@@ -43,6 +43,8 @@ public sealed class EfIdentityStoreTests
         (await verificationContext.ShopSettings.FindAsync(
             [1],
             TestContext.Current.CancellationToken))!.ShopName.ShouldBe("Boutique U");
+        (await new EfIdentityStore(verificationContext)
+            .GetShopNameAsync(TestContext.Current.CancellationToken)).ShouldBe("Boutique U");
         (await verificationContext.ShopSettings.FindAsync(
             [1],
             TestContext.Current.CancellationToken))!.Nif.ShouldBe("NIF-TEST");

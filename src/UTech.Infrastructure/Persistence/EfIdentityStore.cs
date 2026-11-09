@@ -12,6 +12,13 @@ public sealed class EfIdentityStore(UTechDbContext context) : IIdentityStore
     public Task<bool> HasUsersAsync(CancellationToken cancellationToken) =>
         context.Users.AsNoTracking().AnyAsync(cancellationToken);
 
+    public Task<string?> GetShopNameAsync(CancellationToken cancellationToken) =>
+        context.ShopSettings
+            .AsNoTracking()
+            .Where(settings => settings.Id == 1)
+            .Select(settings => settings.ShopName)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken) =>
         context.Users.SingleOrDefaultAsync(
             user => user.Username == username,

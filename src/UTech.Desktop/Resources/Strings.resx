@@ -24,6 +24,27 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>Une erreur inattendue s'est produite. Consultez le journal local. Vous pouvez fermer l'application en toute sécurité.</value>
   </data>
+  <data name="AuthenticationInvalidCredentials" xml:space="preserve">
+    <value>Identifiant ou mot de passe incorrect.</value>
+  </data>
+  <data name="AuthenticationInactiveAccount" xml:space="preserve">
+    <value>Connexion impossible. Contactez le Propriétaire.</value>
+  </data>
+  <data name="AuthenticationLockedAccount" xml:space="preserve">
+    <value>Compte verrouillé. Réessayez dans {0} min.</value>
+  </data>
+  <data name="AuthenticationCapsLock" xml:space="preserve">
+    <value>Verr. Maj activé</value>
+  </data>
+  <data name="AuthenticationSetupSuccess" xml:space="preserve">
+    <value>Compte créé. Connectez-vous.</value>
+  </data>
+  <data name="AuthenticationRequiredField" xml:space="preserve">
+    <value>* champ obligatoire</value>
+  </data>
+  <data name="AuthenticationCheckMark" xml:space="preserve">
+    <value>✓</value>
+  </data>
   <data name="SetupTitle" xml:space="preserve">
     <value>Première configuration</value>
   </data>
@@ -62,6 +83,78 @@
   </data>
   <data name="CreateOwner" xml:space="preserve">
     <value>Créer le compte Propriétaire</value>
+  </data>
+  <data name="SetupWelcome" xml:space="preserve">
+    <value>Bienvenue. Ces informations apparaîtront sur vos tickets et factures. Vous pourrez les modifier plus tard dans Paramètres.</value>
+  </data>
+  <data name="SetupStepOneOfTwo" xml:space="preserve">
+    <value>Étape 1 sur 2</value>
+  </data>
+  <data name="SetupStepTwoOfTwo" xml:space="preserve">
+    <value>Étape 2 sur 2</value>
+  </data>
+  <data name="SetupShopSection" xml:space="preserve">
+    <value>La boutique</value>
+  </data>
+  <data name="SetupOwnerSection" xml:space="preserve">
+    <value>Votre compte Propriétaire</value>
+  </data>
+  <data name="SetupShopNameRequiredLabel" xml:space="preserve">
+    <value>Nom de la boutique *</value>
+  </data>
+  <data name="SetupOwnerUsernameLabel" xml:space="preserve">
+    <value>Identifiant *</value>
+  </data>
+  <data name="SetupOwnerDisplayNameLabel" xml:space="preserve">
+    <value>Nom affiché *</value>
+  </data>
+  <data name="SetupPasswordRequiredLabel" xml:space="preserve">
+    <value>Mot de passe *</value>
+  </data>
+  <data name="SetupPasswordConfirmationRequiredLabel" xml:space="preserve">
+    <value>Confirmer le mot de passe *</value>
+  </data>
+  <data name="SetupOptionalNif" xml:space="preserve">
+    <value>NIF (facultatif)</value>
+  </data>
+  <data name="SetupOptionalStat" xml:space="preserve">
+    <value>STAT (facultatif)</value>
+  </data>
+  <data name="SetupOptionalTaxIdHint" xml:space="preserve">
+    <value>Imprimés sur les tickets et factures uniquement s'ils sont renseignés.</value>
+  </data>
+  <data name="SetupUsernameHint" xml:space="preserve">
+    <value>Sert à vous connecter, ex. G-01, sans espaces.</value>
+  </data>
+  <data name="SetupPasswordMinimum" xml:space="preserve">
+    <value>8 caractères minimum</value>
+  </data>
+  <data name="SetupPasswordsMatch" xml:space="preserve">
+    <value>Les mots de passe sont identiques</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="SetupPrevious" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="SetupShopNameError" xml:space="preserve">
+    <value>Nom obligatoire (120 caractères maximum).</value>
+  </data>
+  <data name="SetupUsernameError" xml:space="preserve">
+    <value>Identifiant requis, sans espaces (40 caractères max).</value>
+  </data>
+  <data name="SetupDisplayNameError" xml:space="preserve">
+    <value>Nom affiché requis (80 caractères max).</value>
+  </data>
+  <data name="SetupPasswordError" xml:space="preserve">
+    <value>Mot de passe requis (8 caractères minimum).</value>
+  </data>
+  <data name="SetupPasswordConfirmationError" xml:space="preserve">
+    <value>Confirmation obligatoire et identique.</value>
+  </data>
+  <data name="SetupValidationSummary" xml:space="preserve">
+    <value>Complétez les champs obligatoires et corrigez les erreurs indiquées.</value>
   </data>
   <data name="LoginTitle" xml:space="preserve">
     <value>Connexion</value>

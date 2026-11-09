@@ -207,6 +207,9 @@ public sealed class UserManagementTests
 
         public Task<bool> HasUsersAsync(CancellationToken cancellationToken) => Task.FromResult(true);
 
+        public Task<string?> GetShopNameAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<string?>(null);
+
         public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken) =>
             Task.FromResult<User?>(null);
 

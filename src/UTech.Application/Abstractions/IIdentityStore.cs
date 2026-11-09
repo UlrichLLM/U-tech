@@ -7,6 +7,8 @@ public interface IIdentityStore
 {
     public Task<bool> HasUsersAsync(CancellationToken cancellationToken);
 
+    public Task<string?> GetShopNameAsync(CancellationToken cancellationToken);
+
     public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken);
 
     public Task<bool> CreateInitialOwnerAsync(

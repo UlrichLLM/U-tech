@@ -11,9 +11,12 @@
         Foreground="{DynamicResource AppTextBrush}"
         Height="820"
         Width="1180"
-        MinHeight="600"
-        MinWidth="820"
-        WindowStartupLocation="CenterScreen">
+        MinHeight="480"
+        MinWidth="400"
+        WindowStartupLocation="CenterScreen"
+        Loaded="OnMainWindowLoaded"
+        PreviewKeyDown="OnAuthenticationKeyStateChanged"
+        PreviewKeyUp="OnAuthenticationKeyStateChanged">
     <Window.InputBindings>
         <KeyBinding Key="P"
                     Modifiers="Control"
@@ -45,8 +48,35 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="SetupNextDefaultButtonStyle" TargetType="Button">
+            <Setter Property="IsDefault" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSetupShopStep}" Value="True">
+                    <Setter Property="IsDefault" Value="True" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SetupCreateDefaultButtonStyle" TargetType="Button">
+            <Setter Property="IsDefault" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSetupOwnerStep}" Value="True">
+                    <Setter Property="IsDefault" Value="True" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
-    <Grid Margin="16">
+    <Grid>
+        <Grid x:Name="AuthenticatedShell" Margin="16">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
@@ -147,105 +177,6 @@
                         HorizontalAlignment="Left"
                         VerticalAlignment="Top"
                         Margin="16,8,16,16">
-                <StackPanel Visibility="{Binding IsSetupRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock Text="{x:Static resources:Strings.SetupTitle}"
-                               FontSize="28"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,24" />
-                    <TextBlock Text="{x:Static resources:Strings.ShopName}" />
-                    <TextBox Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="120"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ShopAddress}" />
-                    <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="240"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ShopPhone}" />
-                    <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="40"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ShopNif}" />
-                    <TextBox Text="{Binding Nif, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="40"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ShopStat}" />
-                    <TextBox Text="{Binding Stat, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="40"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.OwnerUsername}" />
-                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="40"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.OwnerDisplayName}" />
-                    <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="80"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.Password}" />
-                    <PasswordBox x:Name="SetupPassword"
-                                 PasswordChanged="OnSetupPasswordChanged"
-                                 MinHeight="44"
-                                 Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ConfirmPassword}" />
-                    <PasswordBox x:Name="SetupPasswordConfirmation"
-                                 PasswordChanged="OnSetupPasswordConfirmationChanged"
-                                 MinHeight="44"
-                                 Margin="0,4,0,16" />
-                    <Button Content="{x:Static resources:Strings.CreateOwner}"
-                            Command="{Binding CreateOwnerCommand}"
-                            MinHeight="48"
-                            IsDefault="True" />
-                </StackPanel>
-
-                <StackPanel Visibility="{Binding IsLoginRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock Text="{x:Static resources:Strings.LoginTitle}"
-                               FontSize="28"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,24" />
-                    <TextBlock Text="{x:Static resources:Strings.Username}" />
-                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="40"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.Password}" />
-                    <Grid Margin="0,4,0,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <PasswordBox x:Name="LoginPassword"
-                                     PasswordChanged="OnLoginPasswordChanged"
-                                     MinHeight="44" />
-                        <TextBox x:Name="LoginPasswordVisible"
-                                 Grid.Column="0"
-                                 Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"
-                                 MinHeight="44"
-                                 Visibility="Collapsed" />
-                        <Button x:Name="ToggleLoginPasswordVisibility"
-                                Grid.Column="1"
-                                Click="OnToggleLoginPasswordVisibility"
-                                Content="&#xE890;"
-                                FontFamily="Segoe Fluent Icons"
-                                FontSize="16"
-                                Width="44"
-                                MinHeight="44"
-                                Margin="-48,0,4,0"
-                                Panel.ZIndex="1"
-                                ToolTip="{x:Static resources:Strings.ShowPassword}"
-                                AutomationProperties.Name="{x:Static resources:Strings.ShowPassword}" />
-                    </Grid>
-                    <Button Content="{x:Static resources:Strings.SignIn}"
-                            Command="{Binding SignInCommand}"
-                            MinHeight="48"
-                            IsDefault="True" />
-                </StackPanel>
-
                 <StackPanel Visibility="{Binding IsAuthenticated, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Visibility="{Binding Shell.CurrentPage, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Dashboard}"
                                 Margin="0,0,0,24">
@@ -1644,5 +1575,270 @@
             </ContentControl>
             </Grid>
         </ContentControl>
+        </Grid>
+        <controls:AuthCard ShopName="{Binding AuthenticationShopName}">
+            <controls:AuthCard.Style>
+                <Style TargetType="controls:AuthCard"
+                       BasedOn="{StaticResource {x:Type controls:AuthCard}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </controls:AuthCard.Style>
+            <Grid>
+                <StackPanel Visibility="{Binding IsSetupRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Text="{Binding SetupStepText}"
+                               Foreground="{DynamicResource AppStatusTextBrush}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+                    <TextBlock Text="{x:Static resources:Strings.SetupTitle}"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,4" />
+                    <TextBlock Text="{x:Static resources:Strings.SetupWelcome}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSetupOwnerStep}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSetupShopStep}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{x:Static resources:Strings.SetupShopSection}"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupShopNameRequiredLabel}" />
+                        <TextBox x:Name="SetupShopName"
+                                 Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="120"
+                                 MinHeight="36"
+                                 Margin="0,2,0,2" />
+                        <TextBlock Text="{Binding ShopNameError}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.ShopAddress}" />
+                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="240"
+                                 MinHeight="36"
+                                 Margin="0,2,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.ShopPhone}" />
+                        <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="40"
+                                 MinHeight="36"
+                                 Margin="0,2,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupOptionalNif}" />
+                        <TextBox Text="{Binding Nif, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="40"
+                                 MinHeight="36"
+                                 Margin="0,2,0,0" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupOptionalTaxIdHint}"
+                                   TextWrapping="Wrap"
+                                   FontSize="11"
+                                   Margin="0,0,0,3" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupOptionalStat}" />
+                        <TextBox Text="{Binding Stat, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="40"
+                                 MinHeight="36"
+                                 Margin="0,2,0,0" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupOptionalTaxIdHint}"
+                                   TextWrapping="Wrap"
+                                   FontSize="11"
+                                   Margin="0,0,0,6" />
+                        <TextBlock Text="{x:Static resources:Strings.AuthenticationRequiredField}"
+                                   FontSize="11"
+                                   Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding SetupActionReason}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,6" />
+                        <Button Content="{x:Static resources:Strings.SetupNext}"
+                                Command="{Binding ContinueSetupCommand}"
+                                Style="{StaticResource SetupNextDefaultButtonStyle}"
+                                MinHeight="40"
+                                HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSetupOwnerStep}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{x:Static resources:Strings.SetupOwnerSection}"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupOwnerUsernameLabel}" />
+                        <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="40"
+                                 MinHeight="36"
+                                 Margin="0,2,0,0" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupUsernameHint}"
+                                   TextWrapping="Wrap"
+                                   FontSize="11"
+                                   Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding UsernameError}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupOwnerDisplayNameLabel}" />
+                        <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="80"
+                                 MinHeight="36"
+                                 Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding DisplayNameError}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupPasswordRequiredLabel}" />
+                        <PasswordBox x:Name="SetupPassword"
+                                     PasswordChanged="OnSetupPasswordChanged"
+                                     MinHeight="36"
+                                     Margin="0,2,0,0" />
+                        <WrapPanel Margin="0,0,0,2">
+                            <TextBlock Text="{x:Static resources:Strings.AuthenticationCheckMark}"
+                                       Visibility="{Binding PasswordHasMinimumLength, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                       Foreground="{DynamicResource AppSuccessTextBrush}"
+                                       FontSize="11" />
+                            <TextBlock Text="{x:Static resources:Strings.SetupPasswordMinimum}"
+                                       FontSize="11" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding PasswordError}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupPasswordConfirmationRequiredLabel}" />
+                        <PasswordBox x:Name="SetupPasswordConfirmation"
+                                     PasswordChanged="OnSetupPasswordConfirmationChanged"
+                                     MinHeight="36"
+                                     Margin="0,2,0,0" />
+                        <TextBlock Text="{x:Static resources:Strings.SetupPasswordsMatch}"
+                                   Foreground="{DynamicResource AppSuccessTextBrush}"
+                                   FontSize="11"
+                                   Visibility="{Binding PasswordsMatch, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                   Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding PasswordConfirmationError}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{x:Static resources:Strings.AuthenticationRequiredField}"
+                                   FontSize="11"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding SetupActionReason}"
+                                   Foreground="{DynamicResource AppErrorTextBrush}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Margin="0,0,0,6" />
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Right"
+                                    Content="{x:Static resources:Strings.CreateOwner}"
+                                    Command="{Binding CreateOwnerCommand}"
+                                    Style="{StaticResource SetupCreateDefaultButtonStyle}"
+                                    MinHeight="40"
+                                    Margin="8,0,0,0" />
+                            <Button Content="{x:Static resources:Strings.SetupPrevious}"
+                                    Command="{Binding PreviousSetupStepCommand}"
+                                    MinHeight="40" />
+                        </DockPanel>
+                    </StackPanel>
+                    <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                            Kind="{x:Static controls:StatusMessageKind.Error}"
+                                            Margin="0,6,0,0" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsLoginRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Text="{x:Static resources:Strings.LoginTitle}"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,12" />
+                    <TextBlock Text="{x:Static resources:Strings.Username}" />
+                    <TextBox x:Name="LoginUsername"
+                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="40"
+                             MinHeight="40"
+                             Margin="0,3,0,10"
+                             GotKeyboardFocus="OnAuthenticationInputGotKeyboardFocus" />
+                    <TextBlock Text="{x:Static resources:Strings.Password}" />
+                    <Grid Margin="0,3,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <PasswordBox x:Name="LoginPassword"
+                                     PasswordChanged="OnLoginPasswordChanged"
+                                     MinHeight="40"
+                                     GotKeyboardFocus="OnAuthenticationInputGotKeyboardFocus" />
+                        <TextBox x:Name="LoginPasswordVisible"
+                                 Grid.Column="0"
+                                 Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"
+                                 MinHeight="40"
+                                 Visibility="Collapsed"
+                                 GotKeyboardFocus="OnAuthenticationInputGotKeyboardFocus" />
+                        <Button x:Name="ToggleLoginPasswordVisibility"
+                                Grid.Column="1"
+                                Click="OnToggleLoginPasswordVisibility"
+                                Content="&#xE890;"
+                                FontFamily="Segoe Fluent Icons"
+                                FontSize="16"
+                                Width="40"
+                                MinHeight="40"
+                                Margin="6,0,0,0"
+                                ToolTip="{x:Static resources:Strings.ShowPassword}"
+                                AutomationProperties.Name="{x:Static resources:Strings.ShowPassword}" />
+                    </Grid>
+                    <TextBlock x:Name="CapsLockWarning"
+                               Text="{x:Static resources:Strings.AuthenticationCapsLock}"
+                               Visibility="Hidden"
+                               Foreground="{DynamicResource AppInfoTextBrush}"
+                               FontSize="11"
+                               Height="18"
+                               Margin="0,0,0,4" />
+                    <Button Content="{x:Static resources:Strings.SignIn}"
+                            Command="{Binding SignInCommand}"
+                            MinHeight="44"
+                            HorizontalAlignment="Stretch"
+                            IsDefault="True" />
+                    <Grid Height="64"
+                          Margin="0,6,0,0">
+                        <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Error}" />
+                    </Grid>
+                    <Grid Height="50"
+                          Margin="0,4,0,0">
+                        <controls:StatusMessage Message="{Binding SetupCompleteMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Success}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </controls:AuthCard>
     </Grid>
 </Window>
