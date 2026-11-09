@@ -2,6 +2,7 @@ using UTech.Application.Abstractions;
 using UTech.Application.Authorization;
 using UTech.Application.Features.Reports;
 using UTech.Desktop.Features.Reports;
+using UTech.Domain.Catalog;
 using UTech.Domain.Identity;
 using UTech.Domain.Reporting;
 
@@ -82,6 +83,68 @@ public sealed class SalesReportViewModelTests
         Assert.True(viewModel.HasNoSales);
         Assert.Equal("Non comparable", viewModel.RevenueChangePercentText);
         Assert.Equal("0 Ar", viewModel.AverageBasketText);
+        Assert.True(viewModel.HasNoTopSellingProducts);
+    }
+
+    [Fact]
+    public async Task LoadReport_LoadsTopProductsForSamePeriodAndFormatsValues()
+    {
+        var store = new RecordingSalesReportStore(
+            products:
+            [
+                new TopSellingProduct(
+                    "T-shirt coton",
+                    "T-shirts",
+                    ProductGender.Unisex,
+                    null,
+                    2,
+                    50_000)
+            ]);
+        var viewModel = CreateViewModel(Role.Owner, store);
+
+        await viewModel.LoadReportCommand.ExecuteAsync(null);
+
+        Assert.Equal(store.CurrentPeriod, store.ProductQuery?.Period);
+        var product = Assert.Single(viewModel.TopSellingProducts);
+        Assert.Equal(1, product.Rank);
+        Assert.Equal("Unisexe", product.GenderName);
+        Assert.Equal("2", product.QuantityText);
+        Assert.Equal("50\u00A0000 Ar", product.RevenueText);
+        Assert.False(viewModel.HasNoTopSellingProducts);
+    }
+
+    [Fact]
+    public async Task LoadReport_PassesAllTopProductFilters()
+    {
+        var store = new RecordingSalesReportStore();
+        var viewModel = CreateViewModel(Role.Owner, store);
+        viewModel.SelectedCategoryId = 4;
+        viewModel.SelectedGender = ProductGender.Women;
+        viewModel.GroupTopProductsByVariant = true;
+        viewModel.SelectedTopSellingSort = TopSellingProductsSort.Revenue;
+
+        await viewModel.LoadReportCommand.ExecuteAsync(null);
+
+        Assert.Equal(4, store.ProductQuery?.CategoryId);
+        Assert.Equal(ProductGender.Women, store.ProductQuery?.Gender);
+        Assert.True(store.ProductQuery?.GroupByVariant);
+        Assert.Equal(TopSellingProductsSort.Revenue, store.ProductQuery?.Sort);
+    }
+
+    [Fact]
+    public async Task LoadReport_TopProductsErrorDoesNotHideSalesSummary()
+    {
+        var store = new RecordingSalesReportStore(
+            new SalesPeriodTotals(110_000, 3),
+            new SalesPeriodTotals(100_000, 2));
+        var viewModel = CreateViewModel(Role.Owner, store);
+        viewModel.SelectedTopSellingSort = (TopSellingProductsSort)999;
+
+        await viewModel.LoadReportCommand.ExecuteAsync(null);
+
+        Assert.Equal("110\u00A0000 Ar", viewModel.CurrentRevenueText);
+        Assert.False(string.IsNullOrEmpty(viewModel.TopSellingProductsErrorMessage));
+        Assert.Empty(viewModel.TopSellingProducts);
     }
 
     private static SalesReportViewModel CreateViewModel(
@@ -93,17 +156,29 @@ public sealed class SalesReportViewModelTests
         var handler = new GetSalesPerformanceHandler(
             reportStore,
             new AuthorizationService(user));
+        var topSellingHandler = new GetTopSellingProductsHandler(
+            reportStore,
+            new AuthorizationService(user));
         return new SalesReportViewModel(
             handler,
+            topSellingHandler,
             user,
             new FixedBusinessClock(new DateOnly(2026, 11, 6)));
     }
 
     private sealed class RecordingSalesReportStore(
         SalesPeriodTotals? current = null,
-        SalesPeriodTotals? previous = null) : ISalesReportStore
+        SalesPeriodTotals? previous = null,
+        IReadOnlyList<TopSellingProduct>? products = null) : ISalesReportStore
     {
         public int ReadCount { get; private set; }
+
+        public IReadOnlyList<SalesReportCategory> Categories { get; } =
+        [
+            new SalesReportCategory(4, "Pantalons")
+        ];
+
+        public TopSellingProductsQuery? ProductQuery { get; private set; }
 
         public ReportingDateRange? CurrentPeriod { get; private set; }
 
@@ -120,6 +195,18 @@ public sealed class SalesReportViewModelTests
             return Task.FromResult((
                 current ?? new SalesPeriodTotals(0, 0),
                 previous ?? new SalesPeriodTotals(0, 0)));
+        }
+
+        public Task<IReadOnlyList<SalesReportCategory>> GetSalesReportCategoriesAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Categories);
+
+        public Task<IReadOnlyList<TopSellingProduct>> GetTopSellingProductsAsync(
+            TopSellingProductsQuery query,
+            CancellationToken cancellationToken)
+        {
+            ProductQuery = query;
+            return Task.FromResult(products ?? (IReadOnlyList<TopSellingProduct>)[]);
         }
     }
 

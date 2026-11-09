@@ -933,6 +933,51 @@
   <data name="ReportInvalidCustomPeriod" xml:space="preserve">
     <value>Choisissez deux dates valides; la date de début doit précéder ou égaler la date de fin.</value>
   </data>
+  <data name="ReportTopProductsTitle" xml:space="preserve">
+    <value>Produits les plus vendus</value>
+  </data>
+  <data name="ReportTopProductsSort" xml:space="preserve">
+    <value>Classer par</value>
+  </data>
+  <data name="ReportTopProductsByQuantity" xml:space="preserve">
+    <value>Quantité vendue</value>
+  </data>
+  <data name="ReportTopProductsByRevenue" xml:space="preserve">
+    <value>Chiffre d'affaires</value>
+  </data>
+  <data name="ReportTopProductsByVariant" xml:space="preserve">
+    <value>Détailler par variante</value>
+  </data>
+  <data name="ReportAllCategories" xml:space="preserve">
+    <value>Toutes les catégories</value>
+  </data>
+  <data name="ReportAllGenders" xml:space="preserve">
+    <value>Tous les genres</value>
+  </data>
+  <data name="ReportTopProductsName" xml:space="preserve">
+    <value>Produit</value>
+  </data>
+  <data name="ReportTopProductsRank" xml:space="preserve">
+    <value>Rang</value>
+  </data>
+  <data name="ReportTopProductsCategory" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="ReportTopProductsGender" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="ReportTopProductsVariant" xml:space="preserve">
+    <value>Variante</value>
+  </data>
+  <data name="ReportTopProductsQuantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="ReportTopProductsRevenue" xml:space="preserve">
+    <value>Chiffre d'affaires</value>
+  </data>
+  <data name="ReportTopProductsEmpty" xml:space="preserve">
+    <value>Aucune vente de produit pour ces filtres sur cette période.</value>
+  </data>
   <data name="CashJournalTitle" xml:space="preserve">
     <value>Journal de la caisse du jour</value>
   </data>

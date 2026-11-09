@@ -110,6 +110,15 @@ public sealed class GetSalesPerformanceHandlerTests
                 current ?? new SalesPeriodTotals(0, 0),
                 previous ?? new SalesPeriodTotals(0, 0)));
         }
+
+        public Task<IReadOnlyList<SalesReportCategory>> GetSalesReportCategoriesAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<SalesReportCategory>>([]);
+
+        public Task<IReadOnlyList<TopSellingProduct>> GetTopSellingProductsAsync(
+            TopSellingProductsQuery query,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TopSellingProduct>>([]);
     }
 
     private sealed class TestCurrentUser(Role role) : ICurrentUser

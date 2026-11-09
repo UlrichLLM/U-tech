@@ -206,6 +206,7 @@ public partial class App : System.Windows.Application
                 services.AddTransient<CancelSaleHandler>();
                 services.AddTransient<SalesHistoryHandler>();
                 services.AddTransient<GetSalesPerformanceHandler>();
+                services.AddTransient<GetTopSellingProductsHandler>();
                 services.AddTransient<CatalogProductViewModel>();
                 services.AddScoped<ProductListViewModel>();
                 services.AddTransient<InventoryViewModel>();

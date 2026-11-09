@@ -8,6 +8,7 @@ using UTech.Application.Features.Identity;
 using UTech.Application.Features.Inventory;
 using UTech.Application.Features.Invoices;
 using UTech.Application.Features.Printing;
+using UTech.Application.Features.Reports;
 using UTech.Application.Features.Sales;
 using UTech.Domain.Catalog;
 using UTech.Domain.Identity;
@@ -698,6 +699,194 @@ public sealed class EfSalesStoreTests
 
         result.Current.ShouldBe(new SalesPeriodTotals(300_000, 2));
         result.Previous.ShouldBe(new SalesPeriodTotals(50_000, 1));
+    }
+
+    [Fact]
+    public async Task TopSellingProducts_RanksCompletedSalesAndAppliesPeriodCategoryGenderAndVariantFilters()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var catalog = new EfCatalogStore(context);
+        var firstProductResult = await catalog.CreateProductAsync(
+            new CreateProductCommand(
+                "T-shirt coton",
+                null,
+                1,
+                ProductGender.Unisex,
+                25_000,
+                12_000,
+                [
+                    new ProductVariantRequest(1, 1, null),
+                    new ProductVariantRequest(2, 2, null)
+                ]),
+            ownerId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        var secondProductResult = await catalog.CreateProductAsync(
+            new CreateProductCommand(
+                "Chemise",
+                null,
+                2,
+                ProductGender.Women,
+                40_000,
+                20_000,
+                [new ProductVariantRequest(1, 1, null)]),
+            ownerId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        firstProductResult.Outcome.ShouldBe(CatalogSaveOutcome.Succeeded);
+        secondProductResult.Outcome.ShouldBe(CatalogSaveOutcome.Succeeded);
+
+        var firstProductVariants = await context.ProductVariants
+            .Where(variant => variant.ProductId == firstProductResult.Product!.Id)
+            .OrderBy(variant => variant.SizeId)
+            .Select(variant => new
+            {
+                variant.Id,
+                Sku = variant.Sku.Value
+            })
+            .ToArrayAsync(TestContext.Current.CancellationToken);
+        var secondProductVariant = await context.ProductVariants
+            .Where(variant => variant.ProductId == secondProductResult.Product!.Id)
+            .Select(variant => new
+            {
+                variant.Id,
+                Sku = variant.Sku.Value
+            })
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var sessionId = await context.CashSessions
+            .Select(session => session.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var currentSales = new[]
+        {
+            CreateCashSale(sessionId, ownerId, "T-RANK-1", 40_000),
+            CreateCashSale(sessionId, ownerId, "T-RANK-2", 20_000),
+            CreateCashSale(sessionId, ownerId, "T-RANK-3", 80_000),
+            CreateCashSale(sessionId, ownerId, "T-RANK-CANCELLED", 900_000),
+            CreateCashSale(sessionId, ownerId, "T-RANK-OUTSIDE", 700_000)
+        };
+        currentSales[0].BusinessDate = new DateOnly(2026, 11, 5);
+        currentSales[3].BusinessDate = new DateOnly(2026, 11, 6);
+        currentSales[3].Status = "Cancelled";
+        currentSales[4].BusinessDate = new DateOnly(2026, 11, 4);
+        context.Sales.AddRange(currentSales);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        context.SaleLines.AddRange(
+            new SaleLineRecord
+            {
+                SaleId = currentSales[0].Id,
+                VariantId = firstProductVariants[0].Id,
+                SkuSnapshot = firstProductVariants[0].Sku,
+                DescriptionSnapshot = "T-shirt coton · Noir · XS",
+                Quantity = 2,
+                UnitPriceAr = 20_000,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 40_000
+            },
+            new SaleLineRecord
+            {
+                SaleId = currentSales[1].Id,
+                VariantId = firstProductVariants[1].Id,
+                SkuSnapshot = firstProductVariants[1].Sku,
+                DescriptionSnapshot = "T-shirt coton · Blanc · S",
+                Quantity = 1,
+                UnitPriceAr = 20_000,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 20_000
+            },
+            new SaleLineRecord
+            {
+                SaleId = currentSales[2].Id,
+                VariantId = secondProductVariant.Id,
+                SkuSnapshot = secondProductVariant.Sku,
+                DescriptionSnapshot = "Chemise · Noir · XS",
+                Quantity = 2,
+                UnitPriceAr = 40_000,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 80_000
+            },
+            new SaleLineRecord
+            {
+                SaleId = currentSales[3].Id,
+                VariantId = secondProductVariant.Id,
+                SkuSnapshot = secondProductVariant.Sku,
+                DescriptionSnapshot = "Chemise annulée",
+                Quantity = 50,
+                UnitPriceAr = 18_000,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 900_000
+            },
+            new SaleLineRecord
+            {
+                SaleId = currentSales[4].Id,
+                VariantId = secondProductVariant.Id,
+                SkuSnapshot = secondProductVariant.Sku,
+                DescriptionSnapshot = "Chemise hors période",
+                Quantity = 40,
+                UnitPriceAr = 17_500,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 700_000
+            });
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var store = new EfSalesReportStore(context);
+        var period = new ReportingDateRange(
+            new DateOnly(2026, 11, 5),
+            new DateOnly(2026, 11, 6));
+        var categories = await store.GetSalesReportCategoriesAsync(
+            TestContext.Current.CancellationToken);
+
+        var byQuantity = await store.GetTopSellingProductsAsync(
+            new TopSellingProductsQuery(
+                period,
+                null,
+                null,
+                GroupByVariant: false,
+                TopSellingProductsSort.Quantity),
+            TestContext.Current.CancellationToken);
+        var byRevenue = await store.GetTopSellingProductsAsync(
+            new TopSellingProductsQuery(
+                period,
+                null,
+                null,
+                GroupByVariant: false,
+                TopSellingProductsSort.Revenue),
+            TestContext.Current.CancellationToken);
+        var byCategoryAndGender = await store.GetTopSellingProductsAsync(
+            new TopSellingProductsQuery(
+                period,
+                2,
+                ProductGender.Women,
+                GroupByVariant: false,
+                TopSellingProductsSort.Quantity),
+            TestContext.Current.CancellationToken);
+        var byVariant = await store.GetTopSellingProductsAsync(
+            new TopSellingProductsQuery(
+                period,
+                1,
+                ProductGender.Unisex,
+                GroupByVariant: true,
+                TopSellingProductsSort.Quantity),
+            TestContext.Current.CancellationToken);
+
+        categories.ShouldContain(new SalesReportCategory(1, "T-shirts"));
+        categories.ShouldContain(new SalesReportCategory(2, "Chemises"));
+        byQuantity.Select(product => product.ProductName).ShouldBe(["T-shirt coton", "Chemise"]);
+        byQuantity.Select(product => product.Quantity).ShouldBe([3, 2]);
+        byQuantity.Select(product => product.RevenueAr).ShouldBe([60_000, 80_000]);
+        byRevenue[0].ProductName.ShouldBe("Chemise");
+        byCategoryAndGender.Select(product => product.ProductName).ShouldBe(["Chemise"]);
+        byVariant.Count.ShouldBe(2);
+        byVariant.Sum(product => product.Quantity).ShouldBe(3);
+        byVariant.Select(product => product.VariantName).ShouldContain("Noir · XS");
+        byVariant.Select(product => product.VariantName).ShouldContain("Blanc · S");
     }
 
     [Fact]

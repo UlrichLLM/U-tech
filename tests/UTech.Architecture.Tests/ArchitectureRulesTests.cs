@@ -475,6 +475,26 @@ public sealed class ArchitectureRulesTests
             dashboardView.Descendants().Where(element => element.Name.LocalName == "StatusMessage"),
             element => element.Attribute("Message")?.Value
                 == "{Binding SalesReport.ErrorMessage}");
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "ComboBox"),
+            element => element.Attribute("SelectedValue")?.Value
+                == "{Binding SalesReport.SelectedCategoryId}");
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "ComboBox"),
+            element => element.Attribute("SelectedValue")?.Value
+                == "{Binding SalesReport.SelectedGender}");
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "ComboBox"),
+            element => element.Attribute("SelectedValue")?.Value
+                == "{Binding SalesReport.SelectedTopSellingSort}");
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "CheckBox"),
+            element => element.Attribute("IsChecked")?.Value
+                == "{Binding SalesReport.GroupTopProductsByVariant}");
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value
+                == "{Binding SalesReport.TopSellingProducts}");
     }
 
     [Fact]

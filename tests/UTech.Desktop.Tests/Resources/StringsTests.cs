@@ -38,6 +38,9 @@ public sealed class StringsTests
         Assert.Equal("Clôturer maintenant", Strings.CashCloseNow);
         Assert.Equal("Versements en attente", Strings.CashRemittancePendingTitle);
         Assert.Equal("BORDEREAU DE VERSEMENT DE CAISSE", Strings.CashRemittanceSlipTitle);
+        Assert.Equal("Produits les plus vendus", Strings.ReportTopProductsTitle);
+        Assert.Equal("Toutes les catégories", Strings.ReportAllCategories);
+        Assert.Equal("Tous les genres", Strings.ReportAllGenders);
         Assert.Equal("Actif", Strings.AccountActive);
         Assert.Equal("Inactif", Strings.AccountInactive);
         Assert.Equal("Date", Strings.InventoryMovementDate);
@@ -308,7 +311,22 @@ public sealed class StringsTests
                 Strings.PrinterTestAccents,
                 Strings.PrinterTestBarcode,
                 Strings.PrinterSettingsTest,
-                Strings.PrinterTestSent
+                Strings.PrinterTestSent,
+                Strings.ReportTopProductsTitle,
+                Strings.ReportTopProductsSort,
+                Strings.ReportTopProductsByQuantity,
+                Strings.ReportTopProductsByRevenue,
+                Strings.ReportTopProductsByVariant,
+                Strings.ReportAllCategories,
+                Strings.ReportAllGenders,
+                Strings.ReportTopProductsName,
+                Strings.ReportTopProductsRank,
+                Strings.ReportTopProductsCategory,
+                Strings.ReportTopProductsGender,
+                Strings.ReportTopProductsVariant,
+                Strings.ReportTopProductsQuantity,
+                Strings.ReportTopProductsRevenue,
+                Strings.ReportTopProductsEmpty
             },
             value => Assert.False(string.IsNullOrWhiteSpace(value)));
     }

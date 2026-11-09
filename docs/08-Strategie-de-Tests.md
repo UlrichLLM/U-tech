@@ -107,6 +107,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - `CashDueCalculator` : exemple chiffré de [[04-Regles-Metier]] §5.2 + variantes (paiement mixte, rendu de monnaie, sortie de caisse, annulation, écart positif/négatif, aucun mouvement).
 - `ReportingPeriodCalculator` : dates inclusives des périodes jour, semaine ISO (lundi→dimanche), mois, année et libre ; bornes de semaine, changement d'année, février bissextile et plages libres invalides.
 - `SalesPerformanceCalculator` / `GetSalesPerformanceHandler` : CA validé, comparaison en Ariary et pourcentage, moyenne half-up, CA précédent nul, permissions et période précédente contiguë de même durée.
+- `GetTopSellingProductsHandler` / `EfSalesReportStore` : classement par quantité puis CA ou par CA puis quantité, filtres catégorie/genre/période, ventes annulées exclues et regroupement par variante.
 - `CompleteSaleHandler` : succès, stock insuffisant, produit inactif, caisse fermée, remise au-delà du plafond vendeur, paiement ≠ total, référence mobile money manquante.
 - **Permissions** : pour **chaque** cas d'usage, un test « Vendeur refusé » et « Propriétaire autorisé » (table de vérité de [[01-Vision-et-Perimetre]] §4, test paramétré).
 - `CancelSaleHandler` : Vendeur refusé, motif obligatoire, double annulation refusée, remise en stock, session clôturée (BR-35).

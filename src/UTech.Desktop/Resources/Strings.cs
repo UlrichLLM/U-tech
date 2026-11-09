@@ -662,6 +662,36 @@ public static class Strings
 
     public static string ReportInvalidCustomPeriod => GetString(nameof(ReportInvalidCustomPeriod));
 
+    public static string ReportTopProductsTitle => GetString(nameof(ReportTopProductsTitle));
+
+    public static string ReportTopProductsSort => GetString(nameof(ReportTopProductsSort));
+
+    public static string ReportTopProductsByQuantity => GetString(nameof(ReportTopProductsByQuantity));
+
+    public static string ReportTopProductsByRevenue => GetString(nameof(ReportTopProductsByRevenue));
+
+    public static string ReportTopProductsByVariant => GetString(nameof(ReportTopProductsByVariant));
+
+    public static string ReportAllCategories => GetString(nameof(ReportAllCategories));
+
+    public static string ReportAllGenders => GetString(nameof(ReportAllGenders));
+
+    public static string ReportTopProductsName => GetString(nameof(ReportTopProductsName));
+
+    public static string ReportTopProductsRank => GetString(nameof(ReportTopProductsRank));
+
+    public static string ReportTopProductsCategory => GetString(nameof(ReportTopProductsCategory));
+
+    public static string ReportTopProductsGender => GetString(nameof(ReportTopProductsGender));
+
+    public static string ReportTopProductsVariant => GetString(nameof(ReportTopProductsVariant));
+
+    public static string ReportTopProductsQuantity => GetString(nameof(ReportTopProductsQuantity));
+
+    public static string ReportTopProductsRevenue => GetString(nameof(ReportTopProductsRevenue));
+
+    public static string ReportTopProductsEmpty => GetString(nameof(ReportTopProductsEmpty));
+
     public static string CashJournalTitle => GetString(nameof(CashJournalTitle));
 
     public static string CashJournalNoSession => GetString(nameof(CashJournalNoSession));

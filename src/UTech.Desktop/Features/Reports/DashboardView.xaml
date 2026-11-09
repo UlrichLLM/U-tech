@@ -87,6 +87,85 @@
             <TextBlock Text="{x:Static resources:Strings.ReportNoSales}"
                        Visibility="{Binding SalesReport.HasNoSales, Converter={StaticResource BooleanToVisibilityConverter}}"
                        Margin="8,4,0,0" />
+            <TextBlock Text="{x:Static resources:Strings.ReportTopProductsTitle}"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Margin="8,20,0,8" />
+            <WrapPanel Margin="8,0,8,4">
+                <TextBlock Text="{x:Static resources:Strings.CatalogCategoryFilter}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding SalesReport.CategoryOptions}"
+                          DisplayMemberPath="Value"
+                          SelectedValuePath="Key"
+                          SelectedValue="{Binding SalesReport.SelectedCategoryId}"
+                          MinWidth="160"
+                          MinHeight="44"
+                          Margin="0,0,12,8" />
+                <TextBlock Text="{x:Static resources:Strings.CatalogGenderFilter}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding SalesReport.GenderOptions}"
+                          DisplayMemberPath="Value"
+                          SelectedValuePath="Key"
+                          SelectedValue="{Binding SalesReport.SelectedGender}"
+                          MinWidth="130"
+                          MinHeight="44"
+                          Margin="0,0,12,8" />
+                <TextBlock Text="{x:Static resources:Strings.ReportTopProductsSort}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding SalesReport.TopSellingSortOptions}"
+                          DisplayMemberPath="Value"
+                          SelectedValuePath="Key"
+                          SelectedValue="{Binding SalesReport.SelectedTopSellingSort}"
+                          MinWidth="160"
+                          MinHeight="44"
+                          Margin="0,0,12,8" />
+                <CheckBox Content="{x:Static resources:Strings.ReportTopProductsByVariant}"
+                          IsChecked="{Binding SalesReport.GroupTopProductsByVariant}"
+                          MinHeight="44"
+                          VerticalContentAlignment="Center"
+                          Margin="0,0,8,8" />
+            </WrapPanel>
+            <controls:StatusMessage Message="{Binding SalesReport.TopSellingProductsErrorMessage}"
+                                    Kind="{x:Static controls:StatusMessageKind.Error}"
+                                    Margin="8,0,8,8" />
+            <TextBlock Text="{x:Static resources:Strings.ReportTopProductsEmpty}"
+                       Visibility="{Binding SalesReport.HasNoTopSellingProducts, Converter={StaticResource BooleanToVisibilityConverter}}"
+                       Margin="8,0,0,8" />
+            <DataGrid ItemsSource="{Binding SalesReport.TopSellingProducts}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      HeadersVisibility="Column"
+                      MinHeight="80"
+                      MaxHeight="320"
+                      Margin="8,0,8,8">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsRank}"
+                                        Binding="{Binding Rank}"
+                                        Width="44" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsName}"
+                                        Binding="{Binding ProductName}"
+                                        Width="2*" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsCategory}"
+                                        Binding="{Binding CategoryName}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsGender}"
+                                        Binding="{Binding GenderName}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsVariant}"
+                                        Binding="{Binding VariantName}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsQuantity}"
+                                        Binding="{Binding QuantityText}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsRevenue}"
+                                        Binding="{Binding RevenueText}"
+                                        Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
         </StackPanel>
     </Grid>
 </UserControl>
