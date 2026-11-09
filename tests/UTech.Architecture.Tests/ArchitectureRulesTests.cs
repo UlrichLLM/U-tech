@@ -105,7 +105,11 @@ public sealed class ArchitectureRulesTests
             "AppSelectedTextBrush",
             "AppStatusTextBrush",
             "AppInfoBackgroundBrush",
-            "AppInfoTextBrush"
+            "AppInfoTextBrush",
+            "AppErrorBackgroundBrush",
+            "AppErrorTextBrush",
+            "AppSuccessBackgroundBrush",
+            "AppSuccessTextBrush"
         };
 
         Assert.All(
@@ -115,6 +119,39 @@ public sealed class ArchitectureRulesTests
                 Assert.Contains($"Light.{key}", keys);
                 Assert.Contains($"Dark.{key}", keys);
             });
+    }
+
+    [Fact]
+    public void StatusMessages_UseTheSharedThemedControlAndIcons()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var control = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Controls",
+            "StatusMessage.xaml"));
+        var xamlFiles = new[]
+        {
+            Path.Combine(desktopRoot, "MainWindow.xaml"),
+            Path.Combine(desktopRoot, "Features", "Sales", "CashierView.xaml"),
+            Path.Combine(desktopRoot, "Features", "Sales", "PaymentWindow.xaml")
+        };
+        var messageBindings = xamlFiles
+            .SelectMany(path => XDocument.Load(path).Descendants())
+            .Where(element => element.Name.LocalName == "TextBlock")
+            .Select(element => (string?)element.Attribute("Text"))
+            .Where(value => value?.StartsWith("{Binding ", StringComparison.Ordinal) == true)
+            .Where(value => value!.Contains("ErrorMessage", StringComparison.Ordinal)
+                || value.Contains("SuccessMessage", StringComparison.Ordinal)
+                || value.Contains("WarningText", StringComparison.Ordinal)
+                || value.Contains("DiscountAuthorizationMessage", StringComparison.Ordinal)
+                || value.Contains("ShopLogo.StatusMessage", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Empty(messageBindings);
+        Assert.Contains(
+            control.Descendants().Where(element => element.Name.LocalName == "TextBlock"),
+            element => element.Attribute("FontFamily")?.Value == "Segoe Fluent Icons");
     }
 
     [Fact]
@@ -183,8 +220,8 @@ public sealed class ArchitectureRulesTests
             "MainWindow.xaml"));
 
         Assert.Contains(
-            mainWindow.Descendants().Where(element => element.Name.LocalName == "TextBlock"),
-            element => element.Attribute("Text")?.Value
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "StatusMessage"),
+            element => element.Attribute("Message")?.Value
                 == "{Binding SalesOperations.PreviousSessionWarningText}");
         Assert.Contains(
             mainWindow.Descendants().Where(element => element.Name.LocalName == "Button"),

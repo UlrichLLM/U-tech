@@ -8,6 +8,10 @@
     <SolidColorBrush x:Key="Light.AppStatusTextBrush" Color="#FF1F1F1F" />
     <SolidColorBrush x:Key="Light.AppInfoBackgroundBrush" Color="#FFE8F1FB" />
     <SolidColorBrush x:Key="Light.AppInfoTextBrush" Color="#FF1F1F1F" />
+    <SolidColorBrush x:Key="Light.AppErrorBackgroundBrush" Color="#FFFDE7E7" />
+    <SolidColorBrush x:Key="Light.AppErrorTextBrush" Color="#FF7F1D1D" />
+    <SolidColorBrush x:Key="Light.AppSuccessBackgroundBrush" Color="#FFE7F5E9" />
+    <SolidColorBrush x:Key="Light.AppSuccessTextBrush" Color="#FF1B5E20" />
 
     <SolidColorBrush x:Key="Dark.AppSurfaceBrush" Color="#FF1F1F1F" />
     <SolidColorBrush x:Key="Dark.AppTextBrush" Color="#FFF3F3F3" />
@@ -17,4 +21,8 @@
     <SolidColorBrush x:Key="Dark.AppStatusTextBrush" Color="#FFF3F3F3" />
     <SolidColorBrush x:Key="Dark.AppInfoBackgroundBrush" Color="#FF343434" />
     <SolidColorBrush x:Key="Dark.AppInfoTextBrush" Color="#FFF3F3F3" />
+    <SolidColorBrush x:Key="Dark.AppErrorBackgroundBrush" Color="#FF4A1F1F" />
+    <SolidColorBrush x:Key="Dark.AppErrorTextBrush" Color="#FFFFB4AB" />
+    <SolidColorBrush x:Key="Dark.AppSuccessBackgroundBrush" Color="#FF1E3A25" />
+    <SolidColorBrush x:Key="Dark.AppSuccessTextBrush" Color="#FFA5D6A7" />
 </ResourceDictionary>

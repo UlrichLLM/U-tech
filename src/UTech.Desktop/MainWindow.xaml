@@ -1,6 +1,7 @@
 <Window x:Class="UTech.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:UTech.Desktop.Controls"
         xmlns:identity="clr-namespace:UTech.Domain.Identity;assembly=UTech.Domain"
         xmlns:catalog="clr-namespace:UTech.Domain.Catalog;assembly=UTech.Domain"
         xmlns:shell="clr-namespace:UTech.Desktop.Shell"
@@ -127,10 +128,9 @@
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
                     <WrapPanel Visibility="{Binding SalesOperations.RequiresPreviousSessionClosure, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <TextBlock Text="{Binding SalesOperations.PreviousSessionWarningText}"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"
-                                   Margin="0,4,8,0" />
+                        <controls:StatusMessage Message="{Binding SalesOperations.PreviousSessionWarningText}"
+                                                Kind="{x:Static controls:StatusMessageKind.Info}"
+                                                Margin="0,4,8,0" />
                         <Button Content="{x:Static resources:Strings.CashCloseNow}"
                                 Command="{Binding Cashier.OpenCashClosePanelCommand}"
                                 MinHeight="36"
@@ -287,10 +287,9 @@
                                     MinHeight="44"
                                     Margin="0,0,0,8" />
                         </WrapPanel>
-                        <TextBlock Text="{Binding SalesReport.ErrorMessage}"
-                                   Foreground="{DynamicResource AppStatusTextBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,8" />
+                        <controls:StatusMessage Message="{Binding SalesReport.ErrorMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                Margin="0,0,0,8" />
                         <UniformGrid Columns="3"
                                      Rows="2">
                             <StackPanel Margin="8">
@@ -693,8 +692,9 @@
                                            FontSize="18"
                                            FontWeight="SemiBold"
                                            Margin="0,8,0,8" />
-                                <TextBlock Text="{Binding ShopLogo.StatusMessage}"
-                                           Margin="0,0,0,8" />
+                                <controls:StatusMessage Message="{Binding ShopLogo.StatusMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Info}"
+                                                        Margin="0,0,0,8" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <Button Content="{x:Static resources:Strings.ShopLogoChoose}"
                                             Click="OnChooseShopLogoClick"
@@ -707,14 +707,12 @@
                                             MinHeight="44"
                                             Margin="0,0,8,8" />
                                 </WrapPanel>
-                                <TextBlock Text="{Binding ShopLogo.ErrorMessage}"
-                                           Foreground="{DynamicResource AppStatusTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,4" />
-                                <TextBlock Text="{Binding ShopLogo.SuccessMessage}"
-                                           Foreground="{DynamicResource AppStatusTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,4" />
+                                <controls:StatusMessage Message="{Binding ShopLogo.ErrorMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                        Margin="0,4" />
+                                <controls:StatusMessage Message="{Binding ShopLogo.SuccessMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Success}"
+                                                        Margin="0,4" />
                                 <TextBlock Text="{x:Static resources:Strings.PrinterSettingsName}" />
                                 <ComboBox ItemsSource="{Binding PrinterSettings.InstalledPrinters}"
                                           SelectedItem="{Binding PrinterSettings.PrinterName, UpdateSourceTrigger=PropertyChanged}"
@@ -756,20 +754,18 @@
                                             MinHeight="44"
                                             Margin="0,0,8,8" />
                                 </WrapPanel>
-                                <TextBlock Text="{Binding PrinterSettings.ErrorMessage}"
-                                           Foreground="{DynamicResource AppStatusTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,4" />
-                                <TextBlock Text="{Binding PrinterSettings.SuccessMessage}"
-                                           Foreground="{DynamicResource AppStatusTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,4" />
+                                <controls:StatusMessage Message="{Binding PrinterSettings.ErrorMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                        Margin="0,4" />
+                                <controls:StatusMessage Message="{Binding PrinterSettings.SuccessMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Success}"
+                                                        Margin="0,4" />
                             </StackPanel>
                             </StackPanel>
                             <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=CashSessions}">
-                            <TextBlock Text="{Binding ErrorMessage}"
-                                       Foreground="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"
-                                       Margin="0,0,0,8" />
+                            <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                                    Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                    Margin="0,0,0,8" />
                             <TextBlock Text="{x:Static resources:Strings.CashSessionHistoryEmpty}"
                                        Visibility="{Binding NoSessions, Converter={StaticResource BooleanToVisibilityConverter}}"
                                        Margin="0,4" />
@@ -1069,17 +1065,16 @@
                                         MinHeight="44"
                                         Margin="0,0,8,8" />
                             </WrapPanel>
-                            <TextBlock Text="{Binding SuccessMessage}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,4" />
+                            <controls:StatusMessage Message="{Binding SuccessMessage}"
+                                                    Kind="{x:Static controls:StatusMessageKind.Success}"
+                                                    Margin="0,4" />
                         </StackPanel>
                         <TextBlock Text="{x:Static resources:Strings.CatalogEmpty}"
                                    Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"
                                    Margin="0,8,0,0" />
-                        <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="{DynamicResource AppStatusTextBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,8,0,0" />
+                        <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                Margin="0,8,0,0" />
                         <WrapPanel HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    Margin="0,8,0,0">
@@ -1171,14 +1166,12 @@
                                     MinHeight="44"
                                     Margin="0,0,8,8" />
                         </WrapPanel>
-                        <TextBlock Text="{Binding SuccessMessage}"
-                                   Foreground="{DynamicResource AppStatusTextBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,8" />
-                        <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="{DynamicResource AppStatusTextBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,8" />
+                        <controls:StatusMessage Message="{Binding SuccessMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Success}"
+                                                Margin="0,0,0,8" />
+                        <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                Margin="0,0,0,8" />
                         <TextBlock Text="{x:Static resources:Strings.InventoryHistory}"
                                    FontWeight="SemiBold"
                                    Margin="0,8,0,8" />
@@ -1511,10 +1504,9 @@
                                 </StackPanel>
                             </TabItem>
                         </TabControl>
-                        <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="{DynamicResource AppStatusTextBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,8,0,0" />
+                        <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                Margin="0,8,0,0" />
                     </StackPanel>
                 </StackPanel>
                 </StackPanel>
@@ -1627,22 +1619,19 @@
                     <Button Content="{x:Static resources:Strings.CreateProduct}"
                             Command="{Binding CreateProductCommand}"
                             MinHeight="48" />
-                    <TextBlock Text="{Binding SuccessMessage}"
-                               Foreground="{DynamicResource AppStatusTextBrush}"
-                               TextWrapping="Wrap"
-                               Margin="0,12,0,0" />
-                        <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="{DynamicResource AppStatusTextBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,8,0,0" />
+                    <controls:StatusMessage Message="{Binding SuccessMessage}"
+                                            Kind="{x:Static controls:StatusMessageKind.Success}"
+                                            Margin="0,12,0,0" />
+                        <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                                Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                Margin="0,8,0,0" />
                     </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Text="{Binding ErrorMessage}"
-                           Foreground="{DynamicResource AppStatusTextBrush}"
-                           TextWrapping="Wrap"
-                           Margin="0,16,0,0" />
+                <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                        Kind="{x:Static controls:StatusMessageKind.Error}"
+                                        Margin="0,16,0,0" />
             </StackPanel>
             </ScrollViewer>
             <ContentControl Content="{Binding Cashier}"

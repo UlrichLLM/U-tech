@@ -1,0 +1,89 @@
+<UserControl x:Class="UTech.Desktop.Controls.StatusMessage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UTech.Desktop.Controls">
+    <UserControl.Resources>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Message, RelativeSource={RelativeSource Self}}"
+                             Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Message, RelativeSource={RelativeSource Self}}"
+                             Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusMessageSurfaceStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource AppInfoBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppInfoTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Message, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Message, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Static controls:StatusMessageKind.Error}">
+                    <Setter Property="Background" Value="{DynamicResource AppErrorBackgroundBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AppErrorTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Static controls:StatusMessageKind.Success}">
+                    <Setter Property="Background" Value="{DynamicResource AppSuccessBackgroundBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AppSuccessTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusMessageIconStyle" TargetType="TextBlock">
+            <Setter Property="Text" Value="&#xE946;" />
+            <Setter Property="Foreground" Value="{DynamicResource AppInfoTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Static controls:StatusMessageKind.Error}">
+                    <Setter Property="Text" Value="&#xE783;" />
+                    <Setter Property="Foreground" Value="{DynamicResource AppErrorTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Static controls:StatusMessageKind.Success}">
+                    <Setter Property="Text" Value="&#xE73E;" />
+                    <Setter Property="Foreground" Value="{DynamicResource AppSuccessTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusMessageTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AppInfoTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Static controls:StatusMessageKind.Error}">
+                    <Setter Property="Foreground" Value="{DynamicResource AppErrorTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             Value="{x:Static controls:StatusMessageKind.Success}">
+                    <Setter Property="Foreground" Value="{DynamicResource AppSuccessTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Border Style="{StaticResource StatusMessageSurfaceStyle}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="8">
+        <DockPanel LastChildFill="True">
+            <TextBlock DockPanel.Dock="Left"
+                       Style="{StaticResource StatusMessageIconStyle}"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="16"
+                       Margin="0,0,8,0"
+                       VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Message, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       Style="{StaticResource StatusMessageTextStyle}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+    </Border>
+</UserControl>

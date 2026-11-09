@@ -14,7 +14,11 @@ public static class WindowsThemeManager
         "AppSelectedTextBrush",
         "AppStatusTextBrush",
         "AppInfoBackgroundBrush",
-        "AppInfoTextBrush"
+        "AppInfoTextBrush",
+        "AppErrorBackgroundBrush",
+        "AppErrorTextBrush",
+        "AppSuccessBackgroundBrush",
+        "AppSuccessTextBrush"
     ];
 
     private static System.Windows.Application? _application;
