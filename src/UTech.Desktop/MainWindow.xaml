@@ -7,6 +7,7 @@
         xmlns:catalogViews="clr-namespace:UTech.Desktop.Features.Catalog"
         xmlns:inventoryViews="clr-namespace:UTech.Desktop.Features.Inventory"
         xmlns:salesViews="clr-namespace:UTech.Desktop.Features.Sales"
+        xmlns:reportViews="clr-namespace:UTech.Desktop.Features.Reports"
         xmlns:shell="clr-namespace:UTech.Desktop.Shell"
         xmlns:resources="clr-namespace:UTech.Desktop.Resources"
         xmlns:features="clr-namespace:UTech.Desktop.Features.Sales"
@@ -181,86 +182,6 @@
                         VerticalAlignment="Top"
                         Margin="16,8,16,16">
                 <StackPanel Visibility="{Binding IsAuthenticated, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel Visibility="{Binding Shell.CurrentPage, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Dashboard}"
-                                Margin="0,0,0,24">
-                        <WrapPanel Margin="0,0,0,8">
-                            <TextBlock Text="{x:Static resources:Strings.ReportPeriod}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                            <ComboBox ItemsSource="{Binding SalesReport.PeriodOptions}"
-                                      DisplayMemberPath="Value"
-                                      SelectedValuePath="Key"
-                                      SelectedValue="{Binding SalesReport.SelectedPeriodKind}"
-                                      MinWidth="140"
-                                      MinHeight="44"
-                                      Margin="0,0,8,8" />
-                            <TextBlock Text="{x:Static resources:Strings.ReportReferenceDate}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                            <DatePicker SelectedDate="{Binding SalesReport.ReferenceDate}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8" />
-                            <TextBlock Text="{x:Static resources:Strings.ReportFromDate}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0"
-                                       Visibility="{Binding SalesReport.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            <DatePicker SelectedDate="{Binding SalesReport.CustomFromDate}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8"
-                                        Visibility="{Binding SalesReport.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            <TextBlock Text="{x:Static resources:Strings.ReportToDate}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0"
-                                       Visibility="{Binding SalesReport.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            <DatePicker SelectedDate="{Binding SalesReport.CustomToDate}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8"
-                                        Visibility="{Binding SalesReport.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            <Button Content="{x:Static resources:Strings.ReportRefresh}"
-                                    Command="{Binding SalesReport.LoadReportCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,0,8" />
-                        </WrapPanel>
-                        <controls:StatusMessage Message="{Binding SalesReport.ErrorMessage}"
-                                                Kind="{x:Static controls:StatusMessageKind.Error}"
-                                                Margin="0,0,0,8" />
-                        <UniformGrid Columns="3"
-                                     Rows="2">
-                            <StackPanel Margin="8">
-                                <TextBlock Text="{x:Static resources:Strings.ReportRevenue}" />
-                                <TextBlock Text="{Binding SalesReport.CurrentRevenueText}"
-                                           FontSize="20"
-                                           FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Margin="8">
-                                <TextBlock Text="{x:Static resources:Strings.ReportPreviousRevenue}" />
-                                <TextBlock Text="{Binding SalesReport.PreviousRevenueText}"
-                                           FontSize="20"
-                                           FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Margin="8">
-                                <TextBlock Text="{x:Static resources:Strings.ReportRevenueChange}" />
-                                <TextBlock Text="{Binding SalesReport.RevenueChangeText}"
-                                           FontSize="20"
-                                           FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Margin="8">
-                                <TextBlock Text="{x:Static resources:Strings.ReportRevenueChangePercent}" />
-                                <TextBlock Text="{Binding SalesReport.RevenueChangePercentText}"
-                                           FontSize="20"
-                                           FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Margin="8">
-                                <TextBlock Text="{x:Static resources:Strings.ReportAverageBasket}" />
-                                <TextBlock Text="{Binding SalesReport.AverageBasketText}"
-                                           FontSize="20"
-                                           FontWeight="SemiBold" />
-                            </StackPanel>
-                        </UniformGrid>
-                        <TextBlock Text="{x:Static resources:Strings.ReportNoSales}"
-                                   Visibility="{Binding SalesReport.HasNoSales, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                   Margin="8,4,0,0" />
-                    </StackPanel>
                         <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Settings}">
                             <StackPanel
                                         Visibility="{Binding CanManagePrinterSettings, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -670,6 +591,14 @@
                 <ContentControl.Resources>
                     <DataTemplate DataType="{x:Type features:CashierViewModel}">
                         <features:CashierView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+            <ContentControl Content="{Binding}"
+                            Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Dashboard}">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
+                        <reportViews:DashboardView />
                     </DataTemplate>
                 </ContentControl.Resources>
             </ContentControl>

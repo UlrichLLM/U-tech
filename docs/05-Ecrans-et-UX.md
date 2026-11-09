@@ -49,7 +49,7 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Journal du jour** | tous (vendeur : limité) | Tickets, heure, articles, total, mode, **À remettre**, cumul, annulée ? | BR-52, §5.3 |
 | **Mouvements de caisse** | tous | Sortie/retrait/dépôt + motif | BR-58 |
 | **Clôture de caisse** | tous | Comptage billets, écart, fond laissé, bordereau | BR-54…57 |
-| **Tableau de bord** | Owner | CA jour/semaine/mois/année, top produits, alertes stock, versements en attente | DSH-01…04 |
+| **Tableau de bord** | Owner | Page dédiée : CA jour/semaine/mois/année, comparaison et panier moyen; autres indicateurs restent selon jalons M5 | DSH-01…04 |
 | **Produits** | Owner (lecture : Vendeur) | Liste filtrable, fiche, variantes, image, SKU/code-barres | PRD-* |
 | **Stock** | Owner | Niveaux, mouvements, réception, ajustement, alertes | STK-* |
 | **Ventes (historique)** | Owner | Page dédiée; filtres date/ticket/vendeur, détail fondé sur les instantanés, émission de facture, **annulation** avec motif | VTE-05…07 |

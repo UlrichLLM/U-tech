@@ -438,6 +438,46 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void DashboardPage_IsMappedAndSeparatesSalesReportFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var dashboardView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Reports",
+            "DashboardView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "Dashboard",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "DashboardView")));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Name.LocalName == "StackPanel"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "ConverterParameter=Dashboard",
+                    StringComparison.Ordinal) == true);
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding SalesReport.LoadReportCommand}");
+        Assert.Contains(
+            dashboardView.Descendants().Where(element => element.Name.LocalName == "StatusMessage"),
+            element => element.Attribute("Message")?.Value
+                == "{Binding SalesReport.ErrorMessage}");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
@@ -545,10 +585,18 @@ public sealed class ArchitectureRulesTests
             "Features",
             "Sales",
             "CashSessionsView.xaml"));
+        var dashboardView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Reports",
+            "DashboardView.xaml"));
         var desktopElements = mainWindow.Descendants()
             .Concat(productsView.Descendants())
             .Concat(salesHistoryView.Descendants())
             .Concat(cashSessionsView.Descendants())
+            .Concat(dashboardView.Descendants())
             .ToArray();
         var visibleLabels = desktopElements
             .Where(element => element.Name.LocalName == "TextBlock")
