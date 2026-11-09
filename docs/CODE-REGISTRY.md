@@ -173,6 +173,7 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `InvoiceCustomerWindow`, `LocalInvoiceFileDelivery` | `UTech.Desktop/Features/Invoices` | Saisie française du client et sauvegarde locale puis ouverture du PDF par l'application Windows par défaut | `SalesOperationsViewModelTests` | ACTIF |
 | `ShopLogoViewModel` | `UTech.Desktop/Features/Invoices` | Expose l'état de configuration du logo, l'enregistrement et le retrait dans les Paramètres propriétaire | `ShopLogoViewModelTests` | ACTIF |
 | `CashSessionHistoryViewModel` | `UTech.Desktop/Features/Sales` | Filtres date/vendeur, navigation paginée et état du registre propriétaire des caisses et remises | `CashSessionHistoryViewModelTests` | ACTIF |
+| `CashSessionsView` | `UTech.Desktop/Features/Sales` | Page dédiée propriétaire des sessions, filtres/historique paginé et confirmation des versements en attente (BR-57) | `ArchitectureRulesTests.CashSessionsPage_IsMappedAndSeparatesRemittancesAndHistoryFromMainWindow`, `CashSessionHistoryViewModelTests`, recette Windows à effectuer | ACTIF |
 | `PrinterSettingsViewModel` | `UTech.Desktop/Features/Printing` | Charge les files Windows et réglages; enregistre et lance une page test EAN-13 réservée au Propriétaire | `PrinterSettingsViewModelTests`, `MainWindowViewModelTests` | ACTIF |
 | `CatalogColorChoice`, `CatalogSizeChoice` | `UTech.Desktop/Features/Catalog` | Sélections de couleurs et tailles dans la matrice de variantes | `CatalogProductViewModelTests` | ACTIF |
 

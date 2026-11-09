@@ -1,0 +1,186 @@
+<UserControl x:Class="UTech.Desktop.Features.Sales.CashSessionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UTech.Desktop.Controls"
+             xmlns:resources="clr-namespace:UTech.Desktop.Resources"
+             Background="{DynamicResource AppSurfaceBrush}"
+             Foreground="{DynamicResource AppTextBrush}">
+    <StackPanel Visibility="{Binding CanViewCashSessionHistory, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <StackPanel Margin="0,0,0,16">
+            <WrapPanel>
+                <TextBlock Text="{x:Static resources:Strings.CashRemittancePendingTitle}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <Border Visibility="{Binding SalesOperations.HasPendingCashRemittances, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        Background="{DynamicResource AppInfoBackgroundBrush}"
+                        CornerRadius="10"
+                        Margin="8,0"
+                        Padding="8,2">
+                    <TextBlock Text="{Binding SalesOperations.PendingCashRemittanceCount}"
+                               FontWeight="Bold" />
+                </Border>
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding SalesOperations.PendingCashRemittances}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{DynamicResource AppInfoTextBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="8"
+                                Margin="0,4">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBlock Text="{x:Static resources:Strings.CashSlipSession}" />
+                                <TextBlock Text="{Binding CashSessionId}"
+                                           FontWeight="SemiBold"
+                                           Margin="4,0,12,0" />
+                                <TextBlock Text="{x:Static resources:Strings.CashSlipDate}" />
+                                <TextBlock Text="{Binding BusinessDate, StringFormat={}{0:dd/MM/yyyy}}"
+                                           Margin="4,0,12,0" />
+                                <TextBlock Text="{x:Static resources:Strings.CashRemittanceAmount}" />
+                                <TextBlock Text="{Binding AmountAr, StringFormat={}{0:N0} Ar}"
+                                           FontWeight="SemiBold"
+                                           Margin="4,0,12,0" />
+                                <Button Content="{x:Static resources:Strings.CashRemittanceConfirm}"
+                                        Command="{Binding DataContext.SalesOperations.ConfirmCashRemittanceCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                        CommandParameter="{Binding}"
+                                        MinHeight="44" />
+                            </WrapPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <StackPanel DataContext="{Binding CashSessionHistory}"
+                    Margin="0,8,0,0">
+            <WrapPanel Margin="0,0,0,8">
+                <StackPanel Margin="0,0,8,8">
+                    <TextBlock Text="{x:Static resources:Strings.HistoryFromDate}" />
+                    <DatePicker SelectedDate="{Binding FromDate}"
+                                MinHeight="44" />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,8">
+                    <TextBlock Text="{x:Static resources:Strings.HistoryToDate}" />
+                    <DatePicker SelectedDate="{Binding ToDate}"
+                                MinHeight="44" />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,8">
+                    <TextBlock Text="{x:Static resources:Strings.CashSessionHistorySellerFilter}" />
+                    <ComboBox ItemsSource="{Binding Sellers}"
+                              SelectedValue="{Binding SelectedSellerId}"
+                              SelectedValuePath="Id"
+                              DisplayMemberPath="DisplayName"
+                              Style="{StaticResource AllFilterComboBoxStyle}"
+                              MinWidth="180"
+                              MinHeight="44" />
+                </StackPanel>
+                <Button Content="{x:Static resources:Strings.CashSessionHistorySearch}"
+                        Command="{Binding LoadCommand}"
+                        MinHeight="44"
+                        Margin="0,0,8,8" />
+                <Button Content="{x:Static resources:Strings.CashSessionHistoryClearFilters}"
+                        Command="{Binding ClearFiltersCommand}"
+                        MinHeight="44"
+                        Margin="0,0,8,8" />
+            </WrapPanel>
+            <controls:StatusMessage Message="{Binding ErrorMessage}"
+                                    Kind="{x:Static controls:StatusMessageKind.Error}"
+                                    Margin="0,0,0,8" />
+            <TextBlock Text="{x:Static resources:Strings.CashSessionHistoryEmpty}"
+                       Visibility="{Binding NoSessions, Converter={StaticResource BooleanToVisibilityConverter}}"
+                       Margin="0,4" />
+            <DataGrid ItemsSource="{Binding Sessions}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      MinHeight="180"
+                      MaxHeight="420">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistorySession}"
+                                        Binding="{Binding SessionId}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.HistoryDate}"
+                                        Binding="{Binding BusinessDate}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.HistorySellerName}"
+                                        Binding="{Binding SellerName}" />
+                    <DataGridTemplateColumn Header="{x:Static resources:Strings.CashSessionHistoryState}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text"
+                                                    Value="{x:Static resources:Strings.CashSessionHistoryClosed}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                                    <Setter Property="Text"
+                                                            Value="{x:Static resources:Strings.CashSessionHistoryOpen}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryOpeningFloat}"
+                                        Binding="{Binding OpeningFloatAr, StringFormat={}{0:N0}}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryExpected}"
+                                        Binding="{Binding CashExpectedAr, StringFormat={}{0:N0}}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryCounted}"
+                                        Binding="{Binding CashCountedAr, StringFormat={}{0:N0}}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryVariance}"
+                                        Binding="{Binding VarianceAr, StringFormat={}{0:N0}}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryReason}"
+                                        Binding="{Binding VarianceReason}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryFloatLeft}"
+                                        Binding="{Binding FloatLeftAr, StringFormat={}{0:N0}}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryRemittance}"
+                                        Binding="{Binding RemittanceAr, StringFormat={}{0:N0}}" />
+                    <DataGridTemplateColumn Header="{x:Static resources:Strings.CashSessionHistoryRemittanceState}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text"
+                                                    Value="{x:Static resources:Strings.CashSessionHistoryNoRemittance}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RemittanceStatus}" Value="Pending">
+                                                    <Setter Property="Text"
+                                                            Value="{x:Static resources:Strings.CashSessionHistoryRemittancePending}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding RemittanceStatus}" Value="Confirmed">
+                                                    <Setter Property="Text"
+                                                            Value="{x:Static resources:Strings.CashSessionHistoryRemittanceConfirmed}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryReceivedAt}"
+                                        Binding="{Binding RemittanceConfirmedAtUtc, StringFormat={}{0:g} UTC}" />
+                    <DataGridTextColumn Header="{x:Static resources:Strings.CashSessionHistoryConfirmedBy}"
+                                        Binding="{Binding RemittanceConfirmedByName}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <WrapPanel Margin="0,8">
+                <Button Content="{x:Static resources:Strings.CashSessionHistoryPrevious}"
+                        Command="{Binding PreviousPageCommand}"
+                        IsEnabled="{Binding CanGoToPreviousPage}"
+                        MinHeight="44"
+                        Margin="0,0,8,8" />
+                <TextBlock Text="{Binding PageDescription}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,8" />
+                <Button Content="{x:Static resources:Strings.CashSessionHistoryNext}"
+                        Command="{Binding NextPageCommand}"
+                        IsEnabled="{Binding CanGoToNextPage}"
+                        MinHeight="44"
+                        Margin="0,0,8,8" />
+            </WrapPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

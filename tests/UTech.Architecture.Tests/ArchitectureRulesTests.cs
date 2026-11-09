@@ -391,6 +391,53 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void CashSessionsPage_IsMappedAndSeparatesRemittancesAndHistoryFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var cashSessionsView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Sales",
+            "CashSessionsView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "CashSessions",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "CashSessionsView")));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Name.LocalName == "StackPanel"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "ConverterParameter=CashSessions",
+                    StringComparison.Ordinal) == true);
+        Assert.Contains(
+            cashSessionsView.Descendants().Where(element => element.Name.LocalName == "ItemsControl"),
+            element => element.Attribute("ItemsSource")?.Value
+                == "{Binding SalesOperations.PendingCashRemittances}");
+        Assert.Contains(
+            cashSessionsView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                    == "{Binding DataContext.SalesOperations.ConfirmCashRemittanceCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                && element.Attribute("CommandParameter")?.Value == "{Binding}");
+        Assert.Contains(
+            cashSessionsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Sessions}");
+        Assert.Contains(
+            cashSessionsView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding NextPageCommand}");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
@@ -491,9 +538,17 @@ public sealed class ArchitectureRulesTests
             "Features",
             "Sales",
             "SalesHistoryView.xaml"));
+        var cashSessionsView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Sales",
+            "CashSessionsView.xaml"));
         var desktopElements = mainWindow.Descendants()
             .Concat(productsView.Descendants())
             .Concat(salesHistoryView.Descendants())
+            .Concat(cashSessionsView.Descendants())
             .ToArray();
         var visibleLabels = desktopElements
             .Where(element => element.Name.LocalName == "TextBlock")

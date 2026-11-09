@@ -53,7 +53,7 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Produits** | Owner (lecture : Vendeur) | Liste filtrable, fiche, variantes, image, SKU/code-barres | PRD-* |
 | **Stock** | Owner | Niveaux, mouvements, réception, ajustement, alertes | STK-* |
 | **Ventes (historique)** | Owner | Page dédiée; filtres date/ticket/vendeur, détail fondé sur les instantanés, émission de facture, **annulation** avec motif | VTE-05…07 |
-| **Caisses et versements** | Owner | Sessions, écarts, confirmation de réception | BR-57 |
+| **Caisses et versements** | Owner | Page dédiée : sessions, écarts, filtres/pagination, versements en attente et confirmation de réception | BR-57 |
 | **Rapports** | Owner | Filtres, graphiques, export CSV | §7 de [[04-Regles-Metier]] |
 | **Utilisateurs** | Owner | Créer, désactiver, réinitialiser | AUTH-03 |
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
