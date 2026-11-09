@@ -181,7 +181,7 @@ Un clic sur une tuile ouvre un sélecteur couleur × taille indiquant le stock d
 
 Quand la caisse est fermée, le statut devient « Caisse fermée »; la vente et les commandes de panier sont bloquées par un message explicite et le bouton « Ouvrir la caisse » est présenté. La barre du haut affiche autrement « Caisse ouverte depuis <heure> · fond <montant> Ar ». Les textes et états utilisent `Strings.resx` et les brosses du thème, sans couleurs codées en dur.
 
-**Réalisation M5-UX — étape Caisse** : `CashierView` est désormais l'écran unique affiché pour la Caisse; la vue monolithique ne contient plus ses anciens blocs de vente et de paniers suspendus. Les opérations existantes restent réutilisées, y compris le paiement modal, les mouvements, les paniers en attente et la clôture en trois étapes. La recette visuelle à 1366 × 768 et les modes clair/sombre reste à valider par le Propriétaire avant toute migration de Produits.
+**Réalisation M5-UX — étape Caisse** : `CashierView` est désormais l'écran unique affiché pour la Caisse; la vue monolithique ne contient plus ses anciens blocs de vente et de paniers suspendus. Les opérations existantes restent réutilisées, y compris le paiement modal, les mouvements, les paniers en attente et la clôture en trois étapes. Le Propriétaire a confirmé la recette Windows en modes clair/sombre et aux échelles 100 %/125 % avant la migration de Produits.
 
 **Fenêtre modale Encaisser (F12)** :
 
@@ -201,7 +201,7 @@ Quand la caisse est fermée, le statut devient « Caisse fermée »; la vente et
 
 Le total et la monnaie à rendre sont affichés en grand, la monnaie étant la valeur la plus visible après le total. La fenêtre présente les modes actifs et autorise le paiement mixte; les coupures rapides ne s'affichent que pour les espèces. Une référence est demandée pour les modes qui l'exigent, notamment le mobile money. La case « Facture A4 » permet de saisir les coordonnées client avant validation. La validation enregistre la vente et son ticket de façon atomique; l'impression suit l'enregistrement et peut être relancée avec le bouton prévu.
 
-## 4. Écran Produits — wireframe à valider
+## 4. Écran Produits — wireframe validé
 
 **Liste des produits** (le Vendeur dispose d'une vue en lecture seule) :
 
@@ -219,7 +219,7 @@ Le total et la monnaie à rendre sont affichés en grand, la monnaie étant la v
 └────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-La liste filtre par recherche, catégorie, genre et stock bas; la pagination reste en bas de la liste. Le rôle Vendeur ne voit jamais le prix d'achat ni les commandes de modification. « Nouveau produit » ouvre une page dédiée, avec une seule étape visible à la fois :
+La liste filtre par recherche, catégorie, genre, couleur, taille et stock bas; la pagination reste en bas de la liste. Le Vendeur voit les détails et variantes en lecture seule, sans prix d'achat ni commandes de modification. « Nouveau produit », réservé au Propriétaire, ouvre une page dédiée avec une seule étape visible à la fois :
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────┐
@@ -235,23 +235,22 @@ La liste filtre par recherche, catégorie, genre et stock bas; la pagination res
 └────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-À l'étape Variantes, les couleurs et les tailles disponibles pour la catégorie alimentent une grille couleur × taille :
+À l'étape Variantes, le Propriétaire choisit les couleurs et les tailles disponibles pour la catégorie. Le produit est décliné selon les combinaisons sélectionnées (couleur × taille) :
 
 ```text
-Couleur \ Taille      S        M        L       XL
-Noir                 [ 4 ]    [ 2 ]    [  ]    [  ]
-Bleu                 [ 1 ]    [  ]     [ 3 ]    [  ]
-[ ] Même quantité pour toutes   Quantité commune [   ]
+[x] Noir   [ ] Bleu
+[x] S      [x] M      [ ] L      [ ] XL
 
-Aperçu (lecture seule)
-Code produit : TS-001
-Noir / S : SKU TS-001-NO-S · code-barres 200000000001
-Noir / M : SKU TS-001-NO-M · code-barres 200000000002
+Stock initial de chaque variante : 0
 ```
 
-Chaque case reçoit sa quantité initiale; l'option « Même quantité pour toutes » applique une quantité commune. L'aperçu complet, incluant le code produit, chaque SKU et chaque code-barres, apparaît avant confirmation et ne peut pas être modifié dans cet aperçu. La création du produit, des variantes et du stock initial est une transaction unique. Après succès, un message de confirmation propose « Créer un autre produit » et « Voir la liste ».
+La saisie ne modifie pas le stock : toute nouvelle variante commence à zéro, et les quantités évoluent ensuite uniquement via les mouvements de stock. Le code produit, les SKU et les codes-barres sont attribués par le cas d'usage pendant la transaction; ils ne sont donc pas prédits avant confirmation. Après succès, l'écran affiche ces références en lecture seule et propose « Créer un autre produit » ou « Voir la liste ».
 
-Le parcours contient **Identité** (nom, description, catégorie), **Prix** (détail obligatoire, gros et achat facultatifs), **Image** (choisir/retirer et aperçu), puis **Variantes et stock initial**. Le prix de gros doit être strictement inférieur au prix de détail; sinon un message d'erreur en français bloque la suite. Les champs numériques sont limités à 150–300 px, les formulaires utilisent deux colonnes, et les boutons Précédent/Suivant sont alignés à droite avec une seule action principale par étape. Les textes viennent de `Strings.resx`; les couleurs et états proviennent du thème, sans couleurs codées en dur. « Versement » désigne l'argent remis au Propriétaire; « remise » désigne uniquement une réduction de prix. Ce wireframe doit être validé avant toute migration de l'écran Produits.
+Le parcours contient **Identité** (nom, description, catégorie, genre), **Prix** (détail, gros, achat), **Image** (choisir/retirer et aperçu), puis **Variantes**. Les champs numériques sont limités à 150–300 px; les formulaires utilisent deux colonnes et les commandes Précédent/Suivant sont alignées à droite. Les textes viennent de `Strings.resx`; couleurs et états proviennent du thème. La contrainte métier documentée au §5 sur le prix de gros reste à aligner avec la validation existante du `CreateProductHandler` (voir Q-21 dans [[11-Decisions-Risques-Questions]]) et n'est pas modifiée par cette migration UX. « Versement » désigne l'argent remis au Propriétaire; « remise » désigne uniquement une réduction de prix.
+
+**Réalisation M5-UX — étape Produits** : la liste et la création sont maintenant une page dédiée; les filtres, pagination, détails/variantes et désactivation réutilisent `ProductListViewModel`, et la création réutilise `CatalogProductViewModel` et `CreateProductHandler`. Le parcours de création présente une étape à la fois. Les nouvelles variantes gardent un stock initial nul; les références générées sont affichées seulement après confirmation. La recette visuelle à 1366 × 768, à 100 %/125 % et en modes clair/sombre reste à effectuer par le Propriétaire avant une autre migration d'écran.
+
+**Recette manuelle M5-UX Produits (non exécutée)** : sur Windows, ouvrir Produits en modes clair et sombre à 1366 × 768, à 100 % puis 125 %. Comme Propriétaire, vérifier les filtres, la pagination, les variantes, les commandes de désactivation et l'ouverture/annulation du parcours; parcourir Identité → Prix → Image → Variantes dans les deux sens, confirmer le retrait d'image et le stock initial nul, puis créer un produit de test. Vérifier que les références générées apparaissent après succès, que « Créer un autre produit » réinitialise le formulaire et que « Voir la liste » rafraîchit le catalogue. En Vendeur, confirmer que la liste et les détails restent consultables sans prix d'achat ni commandes de création/désactivation. Consigner le résultat et les défauts avant validation du Propriétaire.
 
 **Historique des ventes (Propriétaire)** : filtres documentés par numéro de ticket, bornes de date métier et vendeur ; pagination ; détail des lignes et paiements à partir des instantanés conservés. Le Vendeur ne voit ni l'écran ni les commandes correspondantes ; la protection est aussi appliquée dans les handlers.
 

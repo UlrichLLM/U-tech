@@ -16,6 +16,8 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
 {
     private static readonly CompositeFormat ProductCreatedFormat =
         CompositeFormat.Parse(Strings.ProductCreated);
+    private static readonly CompositeFormat ProductCreationStepStatusFormat =
+        CompositeFormat.Parse(Strings.ProductCreationStepStatus);
 
     private IReadOnlyList<CatalogSizeOption> _allSizes = [];
 
@@ -56,6 +58,12 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
     private bool _isBusy;
 
     [ObservableProperty]
+    private bool _isCreatingProduct;
+
+    [ObservableProperty]
+    private int _currentStep;
+
+    [ObservableProperty]
     private string _errorMessage = string.Empty;
 
     [ObservableProperty]
@@ -63,6 +71,40 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
 
     [ObservableProperty]
     private CreatedProductSummary? _createdProduct;
+
+    public bool IsProductCreated => CreatedProduct is not null;
+
+    public bool CanGoToPreviousStep =>
+        IsCreatingProduct && !IsBusy && !IsProductCreated && CurrentStep > 0;
+
+    public bool CanGoToNextStep =>
+        IsCreatingProduct && !IsBusy && !IsProductCreated && CurrentStep < 3;
+
+    public bool CanCreateProduct =>
+        IsCreatingProduct && !IsBusy && !IsProductCreated && CurrentStep == 3;
+
+    public bool IsPriceStep => CurrentStep == 1;
+
+    public bool IsImageStep => CurrentStep == 2;
+
+    public bool IsVariantsStep => CurrentStep == 3;
+
+    public bool IsCreationFinalStep =>
+        IsCreatingProduct && !IsProductCreated && CurrentStep == 3;
+
+    public bool CanReturnToProductList => IsCreatingProduct && !IsBusy;
+
+    public string CreationStepStatus => string.Format(
+        CultureInfo.CurrentCulture,
+        ProductCreationStepStatusFormat,
+        CurrentStep + 1,
+        CurrentStep switch
+        {
+            0 => Strings.ProductStepIdentity,
+            1 => Strings.ProductStepPrices,
+            2 => Strings.ProductStepImage,
+            _ => Strings.ProductStepVariants
+        });
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
@@ -88,6 +130,48 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
         _allSizes = result.Value.Sizes;
         SelectedCategory = Categories.FirstOrDefault();
         ErrorMessage = string.Empty;
+    }
+
+    [RelayCommand]
+    private void StartNewProduct()
+    {
+        ClearDraft();
+        CurrentStep = 0;
+        CreatedProduct = null;
+        SuccessMessage = string.Empty;
+        ErrorMessage = string.Empty;
+        IsCreatingProduct = true;
+        NotifyNavigationCommands();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoToPreviousStep))]
+    private void PreviousStep()
+    {
+        if (CanGoToPreviousStep)
+        {
+            CurrentStep--;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoToNextStep))]
+    private void NextStep()
+    {
+        if (CanGoToNextStep)
+        {
+            CurrentStep++;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanReturnToProductList))]
+    private void ReturnToProductList()
+    {
+        ClearDraft();
+        CurrentStep = 0;
+        CreatedProduct = null;
+        SuccessMessage = string.Empty;
+        ErrorMessage = string.Empty;
+        IsCreatingProduct = false;
+        NotifyNavigationCommands();
     }
 
     public void SelectImage(string imagePath)
@@ -122,10 +206,10 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
         ImagePreview = null;
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanCreateProduct))]
     private async Task CreateProductAsync()
     {
-        if (IsBusy)
+        if (!CanCreateProduct)
         {
             return;
         }
@@ -177,15 +261,7 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
             WholesalePriceAr = 0;
             CostPriceAr = null;
             ClearImage();
-            foreach (var color in Colors)
-            {
-                color.IsSelected = false;
-            }
-
-            foreach (var size in Sizes)
-            {
-                size.IsSelected = false;
-            }
+            ClearVariantSelections();
         }
         finally
         {
@@ -200,16 +276,66 @@ public sealed partial class CatalogProductViewModel(CreateProductHandler handler
         Sizes.Clear();
         _allSizes = [];
         SelectedCategory = null;
+        ClearDraft();
+        ErrorMessage = string.Empty;
+        SuccessMessage = string.Empty;
+        CreatedProduct = null;
+        IsCreatingProduct = false;
+        CurrentStep = 0;
+        NotifyNavigationCommands();
+    }
+
+    private void ClearDraft()
+    {
         ProductName = string.Empty;
         ProductDescription = string.Empty;
+        SelectedGender = ProductGender.Unisex;
         SalePriceAr = 0;
         WholesalePriceAr = 0;
         CostPriceAr = null;
         ClearImage();
-        ErrorMessage = string.Empty;
-        SuccessMessage = string.Empty;
-        CreatedProduct = null;
+        ClearVariantSelections();
     }
+
+    private void ClearVariantSelections()
+    {
+        foreach (var color in Colors)
+        {
+            color.IsSelected = false;
+        }
+
+        foreach (var size in Sizes)
+        {
+            size.IsSelected = false;
+        }
+    }
+
+    private void NotifyNavigationCommands()
+    {
+        OnPropertyChanged(nameof(IsProductCreated));
+        OnPropertyChanged(nameof(CreationStepStatus));
+        OnPropertyChanged(nameof(CanGoToPreviousStep));
+        OnPropertyChanged(nameof(CanGoToNextStep));
+        OnPropertyChanged(nameof(CanCreateProduct));
+        OnPropertyChanged(nameof(IsPriceStep));
+        OnPropertyChanged(nameof(IsImageStep));
+        OnPropertyChanged(nameof(IsVariantsStep));
+        OnPropertyChanged(nameof(IsCreationFinalStep));
+        OnPropertyChanged(nameof(CanReturnToProductList));
+        PreviousStepCommand.NotifyCanExecuteChanged();
+        NextStepCommand.NotifyCanExecuteChanged();
+        CreateProductCommand.NotifyCanExecuteChanged();
+        ReturnToProductListCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnCurrentStepChanged(int value) => NotifyNavigationCommands();
+
+    partial void OnIsCreatingProductChanged(bool value) => NotifyNavigationCommands();
+
+    partial void OnIsBusyChanged(bool value) => NotifyNavigationCommands();
+
+    partial void OnCreatedProductChanged(CreatedProductSummary? value) =>
+        NotifyNavigationCommands();
 
     partial void OnSelectedCategoryChanged(CatalogCategoryOption? value)
     {

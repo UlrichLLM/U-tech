@@ -1,0 +1,583 @@
+<UserControl x:Class="UTech.Desktop.Features.Catalog.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UTech.Desktop.Controls"
+             xmlns:resources="clr-namespace:UTech.Desktop.Resources"
+             xmlns:catalog="clr-namespace:UTech.Domain.Catalog;assembly=UTech.Domain"
+             Background="{DynamicResource AppSurfaceBrush}"
+             Foreground="{DynamicResource AppTextBrush}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
+    <Grid Language="fr-FR" Margin="0,0,0,8">
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CatalogProduct.IsCreatingProduct}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right"
+                        Content="{x:Static resources:Strings.ProductCreationTitle}"
+                        Command="{Binding CatalogProduct.StartNewProductCommand}"
+                        Visibility="{Binding CanManageCatalog, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        MinHeight="44"
+                        Margin="12,0,0,0" />
+                <TextBlock Text="{x:Static resources:Strings.ProductCatalogTitle}"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+            <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                <TextBlock Text="{x:Static resources:Strings.CatalogSearch}" />
+                <TextBox Text="{Binding ProductList.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="120"
+                         MinHeight="44"
+                         ToolTip="{x:Static resources:Strings.CatalogSearch}"
+                         Margin="0,0,0,8" />
+                <WrapPanel>
+                    <StackPanel Margin="0,0,8,8">
+                        <TextBlock Text="{x:Static resources:Strings.CatalogCategoryFilter}" />
+                        <ComboBox ItemsSource="{Binding ProductList.Categories}"
+                                  SelectedItem="{Binding ProductList.SelectedCategory}"
+                                  DisplayMemberPath="Name"
+                                  Style="{StaticResource AllFilterComboBoxStyle}"
+                                  MinWidth="180"
+                                  MinHeight="44" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,8">
+                        <TextBlock Text="{x:Static resources:Strings.CatalogGenderFilter}" />
+                        <ComboBox SelectedValue="{Binding ProductList.SelectedGender}"
+                                  SelectedValuePath="Tag"
+                                  Style="{StaticResource AllFilterComboBoxStyle}"
+                                  MinWidth="140"
+                                  MinHeight="44">
+                            <ComboBoxItem Content="{x:Static resources:Strings.All}"
+                                          Tag="{x:Null}" />
+                            <ComboBoxItem Content="{x:Static resources:Strings.Men}"
+                                          Tag="{x:Static catalog:ProductGender.Men}" />
+                            <ComboBoxItem Content="{x:Static resources:Strings.Women}"
+                                          Tag="{x:Static catalog:ProductGender.Women}" />
+                            <ComboBoxItem Content="{x:Static resources:Strings.Unisex}"
+                                          Tag="{x:Static catalog:ProductGender.Unisex}" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,8">
+                        <TextBlock Text="{x:Static resources:Strings.CatalogColorFilter}" />
+                        <ComboBox ItemsSource="{Binding ProductList.Colors}"
+                                  SelectedItem="{Binding ProductList.SelectedColor}"
+                                  DisplayMemberPath="Name"
+                                  Style="{StaticResource AllFilterComboBoxStyle}"
+                                  MinWidth="140"
+                                  MinHeight="44" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,8">
+                        <TextBlock Text="{x:Static resources:Strings.CatalogSizeFilter}" />
+                        <ComboBox ItemsSource="{Binding ProductList.Sizes}"
+                                  SelectedItem="{Binding ProductList.SelectedSize}"
+                                  DisplayMemberPath="Label"
+                                  Style="{StaticResource AllFilterComboBoxStyle}"
+                                  MinWidth="120"
+                                  MinHeight="44" />
+                    </StackPanel>
+                    <CheckBox Content="{x:Static resources:Strings.CatalogLowStockOnly}"
+                              IsChecked="{Binding ProductList.LowStockOnly}"
+                              VerticalContentAlignment="Center"
+                              Margin="0,0,12,8" />
+                    <Button Content="{x:Static resources:Strings.CatalogClearFilters}"
+                            Command="{Binding ProductList.ClearFiltersCommand}"
+                            MinHeight="44"
+                            Margin="0,0,8,8" />
+                </WrapPanel>
+            </StackPanel>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ListView Grid.Column="0"
+                          ItemsSource="{Binding ProductList.Products}"
+                          SelectedItem="{Binding ProductList.SelectedProduct}"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          Margin="0,0,8,0">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="52" />
+                                </Grid.ColumnDefinitions>
+                                <Image Source="{Binding ThumbnailPath}"
+                                       Width="56"
+                                       Height="56"
+                                       Stretch="UniformToFill"
+                                       VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Margin="8,0">
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Code}"
+                                               Opacity="0.75" />
+                                    <TextBlock Text="{Binding CategoryName}"
+                                               Opacity="0.75" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding SalePriceAr, StringFormat={}{0:N0} Ar}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"
+                                           Margin="4" />
+                                <TextBlock Grid.Column="3"
+                                           Text="{Binding WholesalePriceAr, StringFormat={}{0:N0} Ar}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"
+                                           Margin="4" />
+                                <TextBlock Grid.Column="4"
+                                           Text="{Binding QuantityOnHand}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"
+                                           ToolTip="{x:Static resources:Strings.CatalogStock}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                    <TextBlock Text="{x:Static resources:Strings.CatalogProductVariantsTitle}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8" />
+                    <ListView ItemsSource="{Binding ProductList.Variants}"
+                              SelectedItem="{Binding ProductList.SelectedVariant}"
+                              MaxHeight="240">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4">
+                                    <TextBlock Text="{Binding DisplayName}"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Sku}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Barcode}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{x:Static resources:Strings.CatalogVariantStock}"
+                                                   Margin="0,0,4,0" />
+                                        <TextBlock Text="{Binding QuantityOnHand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <StackPanel Visibility="{Binding CanManageCatalog, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                Margin="0,8,0,0">
+                        <CheckBox Content="{x:Static resources:Strings.CatalogConfirmDeactivation}"
+                                  IsChecked="{Binding ProductList.ConfirmDeactivation}"
+                                  Margin="0,8" />
+                        <WrapPanel>
+                            <Button Content="{x:Static resources:Strings.CatalogDeactivateProduct}"
+                                    Command="{Binding ProductList.DeactivateSelectedProductCommand}"
+                                    MinHeight="44"
+                                    Margin="0,0,8,8" />
+                            <Button Content="{x:Static resources:Strings.CatalogDeactivateVariant}"
+                                    Command="{Binding ProductList.DeactivateSelectedVariantCommand}"
+                                    MinHeight="44"
+                                    Margin="0,0,8,8" />
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="3" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{x:Static resources:Strings.CatalogEmpty}"
+                               Visibility="{Binding ProductList.IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               Margin="0,0,0,4" />
+                    <controls:StatusMessage Message="{Binding ProductList.SuccessMessage}"
+                                            Kind="{x:Static controls:StatusMessageKind.Success}"
+                                            Margin="0,0,0,4" />
+                    <controls:StatusMessage Message="{Binding ProductList.ErrorMessage}"
+                                            Kind="{x:Static controls:StatusMessageKind.Error}" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center">
+                    <Button Content="{x:Static resources:Strings.CatalogPreviousPage}"
+                            Command="{Binding ProductList.PreviousPageCommand}"
+                            MinHeight="44"
+                            Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding ProductList.PageStatus}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0" />
+                    <Button Content="{x:Static resources:Strings.CatalogNextPage}"
+                            Command="{Binding ProductList.NextPageCommand}"
+                            MinHeight="44" />
+                </WrapPanel>
+            </Grid>
+        </Grid>
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CatalogProduct.IsCreatingProduct}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right"
+                        Content="{x:Static resources:Strings.Cancel}"
+                        Command="{Binding CatalogProduct.ReturnToProductListCommand}"
+                        MinHeight="44"
+                        Margin="12,0,0,0" />
+                <StackPanel>
+                    <TextBlock Text="{x:Static resources:Strings.ProductCreationTitle}"
+                               FontSize="20"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding CatalogProduct.CreationStepStatus}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </DockPanel>
+            <Grid Grid.Row="1">
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsPriceStep}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsImageStep}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsVariantsStep}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsProductCreated}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,12,12">
+                        <TextBlock Text="{x:Static resources:Strings.ProductName}" />
+                        <TextBox Text="{Binding CatalogProduct.ProductName, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="120"
+                                 MinHeight="44"
+                                 Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Margin="0,0,12,0">
+                        <TextBlock Text="{x:Static resources:Strings.ProductDescription}" />
+                        <TextBox Text="{Binding CatalogProduct.ProductDescription, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="500"
+                                 MinHeight="80"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,12">
+                        <TextBlock Text="{x:Static resources:Strings.ProductCategory}" />
+                        <ComboBox ItemsSource="{Binding CatalogProduct.Categories}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding CatalogProduct.SelectedCategory}"
+                                  MinHeight="44"
+                                  Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="12,0,0,0">
+                        <TextBlock Text="{x:Static resources:Strings.ProductGender}" />
+                        <ComboBox SelectedValue="{Binding CatalogProduct.SelectedGender}"
+                                  SelectedValuePath="Tag"
+                                  MinHeight="44"
+                                  Margin="0,4,0,0">
+                            <ComboBoxItem Content="{x:Static resources:Strings.Men}"
+                                          Tag="{x:Static catalog:ProductGender.Men}" />
+                            <ComboBoxItem Content="{x:Static resources:Strings.Women}"
+                                          Tag="{x:Static catalog:ProductGender.Women}" />
+                            <ComboBoxItem Content="{x:Static resources:Strings.Unisex}"
+                                          Tag="{x:Static catalog:ProductGender.Unisex}" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsPriceStep}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsProductCreated}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,12,12">
+                        <TextBlock Text="{x:Static resources:Strings.SalePrice}" />
+                        <TextBox Text="{Binding CatalogProduct.SalePriceAr, UpdateSourceTrigger=PropertyChanged}"
+                                 MinHeight="44"
+                                 MaxWidth="300"
+                                 Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,12">
+                        <TextBlock Text="{x:Static resources:Strings.WholesalePrice}" />
+                        <TextBox Text="{Binding CatalogProduct.WholesalePriceAr, UpdateSourceTrigger=PropertyChanged}"
+                                 MinHeight="44"
+                                 MaxWidth="300"
+                                 Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Margin="0,0,12,12">
+                        <TextBlock Text="{x:Static resources:Strings.CostPrice}" />
+                        <TextBox Text="{Binding CatalogProduct.CostPriceAr, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                                 MinHeight="44"
+                                 MaxWidth="300"
+                                 Margin="0,4,0,0" />
+                    </StackPanel>
+                    <controls:StatusMessage Grid.Row="2"
+                                            Grid.ColumnSpan="2"
+                                            Message="{x:Static resources:Strings.WholesalePriceThreshold}"
+                                            Kind="{x:Static controls:StatusMessageKind.Info}" />
+                </Grid>
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsImageStep}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsProductCreated}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Image Source="{Binding CatalogProduct.ImagePreview}"
+                           Width="200"
+                           Height="200"
+                           Stretch="UniformToFill"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                        <TextBlock Text="{x:Static resources:Strings.ProductImage}"
+                                   FontWeight="SemiBold" />
+                        <WrapPanel Margin="0,8,0,12">
+                            <Button Content="{x:Static resources:Strings.ChooseProductImage}"
+                                    Click="OnChooseProductImage"
+                                    MinHeight="44"
+                                    Margin="0,0,8,0" />
+                            <Button Content="{x:Static resources:Strings.ClearProductImage}"
+                                    Click="OnClearProductImage"
+                                    MinHeight="44" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsVariantsStep}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsProductCreated}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,8">
+                        <TextBlock Text="{x:Static resources:Strings.ChooseColors}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding CatalogProduct.Colors}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}"
+                                              IsChecked="{Binding IsSelected}"
+                                              MinHeight="44"
+                                              VerticalContentAlignment="Center"
+                                              Margin="0,0,16,0" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,8">
+                        <TextBlock Text="{x:Static resources:Strings.ChooseSizes}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8" />
+                        <ScrollViewer MaxHeight="250"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding CatalogProduct.Sizes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Label}"
+                                                  IsChecked="{Binding IsSelected}"
+                                                  MinHeight="44"
+                                                  VerticalContentAlignment="Center"
+                                                  Margin="0,0,16,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                    <controls:StatusMessage Grid.Row="1"
+                                            Grid.ColumnSpan="2"
+                                            Message="{x:Static resources:Strings.ProductInitialStockZero}"
+                                            Kind="{x:Static controls:StatusMessageKind.Info}" />
+                </Grid>
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CatalogProduct.IsProductCreated}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <controls:StatusMessage Message="{Binding CatalogProduct.SuccessMessage}"
+                                            Kind="{x:Static controls:StatusMessageKind.Success}"
+                                            Margin="0,0,0,12" />
+                    <StackPanel Grid.Row="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static resources:Strings.ProductCodeLabel}"
+                                       Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding CatalogProduct.CreatedProduct.Code}" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Static resources:Strings.ProductCreatedVariants}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,12,0,4" />
+                        <ListView ItemsSource="{Binding CatalogProduct.CreatedProduct.Variants}"
+                                  MaxHeight="240">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Sku}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Barcode}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                    <WrapPanel Grid.Row="2"
+                               HorizontalAlignment="Right"
+                               Margin="0,12,0,0">
+                        <Button Content="{x:Static resources:Strings.ProductCreateAnother}"
+                                Command="{Binding CatalogProduct.StartNewProductCommand}"
+                                MinHeight="44"
+                                Margin="0,0,8,0" />
+                        <Button Content="{x:Static resources:Strings.ProductReturnToCatalog}"
+                                Command="{Binding ProductList.RefreshCommand}"
+                                Click="OnReturnToCatalogClick"
+                                MinHeight="44" />
+                    </WrapPanel>
+                </Grid>
+            </Grid>
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <ProgressBar Width="160"
+                             Height="8"
+                             HorizontalAlignment="Left"
+                             VerticalAlignment="Center"
+                             IsIndeterminate="True"
+                             Visibility="{Binding CatalogProduct.IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button Content="{x:Static resources:Strings.ProductPreviousStep}"
+                            Command="{Binding CatalogProduct.PreviousStepCommand}"
+                            Visibility="{Binding CatalogProduct.CanGoToPreviousStep, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            MinHeight="44"
+                            Margin="0,0,8,0" />
+                    <Button Content="{x:Static resources:Strings.ProductNextStep}"
+                            Command="{Binding CatalogProduct.NextStepCommand}"
+                            Visibility="{Binding CatalogProduct.CanGoToNextStep, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            MinHeight="44"
+                            Margin="0,0,8,0" />
+                    <Button Content="{x:Static resources:Strings.CreateProduct}"
+                            Command="{Binding CatalogProduct.CreateProductCommand}"
+                            Visibility="{Binding CatalogProduct.IsCreationFinalStep, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            MinHeight="48" />
+                </WrapPanel>
+            </Grid>
+            <controls:StatusMessage Grid.Row="3"
+                                    Message="{Binding CatalogProduct.ErrorMessage}"
+                                    Kind="{x:Static controls:StatusMessageKind.Error}"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,12,0,0" />
+        </Grid>
+    </Grid>
+</UserControl>

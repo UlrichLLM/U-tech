@@ -228,6 +228,30 @@ public static class Strings
 
     public static string ProductCreationTitle => GetString(nameof(ProductCreationTitle));
 
+    public static string ProductCreationStepStatus => GetString(nameof(ProductCreationStepStatus));
+
+    public static string ProductStepIdentity => GetString(nameof(ProductStepIdentity));
+
+    public static string ProductStepPrices => GetString(nameof(ProductStepPrices));
+
+    public static string ProductStepImage => GetString(nameof(ProductStepImage));
+
+    public static string ProductStepVariants => GetString(nameof(ProductStepVariants));
+
+    public static string ProductPreviousStep => GetString(nameof(ProductPreviousStep));
+
+    public static string ProductNextStep => GetString(nameof(ProductNextStep));
+
+    public static string ProductCreateAnother => GetString(nameof(ProductCreateAnother));
+
+    public static string ProductReturnToCatalog => GetString(nameof(ProductReturnToCatalog));
+
+    public static string ProductInitialStockZero => GetString(nameof(ProductInitialStockZero));
+
+    public static string ProductCodeLabel => GetString(nameof(ProductCodeLabel));
+
+    public static string ProductCreatedVariants => GetString(nameof(ProductCreatedVariants));
+
     public static string ProductName => GetString(nameof(ProductName));
 
     public static string ProductDescription => GetString(nameof(ProductDescription));

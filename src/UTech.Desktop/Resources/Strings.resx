@@ -336,6 +336,42 @@
   <data name="ProductCreationTitle" xml:space="preserve">
     <value>Créer un produit</value>
   </data>
+  <data name="ProductCreationStepStatus" xml:space="preserve">
+    <value>Étape {0}/4 : {1}</value>
+  </data>
+  <data name="ProductStepIdentity" xml:space="preserve">
+    <value>Identité</value>
+  </data>
+  <data name="ProductStepPrices" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="ProductStepImage" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="ProductStepVariants" xml:space="preserve">
+    <value>Variantes</value>
+  </data>
+  <data name="ProductPreviousStep" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="ProductNextStep" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="ProductCreateAnother" xml:space="preserve">
+    <value>Créer un autre produit</value>
+  </data>
+  <data name="ProductReturnToCatalog" xml:space="preserve">
+    <value>Voir la liste</value>
+  </data>
+  <data name="ProductInitialStockZero" xml:space="preserve">
+    <value>Les nouvelles variantes commencent avec un stock nul. Utilisez l’écran Stock pour enregistrer les mouvements.</value>
+  </data>
+  <data name="ProductCodeLabel" xml:space="preserve">
+    <value>Code produit :</value>
+  </data>
+  <data name="ProductCreatedVariants" xml:space="preserve">
+    <value>Variantes créées</value>
+  </data>
   <data name="ProductName" xml:space="preserve">
     <value>Nom du produit</value>
   </data>

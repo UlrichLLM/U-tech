@@ -26,6 +26,37 @@ public sealed class CatalogProductViewModelTests
     }
 
     [Fact]
+    public async Task ProductCreationNavigation_StartsAndMovesBetweenSteps()
+    {
+        var viewModel = CreateViewModel(new MemoryCatalogStore(), Role.Owner);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        viewModel.StartNewProductCommand.Execute(null);
+
+        Assert.True(viewModel.IsCreatingProduct);
+        Assert.Equal(0, viewModel.CurrentStep);
+        Assert.True(viewModel.NextStepCommand.CanExecute(null));
+        for (var step = 0; step < 3; step++)
+        {
+            viewModel.NextStepCommand.Execute(null);
+            if (step == 0)
+            {
+                Assert.True(viewModel.IsPriceStep);
+            }
+        }
+
+        Assert.Equal(3, viewModel.CurrentStep);
+        Assert.True(viewModel.IsVariantsStep);
+        Assert.True(viewModel.IsCreationFinalStep);
+        Assert.True(viewModel.CanCreateProduct);
+        viewModel.PreviousStepCommand.Execute(null);
+        Assert.Equal(2, viewModel.CurrentStep);
+        Assert.True(viewModel.IsImageStep);
+        viewModel.ReturnToProductListCommand.Execute(null);
+        Assert.False(viewModel.IsCreatingProduct);
+    }
+
+    [Fact]
     public async Task SelectImage_WhenPngIsValid_ShowsPreviewAndCanClearSelection()
     {
         var viewModel = CreateViewModel(new MemoryCatalogStore(), Role.Owner);
@@ -54,6 +85,10 @@ public sealed class CatalogProductViewModelTests
         var store = new MemoryCatalogStore();
         var viewModel = CreateViewModel(store, Role.Owner);
         await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.StartNewProductCommand.Execute(null);
+        viewModel.NextStepCommand.Execute(null);
+        viewModel.NextStepCommand.Execute(null);
+        viewModel.NextStepCommand.Execute(null);
         viewModel.ProductName = "T-shirt coton";
         viewModel.SalePriceAr = 25_000;
         Assert.Equal(25_000, viewModel.WholesalePriceAr);
@@ -66,6 +101,8 @@ public sealed class CatalogProductViewModelTests
 
         await viewModel.CreateProductCommand.ExecuteAsync(null);
 
+        Assert.True(viewModel.IsProductCreated);
+        Assert.False(viewModel.CanCreateProduct);
         Assert.Equal(4, store.SavedCommand!.Variants.Count);
         Assert.Equal(20_000, store.SavedCommand.WholesalePriceAr);
         Assert.Equal(

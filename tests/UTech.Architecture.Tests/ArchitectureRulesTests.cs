@@ -239,6 +239,40 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void ProductsPage_IsMappedAndSeparatesCatalogFromMainWindow()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var productsView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Catalog",
+            "ProductsView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"));
+        Assert.DoesNotContain(
+            mainWindow.Descendants(),
+            element => element.Attribute("DataContext")?.Value is "{Binding ProductList}"
+                or "{Binding CatalogProduct}");
+        Assert.Contains(
+            productsView.Descendants().Where(element => element.Name.LocalName == "ListView"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding ProductList.Products}");
+        Assert.Contains(
+            productsView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding CatalogProduct.StartNewProductCommand}"
+                && element.Attribute("Visibility")?.Value
+                    == "{Binding CanManageCatalog, Converter={StaticResource BooleanToVisibilityConverter}}");
+    }
+
+    [Fact]
     public void ShellAndJournal_ExposeCashOpeningAndClosingActions()
     {
         var sourceRoot = FindRepositoryRoot();
@@ -310,7 +344,17 @@ public sealed class ArchitectureRulesTests
             "src",
             "UTech.Desktop",
             "MainWindow.xaml"));
-        var visibleLabels = mainWindow.Descendants()
+        var productsView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Catalog",
+            "ProductsView.xaml"));
+        var desktopElements = mainWindow.Descendants()
+            .Concat(productsView.Descendants())
+            .ToArray();
+        var visibleLabels = desktopElements
             .Where(element => element.Name.LocalName == "TextBlock")
             .Select(element => element.Attribute("Text")?.Value)
             .ToArray();
@@ -330,7 +374,7 @@ public sealed class ArchitectureRulesTests
         Assert.Contains("{x:Static resources:Strings.SizeScale}", visibleLabels);
         Assert.Contains("{x:Static resources:Strings.Order}", visibleLabels);
 
-        Assert.True(mainWindow.Descendants().Count(element =>
+        Assert.True(productsView.Descendants().Count(element =>
             element.Name.LocalName == "ComboBox"
             && element.Attribute("Style")?.Value == "{StaticResource AllFilterComboBoxStyle}") >= 4);
     }

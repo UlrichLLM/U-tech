@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:UTech.Desktop.Controls"
         xmlns:identity="clr-namespace:UTech.Domain.Identity;assembly=UTech.Domain"
-        xmlns:catalog="clr-namespace:UTech.Domain.Catalog;assembly=UTech.Domain"
+        xmlns:identityViewModels="clr-namespace:UTech.Desktop.Features.Identity"
+        xmlns:catalogViews="clr-namespace:UTech.Desktop.Features.Catalog"
         xmlns:shell="clr-namespace:UTech.Desktop.Shell"
         xmlns:resources="clr-namespace:UTech.Desktop.Resources"
         xmlns:features="clr-namespace:UTech.Desktop.Features.Sales"
@@ -814,214 +815,6 @@
                                 Command="{Binding CompletePasswordChangeCommand}"
                                 MinHeight="48" />
                     </StackPanel>
-                    <StackPanel Visibility="{Binding CanViewCatalog, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                DataContext="{Binding ProductList}"
-                                Margin="0,24,0,0">
-                        <StackPanel Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Products}">
-                        <TextBlock Text="{x:Static resources:Strings.CatalogSearch}" />
-                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                 MaxLength="120"
-                                 MinHeight="44"
-                                 MaxWidth="320"
-                                 ToolTip="{x:Static resources:Strings.CatalogSearch}"
-                                 Margin="0,0,0,8" />
-                        <WrapPanel Margin="0,0,0,8">
-                            <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="{x:Static resources:Strings.CatalogCategoryFilter}" />
-                                <ComboBox ItemsSource="{Binding Categories}"
-                                          SelectedItem="{Binding SelectedCategory}"
-                                          DisplayMemberPath="Name"
-                                          Style="{StaticResource AllFilterComboBoxStyle}"
-                                          MinWidth="180"
-                                          MinHeight="44" />
-                            </StackPanel>
-                            <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="{x:Static resources:Strings.CatalogGenderFilter}" />
-                                <ComboBox SelectedValue="{Binding SelectedGender}"
-                                          SelectedValuePath="Tag"
-                                          Style="{StaticResource AllFilterComboBoxStyle}"
-                                          MinWidth="140"
-                                          MinHeight="44">
-                                <ComboBoxItem Content="{x:Static resources:Strings.All}"
-                                              Tag="{x:Null}" />
-                                <ComboBoxItem Content="{x:Static resources:Strings.Men}"
-                                              Tag="{x:Static catalog:ProductGender.Men}" />
-                                <ComboBoxItem Content="{x:Static resources:Strings.Women}"
-                                              Tag="{x:Static catalog:ProductGender.Women}" />
-                                <ComboBoxItem Content="{x:Static resources:Strings.Unisex}"
-                                              Tag="{x:Static catalog:ProductGender.Unisex}" />
-                                </ComboBox>
-                            </StackPanel>
-                            <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="{x:Static resources:Strings.CatalogColorFilter}" />
-                                <ComboBox ItemsSource="{Binding Colors}"
-                                          SelectedItem="{Binding SelectedColor}"
-                                          DisplayMemberPath="Name"
-                                          Style="{StaticResource AllFilterComboBoxStyle}"
-                                          MinWidth="140"
-                                          MinHeight="44" />
-                            </StackPanel>
-                            <StackPanel Margin="0,0,8,8">
-                                <TextBlock Text="{x:Static resources:Strings.CatalogSizeFilter}" />
-                                <ComboBox ItemsSource="{Binding Sizes}"
-                                          SelectedItem="{Binding SelectedSize}"
-                                          DisplayMemberPath="Label"
-                                          Style="{StaticResource AllFilterComboBoxStyle}"
-                                          MinWidth="120"
-                                          MinHeight="44" />
-                            </StackPanel>
-                            <CheckBox Content="{x:Static resources:Strings.CatalogLowStockOnly}"
-                                      IsChecked="{Binding LowStockOnly}"
-                                      VerticalContentAlignment="Center"
-                                      Margin="0,0,12,8" />
-                            <Button Content="{x:Static resources:Strings.CatalogClearFilters}"
-                                    Command="{Binding ClearFiltersCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,8,8" />
-                        </WrapPanel>
-                        <ListView ItemsSource="{Binding Products}"
-                                  SelectedItem="{Binding SelectedProduct}"
-                                  MinHeight="100"
-                                  MaxHeight="420"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <ListView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="72" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="140" />
-                                            <ColumnDefinition Width="100" />
-                                            <ColumnDefinition Width="100" />
-                                        </Grid.ColumnDefinitions>
-                                        <Image Source="{Binding ThumbnailPath}"
-                                               Width="64"
-                                               Height="64"
-                                               Stretch="UniformToFill"
-                                               VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    Margin="8,0">
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontWeight="SemiBold"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Code}"
-                                                       Opacity="0.75" />
-                                            <TextBlock Text="{Binding CategoryName}"
-                                                       Opacity="0.75" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="2"
-                                                   Text="{Binding SalePriceAr, StringFormat={}{0:N0} Ar}"
-                                                   VerticalAlignment="Center"
-                                                   HorizontalAlignment="Right"
-                                                   Margin="4" />
-                                        <TextBlock Grid.Column="3"
-                                                   Text="{Binding VariantCount}"
-                                                   VerticalAlignment="Center"
-                                                   HorizontalAlignment="Center"
-                                                   ToolTip="{x:Static resources:Strings.CatalogVariants}" />
-                                        <TextBlock Grid.Column="4"
-                                                   Text="{Binding QuantityOnHand}"
-                                                   VerticalAlignment="Center"
-                                                   HorizontalAlignment="Center"
-                                                   ToolTip="{x:Static resources:Strings.CatalogStock}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                        <StackPanel Visibility="{Binding DataContext.CanManageCatalog, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                    Margin="0,12,0,0">
-                            <TextBlock Text="{x:Static resources:Strings.CatalogProductVariantsTitle}"
-                                       FontWeight="SemiBold"
-                                       Margin="0,0,0,8" />
-                            <Grid Margin="4,0,4,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="160" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="70" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static resources:Strings.CatalogVariantIdentity}"
-                                           FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Static resources:Strings.CatalogVariantSku}"
-                                           FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="2"
-                                           Text="{x:Static resources:Strings.CatalogVariantBarcode}"
-                                           FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="3"
-                                           Text="{x:Static resources:Strings.CatalogVariantStock}"
-                                           FontWeight="SemiBold"
-                                           HorizontalAlignment="Right" />
-                            </Grid>
-                            <ListView ItemsSource="{Binding Variants}"
-                                      SelectedItem="{Binding SelectedVariant}"
-                                      MinHeight="48"
-                                      MaxHeight="180">
-                                <ListView.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="160" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="70" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding DisplayName}"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding Sku}"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2"
-                                                       Text="{Binding Barcode}"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="3"
-                                                       Text="{Binding QuantityOnHand}"
-                                                       HorizontalAlignment="Right"
-                                                       VerticalAlignment="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
-                            <CheckBox Content="{x:Static resources:Strings.CatalogConfirmDeactivation}"
-                                      IsChecked="{Binding ConfirmDeactivation}"
-                                      Margin="0,8" />
-                            <WrapPanel>
-                                <Button Content="{x:Static resources:Strings.CatalogDeactivateProduct}"
-                                        Command="{Binding DeactivateSelectedProductCommand}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8" />
-                                <Button Content="{x:Static resources:Strings.CatalogDeactivateVariant}"
-                                        Command="{Binding DeactivateSelectedVariantCommand}"
-                                        MinHeight="44"
-                                        Margin="0,0,8,8" />
-                            </WrapPanel>
-                            <controls:StatusMessage Message="{Binding SuccessMessage}"
-                                                    Kind="{x:Static controls:StatusMessageKind.Success}"
-                                                    Margin="0,4" />
-                        </StackPanel>
-                        <TextBlock Text="{x:Static resources:Strings.CatalogEmpty}"
-                                   Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                   Margin="0,8,0,0" />
-                        <controls:StatusMessage Message="{Binding ErrorMessage}"
-                                                Kind="{x:Static controls:StatusMessageKind.Error}"
-                                                Margin="0,8,0,0" />
-                        <WrapPanel HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   Margin="0,8,0,0">
-                            <Button Content="{x:Static resources:Strings.CatalogPreviousPage}"
-                                    Command="{Binding PreviousPageCommand}"
-                                    MinHeight="44"
-                                    Margin="0,0,8,0" />
-                            <TextBlock Text="{Binding PageStatus}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                            <Button Content="{x:Static resources:Strings.CatalogNextPage}"
-                                    Command="{Binding NextPageCommand}"
-                                    MinHeight="44" />
-                        </WrapPanel>
-                        </StackPanel>
-                    </StackPanel>
                     <StackPanel Visibility="{Binding CanManageInventory, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 DataContext="{Binding Inventory}"
                                 Margin="0,24,0,0">
@@ -1442,124 +1235,6 @@
                 </StackPanel>
                 </StackPanel>
 
-                <StackPanel Visibility="{Binding CanManageCatalog, Converter={StaticResource BooleanToVisibilityConverter}}"
-                            Margin="0,24,0,0">
-                    <StackPanel Visibility="{Binding Shell.CurrentPage, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Products}">
-                    <StackPanel DataContext="{Binding CatalogProduct}">
-                        <TextBlock Text="{x:Static resources:Strings.ProductCreationTitle}"
-                               FontSize="20"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ProductName}" />
-                    <TextBox Text="{Binding ProductName, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="120"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ProductDescription}" />
-                    <TextBox Text="{Binding ProductDescription, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="500"
-                             MinHeight="60"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ProductCategory}" />
-                    <ComboBox ItemsSource="{Binding Categories}"
-                              DisplayMemberPath="Name"
-                              SelectedItem="{Binding SelectedCategory}"
-                              MinHeight="44"
-                              Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ProductGender}" />
-                    <ComboBox SelectedValue="{Binding SelectedGender}"
-                              SelectedValuePath="Tag"
-                              MinHeight="44"
-                              Margin="0,4,0,12">
-                        <ComboBoxItem Content="{x:Static resources:Strings.Men}"
-                                      Tag="{x:Static catalog:ProductGender.Men}" />
-                        <ComboBoxItem Content="{x:Static resources:Strings.Women}"
-                                      Tag="{x:Static catalog:ProductGender.Women}" />
-                        <ComboBoxItem Content="{x:Static resources:Strings.Unisex}"
-                                      Tag="{x:Static catalog:ProductGender.Unisex}" />
-                    </ComboBox>
-                    <TextBlock Text="{x:Static resources:Strings.SalePrice}" />
-                    <TextBox Text="{Binding SalePriceAr, UpdateSourceTrigger=PropertyChanged}"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.WholesalePrice}" />
-                    <TextBox Text="{Binding WholesalePriceAr, UpdateSourceTrigger=PropertyChanged}"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.CostPrice}" />
-                    <TextBox Text="{Binding CostPriceAr, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
-                             MinHeight="44"
-                             Margin="0,4,0,12" />
-                    <TextBlock Text="{x:Static resources:Strings.ProductImage}"
-                               FontWeight="SemiBold" />
-                    <Image Source="{Binding ImagePreview}"
-                           Width="160"
-                           Height="160"
-                           Stretch="UniformToFill"
-                           HorizontalAlignment="Left"
-                           Margin="0,8" />
-                    <WrapPanel Margin="0,0,0,12">
-                        <Button Content="{x:Static resources:Strings.ChooseProductImage}"
-                                Click="OnChooseProductImage"
-                                MinHeight="44"
-                                Margin="0,0,8,0" />
-                        <Button Content="{x:Static resources:Strings.ClearProductImage}"
-                                Click="OnClearProductImage"
-                                MinHeight="44" />
-                    </WrapPanel>
-                    <TextBlock Text="{x:Static resources:Strings.ChooseColors}"
-                               FontWeight="SemiBold" />
-                    <ItemsControl ItemsSource="{Binding Colors}"
-                                  Margin="0,4,0,12">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <CheckBox Content="{Binding Name}"
-                                          IsChecked="{Binding IsSelected}"
-                                          MinHeight="44"
-                                          VerticalContentAlignment="Center"
-                                          Margin="0,0,16,0" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock Text="{x:Static resources:Strings.ChooseSizes}"
-                               FontWeight="SemiBold" />
-                    <ItemsControl ItemsSource="{Binding Sizes}"
-                                  Margin="0,4,0,12">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <CheckBox Content="{Binding Label}"
-                                          IsChecked="{Binding IsSelected}"
-                                          MinHeight="44"
-                                          VerticalContentAlignment="Center"
-                                          Margin="0,0,16,0" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Content="{x:Static resources:Strings.CreateProduct}"
-                            Command="{Binding CreateProductCommand}"
-                            MinHeight="48" />
-                    <controls:StatusMessage Message="{Binding SuccessMessage}"
-                                            Kind="{x:Static controls:StatusMessageKind.Success}"
-                                            Margin="0,12,0,0" />
-                        <controls:StatusMessage Message="{Binding ErrorMessage}"
-                                                Kind="{x:Static controls:StatusMessageKind.Error}"
-                                                Margin="0,8,0,0" />
-                    </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-
                 <controls:StatusMessage Message="{Binding ErrorMessage}"
                                         Kind="{x:Static controls:StatusMessageKind.Error}"
                                         Margin="0,16,0,0" />
@@ -1570,6 +1245,14 @@
                 <ContentControl.Resources>
                     <DataTemplate DataType="{x:Type features:CashierViewModel}">
                         <features:CashierView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+            <ContentControl Content="{Binding}"
+                            Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Products}">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
+                        <catalogViews:ProductsView />
                     </DataTemplate>
                 </ContentControl.Resources>
             </ContentControl>

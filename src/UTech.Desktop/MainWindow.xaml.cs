@@ -96,24 +96,6 @@ public partial class MainWindow : Window
     private void OnNewPasswordConfirmationChanged(object sender, RoutedEventArgs e) =>
         _viewModel.NewPasswordConfirmation = NewPasswordConfirmation.Password;
 
-    private void OnChooseProductImage(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = Strings.ProductImageDialogTitle,
-            Filter = Strings.ProductImageFileFilter,
-            CheckFileExists = true,
-            Multiselect = false
-        };
-        if (dialog.ShowDialog(this) == true)
-        {
-            _viewModel.CatalogProduct.SelectImage(dialog.FileName);
-        }
-    }
-
-    private void OnClearProductImage(object sender, RoutedEventArgs e) =>
-        _viewModel.CatalogProduct.ClearImage();
-
     private async void OnChooseShopLogoClick(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
