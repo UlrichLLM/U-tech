@@ -704,6 +704,12 @@ public static class Strings
 
     public static string ReportTabMarginAndDeadStock => GetString(nameof(ReportTabMarginAndDeadStock));
 
+    public static string ReportCategoryChartTitle => GetString(nameof(ReportCategoryChartTitle));
+
+    public static string ReportSellerChartTitle => GetString(nameof(ReportSellerChartTitle));
+
+    public static string ReportPaymentMethodChartTitle => GetString(nameof(ReportPaymentMethodChartTitle));
+
     public static string ReportSalesCount => GetString(nameof(ReportSalesCount));
 
     public static string ReportPaymentCount => GetString(nameof(ReportPaymentCount));

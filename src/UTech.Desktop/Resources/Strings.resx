@@ -996,6 +996,15 @@
   <data name="ReportTabMarginAndDeadStock" xml:space="preserve">
     <value>Marge et stock mort</value>
   </data>
+  <data name="ReportCategoryChartTitle" xml:space="preserve">
+    <value>Chiffre d'affaires par catégorie</value>
+  </data>
+  <data name="ReportSellerChartTitle" xml:space="preserve">
+    <value>Chiffre d'affaires par vendeur</value>
+  </data>
+  <data name="ReportPaymentMethodChartTitle" xml:space="preserve">
+    <value>Montants encaissés par mode de paiement</value>
+  </data>
   <data name="ReportSalesCount" xml:space="preserve">
     <value>Ventes</value>
   </data>

@@ -21,7 +21,7 @@ Retour : [[00-INDEX]] · Données : [[03-Modele-de-donnees]] · Règles agent : 
 | PDF (facture A4) | QuestPDF Community (ADR-007) | Alternative : PDFsharp (MIT) |
 | Ticket 80 mm | Émetteur ESC/POS maison + envoi RAW au spooler Windows | ADR-008 |
 | Images produit | API WPF native (`BitmapDecoder`/`JpegBitmapEncoder`) | Redimensionnement sans dépendance |
-| Graphiques | À choisir par spike (LiveCharts2 ou ScottPlot, tous deux MIT) | ADR-011 |
+| Graphiques | LiveCharts2 WPF (`LiveChartsCore.SkiaSharpView.WPF`), séries liées aux données MVVM | ADR-011 |
 | Icônes | Police **Segoe Fluent Icons** (incluse dans Windows 11) | Zéro ressource distante |
 | Tests | xUnit v3, Shouldly, NSubstitute, NetArchTest | [[08-Strategie-de-Tests]] |
 | Installateur | `dotnet publish` self-contained + **Inno Setup** | ADR-009 |

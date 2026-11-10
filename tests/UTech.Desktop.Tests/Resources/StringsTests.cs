@@ -44,6 +44,9 @@ public sealed class StringsTests
         Assert.Equal("Rapports", Strings.NavReports);
         Assert.Equal("Rapports de ventes et de stock", Strings.ReportsPageTitle);
         Assert.Equal("Marge et stock mort", Strings.ReportTabMarginAndDeadStock);
+        Assert.Equal("Chiffre d'affaires par catégorie", Strings.ReportCategoryChartTitle);
+        Assert.Equal("Chiffre d'affaires par vendeur", Strings.ReportSellerChartTitle);
+        Assert.Equal("Montants encaissés par mode de paiement", Strings.ReportPaymentMethodChartTitle);
         Assert.Equal("Aucune vente", Strings.ReportNeverSold);
         Assert.Equal("Actif", Strings.AccountActive);
         Assert.Equal("Inactif", Strings.AccountInactive);
@@ -337,6 +340,9 @@ public sealed class StringsTests
                 Strings.ReportTabSellers,
                 Strings.ReportTabPaymentMethods,
                 Strings.ReportTabMarginAndDeadStock,
+                Strings.ReportCategoryChartTitle,
+                Strings.ReportSellerChartTitle,
+                Strings.ReportPaymentMethodChartTitle,
                 Strings.ReportSalesCount,
                 Strings.ReportPaymentCount,
                 Strings.ReportQuantity,

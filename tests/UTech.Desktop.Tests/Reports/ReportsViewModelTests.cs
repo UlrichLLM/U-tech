@@ -44,6 +44,37 @@ public sealed class ReportsViewModelTests
     }
 
     [Fact]
+    public async Task LoadReport_ProjectsBreakdownsToRevenueChartSeries()
+    {
+        var report = new SalesAnalysisReport(
+            [
+                new SalesBreakdownItem("T-shirts", 2, 4, 183_000),
+                new SalesBreakdownItem("Polos", 1, 2, 97_000)
+            ],
+            [new SalesBreakdownItem("Vendeur", 2, 6, 280_000)],
+            [
+                new PaymentMethodSales("Espèces", 2, 180_000),
+                new PaymentMethodSales("Mobile Money", 1, 100_000)
+            ],
+            new GrossMarginSummary(83_000, 3, 5, 1, 2),
+            []);
+        var viewModel = CreateViewModel(new RecordingSalesReportStore(report));
+
+        await viewModel.LoadReportCommand.ExecuteAsync(null);
+
+        Assert.Equal("T-shirts", viewModel.CategoryChartSeries[0].Name);
+        Assert.Equal(new long[] { 183_000 }, viewModel.CategoryChartSeries[0].Values);
+        Assert.Equal("Polos", viewModel.CategoryChartSeries[1].Name);
+        Assert.Equal(new long[] { 97_000 }, viewModel.CategoryChartSeries[1].Values);
+        Assert.Equal("Vendeur", Assert.Single(viewModel.SellerChartSeries).Name);
+        Assert.Equal(new long[] { 280_000 }, viewModel.SellerChartSeries[0].Values);
+        Assert.Equal("Espèces", viewModel.PaymentMethodChartSeries[0].Name);
+        Assert.Equal(new long[] { 180_000 }, viewModel.PaymentMethodChartSeries[0].Values);
+        Assert.Equal("Mobile Money", viewModel.PaymentMethodChartSeries[1].Name);
+        Assert.Equal(new long[] { 100_000 }, viewModel.PaymentMethodChartSeries[1].Values);
+    }
+
+    [Fact]
     public async Task LoadReport_EmptyReportShowsExplicitEmptyStates()
     {
         var viewModel = CreateViewModel(new RecordingSalesReportStore());
@@ -54,6 +85,9 @@ public sealed class ReportsViewModelTests
         Assert.True(viewModel.HasNoSellerSales);
         Assert.True(viewModel.HasNoPaymentSales);
         Assert.True(viewModel.HasNoDeadStock);
+        Assert.Empty(viewModel.CategoryChartSeries);
+        Assert.Empty(viewModel.SellerChartSeries);
+        Assert.Empty(viewModel.PaymentMethodChartSeries);
     }
 
     [Fact]
@@ -86,6 +120,9 @@ public sealed class ReportsViewModelTests
         Assert.Empty(viewModel.SellerSales);
         Assert.Empty(viewModel.PaymentMethodSales);
         Assert.Empty(viewModel.DeadStock);
+        Assert.Empty(viewModel.CategoryChartSeries);
+        Assert.Empty(viewModel.SellerChartSeries);
+        Assert.Empty(viewModel.PaymentMethodChartSeries);
         Assert.Equal(string.Empty, viewModel.GrossMarginText);
         Assert.False(viewModel.HasNoCategorySales);
         Assert.False(viewModel.HasNoSellerSales);

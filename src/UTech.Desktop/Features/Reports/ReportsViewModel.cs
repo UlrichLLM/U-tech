@@ -35,6 +35,12 @@ public sealed partial class ReportsViewModel(
 
     public ObservableCollection<DeadStockVariantRow> DeadStock { get; } = [];
 
+    public ObservableCollection<ReportChartSeries> CategoryChartSeries { get; } = [];
+
+    public ObservableCollection<ReportChartSeries> SellerChartSeries { get; } = [];
+
+    public ObservableCollection<ReportChartSeries> PaymentMethodChartSeries { get; } = [];
+
     [ObservableProperty]
     private ReportingPeriodKind _selectedPeriodKind = ReportingPeriodKind.Day;
 
@@ -99,6 +105,9 @@ public sealed partial class ReportsViewModel(
         SellerSales.Clear();
         PaymentMethodSales.Clear();
         DeadStock.Clear();
+        CategoryChartSeries.Clear();
+        SellerChartSeries.Clear();
+        PaymentMethodChartSeries.Clear();
         GrossMarginText = string.Empty;
         CostedLineCountText = string.Empty;
         CostedQuantityText = string.Empty;
@@ -161,24 +170,30 @@ public sealed partial class ReportsViewModel(
     private void UpdateReport(SalesAnalysisReport report)
     {
         CategorySales.Clear();
+        CategoryChartSeries.Clear();
         foreach (var item in report.ByCategory)
         {
             CategorySales.Add(ToBreakdownRow(item));
+            CategoryChartSeries.Add(new(item.Name, [item.RevenueAr]));
         }
 
         SellerSales.Clear();
+        SellerChartSeries.Clear();
         foreach (var item in report.BySeller)
         {
             SellerSales.Add(ToBreakdownRow(item));
+            SellerChartSeries.Add(new(item.Name, [item.RevenueAr]));
         }
 
         PaymentMethodSales.Clear();
+        PaymentMethodChartSeries.Clear();
         foreach (var item in report.ByPaymentMethod)
         {
             PaymentMethodSales.Add(new PaymentMethodSalesRow(
                 item.PaymentMethodName,
                 item.PaymentCount.ToString("N0", FrenchCulture),
                 MoneyFormatter.FormatAriary(item.AmountAr)));
+            PaymentMethodChartSeries.Add(new(item.PaymentMethodName, [item.AmountAr]));
         }
 
         DeadStock.Clear();

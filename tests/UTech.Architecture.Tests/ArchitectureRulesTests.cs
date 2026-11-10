@@ -531,6 +531,24 @@ public sealed class ArchitectureRulesTests
         Assert.Contains(
             reportsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
             element => element.Attribute("ItemsSource")?.Value == "{Binding Reports.DeadStock}");
+        var charts = reportsView.Descendants()
+            .Where(element => element.Name.LocalName == "CartesianChart")
+            .ToArray();
+        Assert.Equal(3, charts.Length);
+        Assert.Contains(
+            charts,
+            chart => chart.Attribute("SeriesSource")?.Value == "{Binding Reports.CategoryChartSeries}");
+        Assert.Contains(
+            charts,
+            chart => chart.Attribute("SeriesSource")?.Value == "{Binding Reports.SellerChartSeries}");
+        Assert.Contains(
+            charts,
+            chart => chart.Attribute("SeriesSource")?.Value == "{Binding Reports.PaymentMethodChartSeries}");
+        Assert.All(
+            charts,
+            chart => Assert.Contains(
+                chart.Descendants().Where(element => element.Name.LocalName == "XamlColumnSeries"),
+                series => series.Attribute("Values")?.Value == "{Binding Values}"));
     }
 
     [Fact]
