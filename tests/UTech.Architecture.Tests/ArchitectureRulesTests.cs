@@ -715,6 +715,13 @@ public sealed class ArchitectureRulesTests
             "Features",
             "Sales",
             "CashSessionsView.xaml"));
+        var cashJournalView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Sales",
+            "CashJournalView.xaml"));
         var dashboardView = XDocument.Load(Path.Combine(
             sourceRoot,
             "src",
@@ -722,6 +729,13 @@ public sealed class ArchitectureRulesTests
             "Features",
             "Reports",
             "DashboardView.xaml"));
+        var reportsView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Reports",
+            "ReportsView.xaml"));
         var desktopElements = mainWindow.Descendants()
             .Concat(productsView.Descendants())
             .Concat(salesHistoryView.Descendants())
@@ -752,16 +766,29 @@ public sealed class ArchitectureRulesTests
             element.Name.LocalName == "Style"
             && element.Attributes().SingleOrDefault(attribute => attribute.Name.LocalName == "Key")?.Value
                 == "AllFilterComboBoxStyle");
-        Assert.DoesNotContain(mainWindow.Descendants(), element =>
-            element.Name.LocalName == "Style"
+        Assert.Single(app.Descendants(), element =>
+            element.Name.LocalName == "BooleanToVisibilityConverter"
             && element.Attributes().Any(attribute => attribute.Name.LocalName == "Key"
-                && attribute.Value == "AllFilterComboBoxStyle"));
+                && attribute.Value == "BooleanToVisibilityConverter"));
+        Assert.DoesNotContain(mainWindow.Descendants(), element =>
+            element.Attributes().Any(attribute => attribute.Name.LocalName == "Key"
+                && attribute.Value is "AllFilterComboBoxStyle" or "BooleanToVisibilityConverter"));
         Assert.True(productsView.Descendants()
             .Concat(salesHistoryView.Descendants())
             .Concat(cashSessionsView.Descendants())
             .Count(element =>
             element.Name.LocalName == "ComboBox"
             && element.Attribute("Style")?.Value == "{StaticResource AllFilterComboBoxStyle}") >= 6);
+        Assert.Contains(dashboardView.Descendants(), element => element.Attributes().Any(attribute =>
+            attribute.Value.Contains("{StaticResource BooleanToVisibilityConverter}", StringComparison.Ordinal)));
+        Assert.Contains(reportsView.Descendants(), element => element.Attributes().Any(attribute =>
+            attribute.Value.Contains("{StaticResource BooleanToVisibilityConverter}", StringComparison.Ordinal)));
+        Assert.Contains(salesHistoryView.Descendants(), element => element.Attributes().Any(attribute =>
+            attribute.Value.Contains("{StaticResource BooleanToVisibilityConverter}", StringComparison.Ordinal)));
+        Assert.Contains(cashSessionsView.Descendants(), element => element.Attributes().Any(attribute =>
+            attribute.Value.Contains("{StaticResource BooleanToVisibilityConverter}", StringComparison.Ordinal)));
+        Assert.Contains(cashJournalView.Descendants(), element => element.Attributes().Any(attribute =>
+            attribute.Value.Contains("{StaticResource BooleanToVisibilityConverter}", StringComparison.Ordinal)));
     }
 
     private static bool IsColorAttribute(string name) =>

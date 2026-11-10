@@ -27,7 +27,6 @@
                     Command="{Binding SalesOperations.ReprintCurrentTicketCommand}" />
     </Window.InputBindings>
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         <shell:PageVisibilityConverter x:Key="PageVisibilityConverter" />
         <shell:SizeScaleNameConverter x:Key="SizeScaleNameConverter" />
         <Style x:Key="NavigationButtonStyle" TargetType="Button">

@@ -5,6 +5,7 @@
              ThemeMode="System">
     <Application.Resources>
         <ResourceDictionary>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <Style x:Key="AllFilterComboBoxStyle" TargetType="ComboBox">
                 <Setter Property="IsEditable" Value="True" />
                 <Setter Property="IsReadOnly" Value="True" />
