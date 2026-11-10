@@ -123,6 +123,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - Contraintes DB : `UNIQUE(Sku)`, une seule `CashSession` ouverte, `CHECK` montants.
 - **Migrations** : base vide → dernière version ; base *golden* N-1 → N sans perte ; sauvegarde automatique avant migration.
 - **M6-01 sauvegarde** : `SqliteBackupService` sur SQLite réel vérifie la sauvegarde d'une base ouverte, copie amovible, copie USB en échec avec snapshot local conservé, déclenchement quotidien au plus une fois par 24 h et rétention (30 récentes + une par mois). Vérifier que les snapshots de migration ne sont pas inclus dans le nettoyage applicatif.
+- **Réinitialisation usine** : tests Application vérifient mot de passe propriétaire, refus vendeur et absence de réinitialisation en cas d'identifiants invalides. Tests SQLite réels vérifient le snapshot `.bak` intègre contenant l'état précédent, le remplacement complet de la base par les migrations et seeds, la suppression des images, le refus si la sauvegarde échoue et la restauration de la base précédente si une migration échoue.
 - **Sauvegarde / restauration** : restauration d'une sauvegarde, intégrité (`PRAGMA integrity_check` = `ok`) — M6-02.
 - Requêtes de rapports : `SUM`/`GROUP BY` sur `long`, bornes de période (lundi→dimanche, fin de mois, année bissextile), fuseau (vente à 23 h 30 UTC = lendemain à Antananarivo).
 - M5-02 : agrégats SQLite réels vérifiant les dates de début/fin inclusives, l'exclusion des ventes annulées et hors période, et le rapprochement des montants et nombres de ventes.

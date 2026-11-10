@@ -80,12 +80,23 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
         var backupDirectory = Path.Combine(_directory, "backups");
         if (Directory.Exists(backupDirectory))
         {
-            foreach (var backup in Directory.GetFiles(backupDirectory))
-            {
-                DeleteIfExists(backup);
-            }
+            Directory.Delete(backupDirectory, recursive: true);
+        }
 
-            Directory.Delete(backupDirectory);
+        var resetBackupDirectory = Path.Combine(_directory, "Backups");
+        if (Directory.Exists(resetBackupDirectory))
+        {
+            Directory.Delete(resetBackupDirectory, recursive: true);
+        }
+        else
+        {
+            DeleteIfExists(resetBackupDirectory);
+        }
+
+        var imageDirectory = Path.Combine(_directory, "images");
+        if (Directory.Exists(imageDirectory))
+        {
+            Directory.Delete(imageDirectory, recursive: true);
         }
 
         if (Directory.Exists(_directory))

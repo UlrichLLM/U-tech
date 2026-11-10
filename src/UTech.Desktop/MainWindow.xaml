@@ -265,6 +265,19 @@
                                 <controls:StatusMessage Message="{Binding Backup.SuccessMessage}"
                                                         Kind="{x:Static controls:StatusMessageKind.Success}"
                                                         Margin="0,4" />
+                                <TextBlock Text="{x:Static resources:Strings.ResetApplicationTitle}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Margin="0,20,0,8" />
+                                <TextBlock Text="{x:Static resources:Strings.ResetApplicationDescription}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8" />
+                                <Button Content="{x:Static resources:Strings.ResetApplicationAction}"
+                                        Click="OnResetApplicationClick"
+                                        IsEnabled="{Binding CanManageBackups}"
+                                        MinHeight="44"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,8" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Visibility="{Binding IsPasswordChangeRequired, Converter={StaticResource BooleanToVisibilityConverter}}"

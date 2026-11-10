@@ -30,6 +30,8 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 
 **Décision fonctionnelle M5-04 (Propriétaire)** : la remise globale d'une vente, non stockée sur ses lignes, est ventilée au prorata des montants nets de lignes pour les totaux par catégorie. Chaque part est d'abord arrondie à l'Ariary inférieur, puis le reliquat est distribué selon les plus grands restes fractionnaires, avec `SaleLine.Id` comme départage stable. Cette méthode fait totaliser les catégories au CA net réel; elle ne modifie pas les données persistées ni le calcul métier de la vente.
 
+**Décision de sûreté M6 — réinitialisation usine** : la réinitialisation depuis Paramètres exige une nouvelle vérification du mot de passe propriétaire; une sauvegarde SQLite en ligne `.bak` est créée et contrôlée avant tout effacement. La base est recréée par toutes les migrations, ce qui restaure les données seedées; les images produits locales sont supprimées ensuite. L'hypothèse retenue est que « état usine » supprime également tous les comptes et relance l'assistant de première configuration. Une erreur de sauvegarde interrompt l'opération; une erreur de migration entraîne la restauration du snapshot. Le redémarrage est fait après libération du mutex d'instance.
+
 *Modèle d'une nouvelle ADR :* `ADR-0xx · Titre · Contexte · Décision · Alternatives étudiées · Conséquences · Date · Auteur`.
 
 ## 2. Registre des risques
@@ -54,6 +56,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | R-14 | Propriétaire hors ligne qui oublie son mot de passe : accès à l'application bloqué | Faible | Élevé | À étudier avant mise en production : mécanisme de récupération local, sans réinitialisation distante |
 | R-15 | Défauts visuels ou d'accessibilité dans les pages M5-UX extraites non détectés par les tests automatisés | Moyenne | Moyen | Tests WPF de rendu des pages extraites, puis recette Windows finale à 1366 × 768, modes clair/sombre et échelles 100 %/125 %; validation du Propriétaire requise avant la clôture de M5-UX |
 | R-16 | Coût absent sur des lignes de vente : la marge brute ne couvre pas tout le CA | Moyenne | Moyen | Exclure explicitement les lignes sans coût figé, afficher leurs lignes/unités séparément et documenter que la marge est partielle |
+| R-17 | Mauvaise manipulation de la réinitialisation usine ou perte du disque avant copie du backup local | Faible | Critique | Confirmation explicite et mot de passe propriétaire, snapshot SQLite vérifié avant suppression, arrêt fail-closed si sauvegarde indisponible, message indiquant le chemin à copier; la sauvegarde locale sur le même disque ne protège pas contre sa perte physique |
 
 ## 3. Questions ouvertes (hypothèse par défaut → l'agent continue avec elle)
 
@@ -81,6 +84,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | Q-20 | Stock initial et prévisualisation des références à la création d'un produit | Décision du Propriétaire pendant M5-UX : conserver le stock initial à zéro; toute évolution passe par un `StockMovement`. Le code produit, les SKU et les codes-barres sont générés pendant la transaction existante et affichés après succès, sans prédiction côté UI. |
 | Q-21 | Le prix de gros documenté comme strictement inférieur au prix de détail est-il à imposer par un changement du cas d'usage catalogue ? | Hypothèse M5-UX : préserver le comportement actuel et ne pas modifier la logique métier dans cette migration. `CreateProductHandler` rejette les valeurs négatives, mais ne vérifie pas actuellement la relation entre les deux prix; alignement à traiter séparément avant d'affirmer que la règle stricte est appliquée. |
 | Q-22 | Quelles données doivent figurer dans l'export CSV des rapports ? | M5-06 exporte ensemble l'analyse chargée (catégories, vendeurs, paiements, marge brute et stock mort), avec ses bornes de période; les données proviennent des agrégats existants et les montants restent des Ariary entiers. |
+| Q-23 | La réinitialisation « état usine » doit-elle supprimer aussi le compte Propriétaire ? | Hypothèse appliquée : oui, tous les comptes sont supprimés et l'assistant de première configuration redemande un nouveau Propriétaire. À confirmer avant utilisation sur des données de boutique à conserver. |
 
 ## 4. Veille réglementaire (à suivre pendant le projet)
 

@@ -2,6 +2,7 @@ using Shouldly;
 using UTech.Application.Abstractions;
 using UTech.Application.Features.Identity;
 using UTech.Application.Security;
+using UTech.Domain.Common;
 using UTech.Domain.Identity;
 
 namespace UTech.Application.Tests.Identity;
@@ -223,6 +224,90 @@ public sealed class IdentityHandlersTests
         store.SignInAttempts.ShouldBe([(null, false)]);
     }
 
+    [Fact]
+    public async Task ResetApplication_WithOwnerPassword_ResetsApplication()
+    {
+        var store = new MemoryIdentityStore();
+        var owner = User.Create(
+            "owner",
+            "Propriétaire",
+            Role.Owner,
+            new PasswordHash("secret", "salt", 600_000),
+            NowUtc).Value;
+        store.Add(owner);
+        var session = new UserSession();
+        session.SignIn(new AuthenticatedUser(owner.Id, owner.Username, owner.DisplayName, owner.Role, false));
+        var resetService = new RecordingApplicationResetService();
+        var handler = CreateResetApplicationHandler(store, session, resetService);
+
+        var result = await handler.ExecuteAsync(
+            new ResetApplicationCommand("secret"),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        resetService.ResetCount.ShouldBe(1);
+        store.SignInAttempts.ShouldBe([(owner.Id, true)]);
+    }
+
+    [Fact]
+    public async Task ResetApplication_WithInvalidPassword_DoesNotResetApplication()
+    {
+        var store = new MemoryIdentityStore();
+        var owner = User.Create(
+            "owner",
+            "Propriétaire",
+            Role.Owner,
+            new PasswordHash("secret", "salt", 600_000),
+            NowUtc).Value;
+        store.Add(owner);
+        var session = new UserSession();
+        session.SignIn(new AuthenticatedUser(owner.Id, owner.Username, owner.DisplayName, owner.Role, false));
+        var resetService = new RecordingApplicationResetService();
+        var handler = CreateResetApplicationHandler(store, session, resetService);
+
+        var result = await handler.ExecuteAsync(
+            new ResetApplicationCommand("incorrect"),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Auth.InvalidCredentials");
+        resetService.ResetCount.ShouldBe(0);
+        store.SignInAttempts.ShouldBe([(owner.Id, false)]);
+    }
+
+    [Fact]
+    public async Task ResetApplication_WhenCurrentUserIsSeller_DoesNotResetApplication()
+    {
+        var store = new MemoryIdentityStore();
+        var seller = User.Create(
+            "seller",
+            "Vendeur",
+            Role.Seller,
+            new PasswordHash("secret", "salt", 600_000),
+            NowUtc).Value;
+        store.Add(seller);
+        var session = new UserSession();
+        session.SignIn(new AuthenticatedUser(seller.Id, seller.Username, seller.DisplayName, seller.Role, false));
+        var resetService = new RecordingApplicationResetService();
+        var handler = CreateResetApplicationHandler(store, session, resetService);
+
+        var result = await handler.ExecuteAsync(
+            new ResetApplicationCommand("secret"),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        resetService.ResetCount.ShouldBe(0);
+    }
+
+    private static ResetApplicationHandler CreateResetApplicationHandler(
+        MemoryIdentityStore store,
+        UserSession session,
+        RecordingApplicationResetService resetService) =>
+        new(
+            session,
+            new SignInHandler(store, new TestPasswordHasher(), new TestClock(NowUtc)),
+            resetService);
+
     private sealed class MemoryIdentityStore : IIdentityStore
     {
         private readonly List<User> _users = [];
@@ -303,6 +388,18 @@ public sealed class IdentityHandlersTests
             CancellationToken cancellationToken) => Task.FromResult(UserChangeOutcome.Succeeded);
 
         public void Add(User user) => _users.Add(user);
+    }
+
+    private sealed class RecordingApplicationResetService : IApplicationResetService
+    {
+        public int ResetCount { get; private set; }
+
+        public Task<Result<ApplicationResetInfo>> ResetAsync(CancellationToken cancellationToken)
+        {
+            ResetCount++;
+            return Task.FromResult(Result<ApplicationResetInfo>.Success(
+                new ApplicationResetInfo("Backups/PreReset_test.bak", false)));
+        }
     }
 
     private sealed class TestPasswordHasher : IPasswordHasher

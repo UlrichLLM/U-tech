@@ -1030,6 +1030,24 @@ public static class Strings
 
     public static string BackupAutomaticWarning => GetString(nameof(BackupAutomaticWarning));
 
+    public static string ResetApplicationTitle => GetString(nameof(ResetApplicationTitle));
+
+    public static string ResetApplicationDescription => GetString(nameof(ResetApplicationDescription));
+
+    public static string ResetApplicationAction => GetString(nameof(ResetApplicationAction));
+
+    public static string ResetApplicationWarning => GetString(nameof(ResetApplicationWarning));
+
+    public static string ResetApplicationPasswordPrompt => GetString(nameof(ResetApplicationPasswordPrompt));
+
+    public static string ResetApplicationConfirm => GetString(nameof(ResetApplicationConfirm));
+
+    public static string ResetApplicationSuccess => GetString(nameof(ResetApplicationSuccess));
+
+    public static string ResetApplicationImageWarning => GetString(nameof(ResetApplicationImageWarning));
+
+    public static string ResetApplicationRestartFailed => GetString(nameof(ResetApplicationRestartFailed));
+
     public static string ShopLogoTitle => GetString(nameof(ShopLogoTitle));
 
     public static string ShopLogoChoose => GetString(nameof(ShopLogoChoose));

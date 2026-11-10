@@ -12,6 +12,7 @@ using UTech.Desktop.Features.Reports;
 using UTech.Desktop.Features.Sales;
 using UTech.Desktop.Resources;
 using UTech.Desktop.Shell;
+using UTech.Domain.Common;
 using UTech.Domain.Identity;
 
 namespace UTech.Desktop.Features.Identity;
@@ -39,7 +40,8 @@ public sealed partial class MainWindowViewModel(
     SalesReportViewModel? salesReport = null,
     ShellViewModel? shell = null,
     ReportsViewModel? reports = null,
-    BackupViewModel? backup = null) : ObservableObject
+    BackupViewModel? backup = null,
+    ResetApplicationHandler? resetApplicationHandler = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
 
@@ -79,6 +81,17 @@ public sealed partial class MainWindowViewModel(
     public BackupViewModel? Backup { get; } = backup;
 
     public ShellViewModel? Shell { get; } = shell;
+
+    public Task<Result<ApplicationResetInfo>> ResetApplicationAsync(
+        string password,
+        CancellationToken cancellationToken) =>
+        resetApplicationHandler is null
+            ? Task.FromResult(Result<ApplicationResetInfo>.Failure(new Error(
+                "Reset.Unavailable",
+                "La réinitialisation de l'application n'est pas disponible.")))
+            : resetApplicationHandler.ExecuteAsync(
+                new ResetApplicationCommand(password),
+                cancellationToken);
 
     [ObservableProperty]
     private bool _isSetupRequired;

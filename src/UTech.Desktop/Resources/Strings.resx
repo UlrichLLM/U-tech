@@ -1485,6 +1485,33 @@
   <data name="BackupAutomaticWarning" xml:space="preserve">
     <value>La sauvegarde locale a réussi, mais la copie sur clé USB ou le nettoyage des anciennes sauvegardes a échoué.</value>
   </data>
+  <data name="ResetApplicationTitle" xml:space="preserve">
+    <value>Réinitialiser l'application</value>
+  </data>
+  <data name="ResetApplicationDescription" xml:space="preserve">
+    <value>La réinitialisation supprime tous les comptes, ventes, produits et réglages. Une sauvegarde complète est créée avant l'opération, puis l'application redémarre sur l'assistant de première configuration.</value>
+  </data>
+  <data name="ResetApplicationAction" xml:space="preserve">
+    <value>Réinitialiser l'application</value>
+  </data>
+  <data name="ResetApplicationWarning" xml:space="preserve">
+    <value>Cette opération est irréversible depuis l'application. Tous les comptes, ventes, produits et réglages seront supprimés. Une sauvegarde de sécurité sera conservée dans le dossier Backups.</value>
+  </data>
+  <data name="ResetApplicationPasswordPrompt" xml:space="preserve">
+    <value>Entrez le mot de passe du propriétaire pour confirmer.</value>
+  </data>
+  <data name="ResetApplicationConfirm" xml:space="preserve">
+    <value>Créer la sauvegarde et réinitialiser</value>
+  </data>
+  <data name="ResetApplicationSuccess" xml:space="preserve">
+    <value>La réinitialisation a réussi. Sauvegarde créée : {0}. L'application va redémarrer.</value>
+  </data>
+  <data name="ResetApplicationImageWarning" xml:space="preserve">
+    <value>La base a été réinitialisée, mais certaines images locales n'ont pas pu être supprimées.</value>
+  </data>
+  <data name="ResetApplicationRestartFailed" xml:space="preserve">
+    <value>La réinitialisation est terminée, mais l'application n'a pas pu redémarrer automatiquement. Vous pouvez la relancer manuellement.</value>
+  </data>
   <data name="ShopLogoTitle" xml:space="preserve">
     <value>Logo des factures</value>
   </data>

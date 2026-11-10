@@ -32,12 +32,10 @@ public sealed class SqliteBackupService(
         {
             var createdAtUtc = timeProvider.GetUtcNow();
             var databasePath = Path.GetFullPath(connectionString.DataSource);
-            var backupPath = await SqliteDatabaseBackup.CreateAsync(
-                connection,
-                databasePath,
-                $"utech-backup-{reason.ToString().ToLowerInvariant()}",
-                timeProvider,
-                cancellationToken);
+            var backupPath = Path.Combine(
+                GetBackupDirectory(databasePath),
+                $"utech-backup-{reason.ToString().ToLowerInvariant()}-{createdAtUtc:yyyyMMddHHmmssfff}-{Guid.NewGuid():N}.db");
+            await SqliteDatabaseBackup.CreateAsync(connection, backupPath, cancellationToken);
             File.SetLastWriteTimeUtc(backupPath, createdAtUtc.UtcDateTime);
             var removableCopies = CopyToRemovableDrives(backupPath);
             var retentionWarning = removableCopies.RetentionWarning

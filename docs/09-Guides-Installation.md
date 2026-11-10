@@ -193,6 +193,8 @@ foreach ($directory in @('backups', 'images\products')) {
 Au prochain lancement, les migrations recréent la base et l'assistant de première configuration apparaît. Seuls les fichiers directs de `backups` et `images\products` sont supprimés; les autres sous-dossiers ne sont pas parcourus.
 Cette procédure sert uniquement à préparer la recette manuelle d'authentification décrite dans [[05-Ecrans-et-UX]] §2.1; elle n'a pas été exécutée pendant cette tâche.
 
+Pour une réinitialisation depuis l'application, utiliser **Paramètres → Réinitialiser l'application** et confirmer avec le mot de passe du Propriétaire. Le backup `.bak` est conservé dans `Backups`; tous les comptes (y compris le Propriétaire), les ventes, les produits et les réglages sont supprimés, puis l'assistant de première configuration réapparaît après redémarrage. Cette action est destructive et ne doit être utilisée que si l'activité doit réellement repartir de zéro. Ne pas supprimer le dossier `Backups` avant d'avoir vérifié et copié la sauvegarde à conserver.
+
 La page Utilisateurs et ses commandes sont couvertes par `UsersPage_IsMappedAndSeparatesUserManagementFromMainWindow` et `MainWindowViewModelTests`; ces tests automatisés ne remplacent pas la recette visuelle Windows, qui reste à effectuer lors de la revue finale M5-UX.
 
 ## 8. Construire l'installateur (poste de développement)

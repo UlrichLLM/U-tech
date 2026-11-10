@@ -8,16 +8,10 @@ internal static class SqliteDatabaseBackup
 {
     public static async Task<string> CreateAsync(
         SqliteConnection databaseConnection,
-        string databasePath,
-        string filePrefix,
-        TimeProvider timeProvider,
+        string backupPath,
         CancellationToken cancellationToken)
     {
-        var backupDirectory = Path.Combine(Path.GetDirectoryName(databasePath)!, "backups");
-        Directory.CreateDirectory(backupDirectory);
-        var backupPath = Path.Combine(
-            backupDirectory,
-            $"{filePrefix}-{timeProvider.GetUtcNow():yyyyMMddHHmmssfff}-{Guid.NewGuid():N}.db");
+        Directory.CreateDirectory(Path.GetDirectoryName(backupPath)!);
         var openedHere = databaseConnection.State != ConnectionState.Open;
         if (openedHere)
         {
@@ -36,6 +30,15 @@ internal static class SqliteDatabaseBackup
             await backupConnection.OpenAsync(cancellationToken);
             databaseConnection.BackupDatabase(backupConnection);
             return backupPath;
+        }
+        catch
+        {
+            if (File.Exists(backupPath))
+            {
+                File.Delete(backupPath);
+            }
+
+            throw;
         }
         finally
         {

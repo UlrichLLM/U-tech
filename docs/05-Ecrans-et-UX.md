@@ -57,10 +57,12 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Rapports** | Owner | Pages dédiées : tableau de bord M5-02/M5-03 et analyses M5-04 par catégorie, vendeur et mode de paiement, marge brute et stock mort; graphiques des CA par catégorie/vendeur et montants par mode en M5-05; export CSV M5-06 de l'analyse chargée | §7 de [[04-Regles-Metier]] |
 | **Utilisateurs** | Owner | Page dédiée : création, changement de rôle, réinitialisation de mot de passe et désactivation | AUTH-03 |
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
-| **Paramètres** | Owner | Boutique, imprimante + test, sauvegarde/restauration, remise max vendeur | SYS-* |
+| **Paramètres** | Owner | Boutique, imprimante + test, sauvegardes, réinitialisation usine avec confirmation du mot de passe propriétaire, remise max vendeur | SYS-* |
 | **Journal d'audit** | Owner | Filtres date/utilisateur/action | SYS-02 |
 
 L'export CSV de la page Rapports inclut la période, les analyses par catégorie/vendeur/mode de paiement, la marge brute et le stock mort. Il utilise `;`, UTF-8 avec BOM pour Excel et un nom de fichier contenant les bornes de période. L'action est désactivée avant le chargement du rapport et réservée au Propriétaire.
+
+Dans Paramètres, **Réinitialiser l'application** ouvre une confirmation modale demandant le mot de passe du Propriétaire. Après vérification, l'application crée et contrôle une sauvegarde SQLite dans `%ProgramData%\U-tech\data\Backups\PreReset_[date].bak`; si la sauvegarde échoue, aucune donnée n'est supprimée. Elle recrée ensuite le schéma et les référentiels seedés depuis les migrations, supprime les images locales de produits et redémarre vers l'assistant de première configuration. Tous les comptes, y compris le Propriétaire, sont supprimés; les données de sauvegarde sont conservées.
 
 ## 2.1 Écrans d'authentification — wireframes
 

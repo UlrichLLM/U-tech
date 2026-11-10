@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -44,6 +46,7 @@ public partial class App : System.Windows.Application
     private const string MutexName = "U-tech-Desktop-SingleInstance";
     private static readonly Mutex InstanceMutex = new(false, MutexName);
     private bool _ownsInstanceMutex;
+    private bool _restartRequested;
     private IHost? _host;
     private IServiceScope? _windowScope;
 
@@ -150,7 +153,18 @@ public partial class App : System.Windows.Application
         }
 
         InstanceMutex.Dispose();
+        if (_restartRequested)
+        {
+            RestartProcess();
+        }
+
         base.OnExit(e);
+    }
+
+    public void RequestRestart()
+    {
+        _restartRequested = true;
+        Shutdown();
     }
 
     private static IHost CreateHost()
@@ -197,6 +211,11 @@ public partial class App : System.Windows.Application
                 services.AddScoped<ICashRemittanceStore, EfCashRemittanceStore>();
                 services.AddScoped<ICashSessionBackup, SqliteCashSessionBackup>();
                 services.AddScoped<IBackupService, SqliteBackupService>();
+                services.AddScoped<IApplicationResetService>(provider =>
+                    new SqliteApplicationResetService(
+                        provider.GetRequiredService<UTechDbContext>(),
+                        dataDirectory,
+                        provider.GetRequiredService<TimeProvider>()));
                 services.AddScoped<IPrinterSettingsStore, EfPrinterSettingsStore>();
                 services.AddScoped<IShopLogoStore, EfShopLogoStore>();
                 services.AddSingleton<IInstalledPrinterCatalog, WindowsPrinterCatalog>();
@@ -215,6 +234,7 @@ public partial class App : System.Windows.Application
                 services.AddTransient<CompletePasswordChangeHandler>();
                 services.AddTransient<PrinterSettingsHandler>();
                 services.AddTransient<CreateBackupHandler>();
+                services.AddTransient<ResetApplicationHandler>();
                 services.AddTransient<ShopLogoHandler>();
                 services.AddTransient<ShopLogoViewModel>();
                 services.AddTransient<BackupViewModel>();
@@ -262,6 +282,37 @@ public partial class App : System.Windows.Application
             .Build();
 
         return host;
+    }
+
+    private static void RestartProcess()
+    {
+        var executablePath = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(executablePath))
+        {
+            Log.Error("Application restart failed because the executable path is unavailable.");
+            MessageBox.Show(
+                Strings.ResetApplicationRestartFailed,
+                Strings.ResetApplicationTitle,
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(executablePath) { UseShellExecute = true });
+        }
+        catch (Exception exception) when (exception is Win32Exception
+            or InvalidOperationException
+            or FileNotFoundException)
+        {
+            Log.Error(exception, "Application restart failed");
+            MessageBox.Show(
+                Strings.ResetApplicationRestartFailed,
+                Strings.ResetApplicationTitle,
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
     }
 
     private static void ConfigureLogging()

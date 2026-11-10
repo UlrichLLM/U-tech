@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
@@ -14,6 +15,9 @@ namespace UTech.Desktop;
 
 public partial class MainWindow : Window
 {
+    private static readonly CompositeFormat ResetApplicationSuccessFormat =
+        CompositeFormat.Parse(Strings.ResetApplicationSuccess);
+
     private readonly MainWindowViewModel _viewModel;
     private bool _isLoginPasswordVisible;
 
@@ -134,6 +138,51 @@ public partial class MainWindow : Window
         {
             shopLogo.ErrorMessage = Strings.ShopLogoReadFailed;
         }
+    }
+
+    private async void OnResetApplicationClick(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.CanManageBackups)
+        {
+            return;
+        }
+
+        var dialog = new ResetConfirmationWindow { Owner = this };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var password = dialog.Password;
+        dialog.ClearPassword();
+        var result = await _viewModel.ResetApplicationAsync(password, CancellationToken.None);
+        if (!result.IsSuccess)
+        {
+            MessageBox.Show(
+                this,
+                result.Error.Message,
+                Strings.ResetApplicationTitle,
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
+        var message = string.Format(
+            System.Globalization.CultureInfo.CurrentCulture,
+            ResetApplicationSuccessFormat,
+            result.Value.BackupPath);
+        if (result.Value.ImageCleanupWarning)
+        {
+            message += Environment.NewLine + Strings.ResetApplicationImageWarning;
+        }
+
+        MessageBox.Show(
+            this,
+            message,
+            Strings.ResetApplicationTitle,
+            MessageBoxButton.OK,
+            result.Value.ImageCleanupWarning ? MessageBoxImage.Warning : MessageBoxImage.Information);
+        ((App)System.Windows.Application.Current).RequestRestart();
     }
 
     private async void OnCheckoutClick(object sender, RoutedEventArgs e)

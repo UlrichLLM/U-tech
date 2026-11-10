@@ -35,12 +35,11 @@ public sealed class SqliteMigrationCoordinator(TimeProvider timeProvider)
             return;
         }
 
-        var backupPath = await SqliteDatabaseBackup.CreateAsync(
-            databaseConnection,
-            databasePath,
-            "utech-before-migration",
-            timeProvider,
-            cancellationToken);
+        var backupDirectory = Path.Combine(Path.GetDirectoryName(databasePath)!, "backups");
+        var backupPath = Path.Combine(
+            backupDirectory,
+            $"utech-before-migration-{timeProvider.GetUtcNow():yyyyMMddHHmmssfff}-{Guid.NewGuid():N}.db");
+        await SqliteDatabaseBackup.CreateAsync(databaseConnection, backupPath, cancellationToken);
 
         try
         {
