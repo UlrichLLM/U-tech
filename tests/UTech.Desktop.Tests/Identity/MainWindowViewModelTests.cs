@@ -128,7 +128,6 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.CanManagePrinterSettings);
         Assert.True(viewModel.CanSell);
         Assert.True(viewModel.CanViewCashSessionHistory);
-        Assert.True(viewModel.CanViewSalesReport);
         Assert.Equal(10_000, viewModel.PosCart.MaximumDiscountBasisPoints);
         Assert.True(viewModel.CanManageReferenceData);
         Assert.Single(viewModel.ReferenceData.SizeScales);
@@ -150,7 +149,6 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.CanManageInventory);
         Assert.False(viewModel.CanSell);
         Assert.False(viewModel.CanViewCashSessionHistory);
-        Assert.False(viewModel.CanViewSalesReport);
         Assert.Equal(0, viewModel.PosCart.MaximumDiscountBasisPoints);
     }
 
@@ -173,7 +171,6 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.CanManagePrinterSettings);
         Assert.False(viewModel.CanManageInventory);
         Assert.False(viewModel.CanViewCashSessionHistory);
-        Assert.False(viewModel.CanViewSalesReport);
         Assert.Empty(viewModel.ProductList.Products);
 
         viewModel.LockScreenCommand.Execute(null);

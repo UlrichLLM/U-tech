@@ -50,7 +50,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | R-12 | WPF en « maintenance » (peu d'évolutions) | Faible | Faible | Architecture en couches : Domain/Application réutilisables si migration UI un jour |
 | R-13 | Mauvaise adoption par le personnel | Moyenne | Moyen | Écran caisse simple, raccourcis, formation de 1 h, manuel court |
 | R-14 | Propriétaire hors ligne qui oublie son mot de passe : accès à l'application bloqué | Faible | Élevé | À étudier avant mise en production : mécanisme de récupération local, sans réinitialisation distante |
-| R-15 | Défauts visuels ou d'accessibilité dans les pages M5-UX extraites non détectés par les tests automatisés | Moyenne | Moyen | Recette Windows finale à 1366 × 768, modes clair/sombre et échelles 100 %/125 %; validation du Propriétaire requise avant la clôture de M5-UX |
+| R-15 | Défauts visuels ou d'accessibilité dans les pages M5-UX extraites non détectés par les tests automatisés | Moyenne | Moyen | Tests WPF de rendu des pages extraites, puis recette Windows finale à 1366 × 768, modes clair/sombre et échelles 100 %/125 %; validation du Propriétaire requise avant la clôture de M5-UX |
 | R-16 | Coût absent sur des lignes de vente : la marge brute ne couvre pas tout le CA | Moyenne | Moyen | Exclure explicitement les lignes sans coût figé, afficher leurs lignes/unités séparément et documenter que la marge est partielle |
 
 ## 3. Questions ouvertes (hypothèse par défaut → l'agent continue avec elle)

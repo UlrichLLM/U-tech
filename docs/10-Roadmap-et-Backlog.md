@@ -112,6 +112,8 @@ flowchart LR
 
 ## M5 — Dashboard et rapports
 
+**Correctif bug — contenu vide de trois pages M5-UX** : un test WPF de rendu a reproduit la page vide malgré la présence des `DataTemplate` et des contrôles dans le shell. `DashboardView.xaml`, `ReportsView.xaml` et `CashSessionsView.xaml` n'avaient pas de constructeur appelant `InitializeComponent()`; les vues étaient créées sans charger leurs enfants XAML. Les trois contrôles initialisent maintenant leur contenu, et `PageRenderingTests.Bug_M5UX_EmptyViews_RendersDashboardReportsAndCashSessions` vérifie le DataContext, une étiquette visible et le hit-test. Les règles métier, les calculs des rapports et les données de caisse ne changent pas. Le doublon inutilisé `CanViewSalesReport` et la permission d'affichage inutilisée de `SalesReportViewModel` ont été retirés; la navigation et les handlers restent les points de contrôle d'autorisation. `scripts/verify.ps1` est VERT : formatage conforme, build 0 avertissement/0 erreur, 609 tests réussis, 0 échec/ignoré; couverture lignes Domain/Application/Infrastructure/Desktop : 96,7 % / 97,3 % / 95,1 % / 80,5 %, branches Domain/Application : 100,0 % / 94,7 %; aucun fichier source orphelin. `NativeWinspoolApi` reste le seul code à 0 % (« testé à l'achat »).
+
 - [x] M5-01 Services de période (jour/semaine ISO/mois/année/libre) testés aux bornes — M
 - [x] M5-02 CA + comparaison période précédente + panier moyen — M
 - [ ] M5-UX Restructuration du shell et des pages : navigation par rôle, un écran par fonction, flux Caisse/Journal/Produits/Stock et harmonisation visuelle — L

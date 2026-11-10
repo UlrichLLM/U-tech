@@ -242,6 +242,7 @@ Le script `UTech.iss` doit : installer dans `Program Files\U-tech`, créer `%Pro
 | `dotnet` introuvable | Terminal ouvert avant l'installation | Fermer/rouvrir le terminal ; vérifier le `PATH` |
 | `dotnet test` « no tests found » avec xUnit v3 | `global.json` sans `"test": {"runner": "Microsoft.Testing.Platform"}` | Ajouter l'entrée ([[13-Socle-technique-config]]) |
 | Erreur « SQLite cannot order by expressions of type 'decimal' » | Un montant est en `decimal` | Utiliser `long`/`Money` ([[03-Modele-de-donnees]] §3) |
+| Titre/navigation visibles, contenu d'une page WPF vide | `UserControl` XAML sans constructeur qui appelle `InitializeComponent()` | Ajouter le code-behind d'initialisation et un test de rendu WPF réel; fermer puis relancer l'application compilée |
 | Concepteur XAML indisponible | Visual Studio sans charge de travail `ManagedDesktop` | Visual Studio Installer → Modifier → .NET Desktop |
 | Accents faux sur le ticket | Mauvaise page de codes | Paramètres imprimante → PC858/850/1252 |
 | `database is locked` | Outil externe ouvert en écriture | Fermer DB Browser ; `busy_timeout` actif |

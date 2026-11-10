@@ -167,8 +167,6 @@ public sealed partial class MainWindowViewModel(
         && !IsPasswordChangeRequired
         && Permissions.For(userSession.Role).Contains(Permission.ViewSalesHistory);
 
-    public bool CanViewSalesReport => CanViewCashSessionHistory;
-
     public bool CanSell =>
         IsAuthenticated
         && !IsPasswordChangeRequired
@@ -352,7 +350,6 @@ public sealed partial class MainWindowViewModel(
             OnPropertyChanged(nameof(CanManageUsers));
             OnPropertyChanged(nameof(CanManagePrinterSettings));
             OnPropertyChanged(nameof(CanViewCashSessionHistory));
-            OnPropertyChanged(nameof(CanViewSalesReport));
             OnPropertyChanged(nameof(CanManageReferenceData));
             OnPropertyChanged(nameof(CanManageCatalog));
             OnPropertyChanged(nameof(CanViewCatalog));
@@ -594,7 +591,6 @@ public sealed partial class MainWindowViewModel(
             OnPropertyChanged(nameof(CanManageUsers));
             OnPropertyChanged(nameof(CanManagePrinterSettings));
             OnPropertyChanged(nameof(CanViewCashSessionHistory));
-            OnPropertyChanged(nameof(CanViewSalesReport));
             OnPropertyChanged(nameof(CanManageReferenceData));
             OnPropertyChanged(nameof(CanManageCatalog));
             OnPropertyChanged(nameof(CanViewCatalog));
@@ -677,7 +673,6 @@ public sealed partial class MainWindowViewModel(
         OnPropertyChanged(nameof(CanManageUsers));
         OnPropertyChanged(nameof(CanManagePrinterSettings));
         OnPropertyChanged(nameof(CanViewCashSessionHistory));
-        OnPropertyChanged(nameof(CanViewSalesReport));
         OnPropertyChanged(nameof(CanManageReferenceData));
         OnPropertyChanged(nameof(CanManageCatalog));
         OnPropertyChanged(nameof(CanViewCatalog));

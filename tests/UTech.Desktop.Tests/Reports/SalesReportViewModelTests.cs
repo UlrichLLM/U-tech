@@ -11,13 +11,6 @@ namespace UTech.Desktop.Tests.Reports;
 public sealed class SalesReportViewModelTests
 {
     [Fact]
-    public void CanViewReport_RequiresOwnerPermission()
-    {
-        Assert.True(CreateViewModel(Role.Owner).CanViewReport);
-        Assert.False(CreateViewModel(Role.Seller).CanViewReport);
-    }
-
-    [Fact]
     public async Task LoadReport_DefaultDayLoadsAndFormatsRevenueAndAverageBasket()
     {
         var store = new RecordingSalesReportStore(
@@ -162,7 +155,6 @@ public sealed class SalesReportViewModelTests
         return new SalesReportViewModel(
             handler,
             topSellingHandler,
-            user,
             new FixedBusinessClock(new DateOnly(2026, 11, 6)));
     }
 

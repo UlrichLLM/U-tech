@@ -7,7 +7,6 @@ using UTech.Application.Features.Reports;
 using UTech.Desktop.Resources;
 using UTech.Domain.Catalog;
 using UTech.Domain.Common;
-using UTech.Domain.Identity;
 using UTech.Domain.Reporting;
 
 namespace UTech.Desktop.Features.Reports;
@@ -15,7 +14,6 @@ namespace UTech.Desktop.Features.Reports;
 public sealed partial class SalesReportViewModel(
     GetSalesPerformanceHandler handler,
     GetTopSellingProductsHandler topSellingProductsHandler,
-    ICurrentUser currentUser,
     IBusinessClock businessClock) : ObservableObject
 {
     private static readonly CultureInfo FrenchCulture = CultureInfo.GetCultureInfo("fr-FR");
@@ -107,11 +105,6 @@ public sealed partial class SalesReportViewModel(
 
     [ObservableProperty]
     private bool _hasNoTopSellingProducts;
-
-    public bool CanViewReport =>
-        currentUser.Id > 0
-        && !currentUser.MustChangePassword
-        && Permissions.For(currentUser.Role).Contains(Permission.ViewSalesHistory);
 
     public bool IsCustomPeriod => SelectedPeriodKind == ReportingPeriodKind.Custom;
 
