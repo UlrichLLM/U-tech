@@ -37,12 +37,14 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `IReceiptStore` | `UTech.Application/Abstractions` | Lit les tickets accessibles selon BR-52 et enregistre chaque demande de réimpression | `PrintSaleReceiptHandlerTests`, `EfSalesStoreTests` | ACTIF |
 | `IBusinessClock` | `UTech.Application/Abstractions` | Heure UTC et date métier Antananarivo | `BusinessClockTests` | ACTIF |
 | `INumberSequence` | `UTech.Application/Abstractions` | Contrat des numéros ticket/facture attribués dans leur transaction | `EfSalesStoreTests` | ACTIF |
+| `IBackupService`, `BackupReason`, `BackupInfo` | `UTech.Application/Abstractions` | Contrat des sauvegardes applicatives quotidiennes, manuelles et après clôture, avec état de copie amovible et rétention | `SqliteBackupServiceTests`, `CreateBackupHandlerTests` | ACTIF |
 | `ISalesStore`, `ICashSessionStore`, `ICashSessionBackup`, `CashSessionOpenOutcome`, `CashMovementType`, `CashMovementRecordOutcome`, `CashSessionStatus`, clôture, mouvement et journal de session | `UTech.Application/Abstractions` | Ports de vente, cycle de caisse, sauvegarde post-clôture et mouvements; le statut expose la date métier de la session ouverte | `EfSalesStoreTests`, `SalesWorkflowHandlerTests`, `CashJournalHandlerTests`, `CloseCashSessionHandlerTests`, `RecordCashMovementHandlerTests` | ACTIF |
 | `IPasswordHasher` | `UTech.Application/Security` | Contrat de hachage et vérification de mot de passe | `Pbkdf2PasswordHasherTests` | ACTIF |
 | `AuthorizationService` | `UTech.Application/Authorization` | Applique les permissions du rôle courant | `AuthorizationServiceTests` | ACTIF |
 | `BusinessClock` | `UTech.Application/Time` | Convertit l'heure injectée et les horodatages UTC en heure/date métier Antananarivo | `BusinessClockTests` | ACTIF |
 | `IIdentityStore` | `UTech.Application/Abstractions` | Port de lecture du nom boutique, d'authentification et de persistance du profil/gestion des comptes | `IdentityHandlersTests`, `UserManagementTests`, `EfIdentityStoreTests` | ACTIF |
 | `SetupOwnerCommand`, `SetupOwnerHandler` | `UTech.Application/Features/Identity` | Crée une seule fois le Propriétaire initial et le profil boutique | `IdentityHandlersTests` | ACTIF |
+| `CreateBackupHandler` | `UTech.Application/Features/Backup` | Autorise `ManageShopSettings` avant toute sauvegarde manuelle | `CreateBackupHandlerTests` | ACTIF |
 | `SignInCommand`, `SignInHandler` | `UTech.Application/Features/Identity` | Vérifie les identifiants et applique les verrouillages BR-62 | `IdentityHandlersTests` | ACTIF |
 | `AuthenticatedUser` | `UTech.Application/Features/Identity` | Résumé d'identité sans données de hachage destiné à la session | `IdentityHandlersTests`, `MainWindowViewModelTests` | ACTIF |
 | `ShopProfile` | `UTech.Application/Features/Identity` | Informations boutique saisies à la première exécution | `IdentityHandlersTests`, `EfIdentityStoreTests` | ACTIF |
@@ -125,7 +127,8 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `EfPrinterSettingsStore` | `UTech.Infrastructure/Persistence` | Lit et persiste les réglages de l'imprimante thermique dans `ShopSettings` | `InitialMigrationTests` (migration SQLite et aller-retour) | ACTIF |
 | `RawSpoolerTransport`, `WindowsPrinterCatalog`, `EscPosReceiptPrinter`, `MemoryReceiptPrinter`, `MemoryReceiptPrintJob` | `UTech.Infrastructure/Printing` | Énumère les files et envoie les octets RAW via une frontière Winspool testable sans matériel | `ReceiptPrintingTests`, `RawSpoolerTransportTests`; seuls les P/Invoke sont testés à l'achat | ACTIF |
 | `IWinspoolApi`, `NativeWinspoolApi` | `UTech.Infrastructure/Printing` | Isole les appels Winspool de l'adaptateur natif pour tester l'ordre, les échecs et les handles | `RawSpoolerTransportTests`; P/Invoke « testé à l'achat » | ACTIF |
-| `SqliteCashSessionBackup`, `SqliteDatabaseBackup` | `UTech.Infrastructure/Persistence` | Sauvegarde SQLite après clôture et mécanisme de copie partagé avec les sauvegardes pré-migration | `EfSalesStoreTests`, `SqliteMigrationCoordinatorTests` | ACTIF |
+| `SqliteBackupService`, `SqliteCashSessionBackup`, `SqliteDatabaseBackup` | `UTech.Infrastructure/Persistence` | Sauvegarde SQLite en ligne quotidienne/manuelle/après clôture, copie amovible et rétention applicative, plus snapshots pré-migration distincts | `SqliteBackupServiceTests`, `EfSalesStoreTests`, `SqliteMigrationCoordinatorTests` | ACTIF |
+| `IRemovableDriveCatalog`, `WindowsRemovableDriveCatalog` | `UTech.Infrastructure/Persistence` | Détecte les lecteurs amovibles Windows prêts à recevoir une copie de sauvegarde | `SqliteBackupServiceTests` | ACTIF |
 | `EfNumberSequence` | `UTech.Infrastructure/Persistence` | Compteurs ticket/facture annuels transactionnels sans réutilisation après commit | `EfSalesStoreTests` | ACTIF |
 | `InvoiceRecord`, `InvoiceLineRecord`, `InvoicePaymentRecord` | `UTech.Infrastructure/Persistence/Entities` | Entête, lignes et paiements d'une facture unique liée à une vente | `InvoicePersistenceTests`, `EfSalesStoreTests` | ACTIF |
 | `ShopSettings.InvoiceLogoBytes`, `InvoiceRecord.ShopLogoBytes` | `UTech.Infrastructure/Persistence/Entities` | Stocke le logo de la boutique et son instantané immuable par facture | `InitialMigrationTests`, `EfSalesStoreTests` | ACTIF |
@@ -184,13 +187,8 @@ Retour : [[00-INDEX]] · Règle : [[AGENTS]] §2.4
 | `CashSessionHistoryViewModel` | `UTech.Desktop/Features/Sales` | Filtres date/vendeur, navigation paginée et état du registre propriétaire des caisses et remises | `CashSessionHistoryViewModelTests` | ACTIF |
 | `CashSessionsView` | `UTech.Desktop/Features/Sales` | Page dédiée propriétaire des sessions, filtres/historique paginé et confirmation des versements en attente (BR-57); initialisation XAML explicite | `ArchitectureRulesTests.CashSessionsPage_IsMappedAndSeparatesRemittancesAndHistoryFromMainWindow`, `PageRenderingTests.Bug_M5UX_EmptyViews_RendersDashboardReportsAndCashSessions`, `CashSessionHistoryViewModelTests`, recette Windows à effectuer | ACTIF |
 | `PrinterSettingsViewModel` | `UTech.Desktop/Features/Printing` | Charge les files Windows et réglages; enregistre et lance une page test EAN-13 réservée au Propriétaire | `PrinterSettingsViewModelTests`, `MainWindowViewModelTests` | ACTIF |
+| `BackupViewModel` | `UTech.Desktop/Features/Backup` | Déclenche une sauvegarde manuelle propriétaire et expose le chemin, les copies amovibles et les avertissements | `BackupViewModelTests`, `MainWindowViewModelTests` | ACTIF |
 | `CatalogColorChoice`, `CatalogSizeChoice` | `UTech.Desktop/Features/Catalog` | Sélections de couleurs et tailles dans la matrice de variantes | `CatalogProductViewModelTests` | ACTIF |
-
-## Composants planifiés
-
-| Symbole | Rôle | Statut |
-|---|---|---|
-| `SqliteBackupService` | Sauvegarde/restauration SQLite | PLANIFIÉ |
 
 ## Journal des suppressions
 

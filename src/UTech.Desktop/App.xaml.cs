@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Serilog;
 using UTech.Application.Abstractions;
 using UTech.Application.Authorization;
+using UTech.Application.Features.Backup;
 using UTech.Application.Features.Cash;
 using UTech.Application.Features.Catalog;
 using UTech.Application.Features.Identity;
@@ -20,6 +21,7 @@ using UTech.Application.Features.Reports;
 using UTech.Application.Features.Sales;
 using UTech.Application.Security;
 using UTech.Application.Time;
+using UTech.Desktop.Features.Backup;
 using UTech.Desktop.Features.Catalog;
 using UTech.Desktop.Features.Identity;
 using UTech.Desktop.Features.Inventory;
@@ -83,6 +85,35 @@ public partial class App : System.Windows.Application
                     .MigrateAsync(context, CancellationToken.None);
             }
 
+            using (var backupScope = _host.Services.CreateScope())
+            {
+                var automaticBackup = await backupScope.ServiceProvider
+                    .GetRequiredService<IBackupService>()
+                    .CreateDailyIfDueAsync(CancellationToken.None);
+                if (!automaticBackup.IsSuccess)
+                {
+                    Log.Error("Automatic startup backup failed: {ErrorCode}", automaticBackup.Error.Code);
+                    MessageBox.Show(
+                        Strings.BackupAutomaticFailure,
+                        Strings.ApplicationName,
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+                else if (automaticBackup.Value is { } backup
+                    && (backup.RemovableCopyFailures > 0 || backup.RetentionWarning))
+                {
+                    Log.Warning(
+                        "Automatic backup completed with warnings. USB failures: {UsbFailures}; retention warning: {RetentionWarning}",
+                        backup.RemovableCopyFailures,
+                        backup.RetentionWarning);
+                    MessageBox.Show(
+                        Strings.BackupAutomaticWarning,
+                        Strings.ApplicationName,
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+            }
+
             _windowScope = _host.Services.CreateScope();
             var mainWindow = _windowScope.ServiceProvider.GetRequiredService<MainWindow>();
             await mainWindow.InitializeAsync(CancellationToken.None);
@@ -141,6 +172,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<ICurrentUser>(provider => provider.GetRequiredService<UserSession>());
                 services.AddSingleton<SqliteConnectionInterceptor>();
                 services.AddSingleton<SqliteMigrationCoordinator>();
+                services.AddSingleton<IRemovableDriveCatalog, WindowsRemovableDriveCatalog>();
                 services.AddDbContext<UTechDbContext>((provider, options) =>
                 {
                     options.UseSqlite($"Data Source={Path.Combine(dataDirectory, "utech.db")}");
@@ -164,6 +196,7 @@ public partial class App : System.Windows.Application
                 services.AddScoped<ICashSessionHistoryStore, EfCashSessionHistoryStore>();
                 services.AddScoped<ICashRemittanceStore, EfCashRemittanceStore>();
                 services.AddScoped<ICashSessionBackup, SqliteCashSessionBackup>();
+                services.AddScoped<IBackupService, SqliteBackupService>();
                 services.AddScoped<IPrinterSettingsStore, EfPrinterSettingsStore>();
                 services.AddScoped<IShopLogoStore, EfShopLogoStore>();
                 services.AddSingleton<IInstalledPrinterCatalog, WindowsPrinterCatalog>();
@@ -181,8 +214,10 @@ public partial class App : System.Windows.Application
                 services.AddTransient<ResetUserPasswordHandler>();
                 services.AddTransient<CompletePasswordChangeHandler>();
                 services.AddTransient<PrinterSettingsHandler>();
+                services.AddTransient<CreateBackupHandler>();
                 services.AddTransient<ShopLogoHandler>();
                 services.AddTransient<ShopLogoViewModel>();
+                services.AddTransient<BackupViewModel>();
                 services.AddTransient<TestReceiptPrinterHandler>();
                 services.AddTransient<ReferenceDataHandler>();
                 services.AddTransient<ReferenceDataViewModel>();

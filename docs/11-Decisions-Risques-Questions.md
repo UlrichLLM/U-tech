@@ -34,6 +34,8 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 
 ## 2. Registre des risques
 
+**Décision M6-01** : sauvegarde SQLite en ligne dans `data/backups`, déclenchée manuellement, après clôture et au démarrage lorsqu'aucune sauvegarde applicative ne date de moins de 24 h. Les copies USB vont sur les supports amovibles prêts détectés; la rétention porte sur les fichiers `utech-backup-*.db` (30 plus récents + une par mois) et ne supprime pas les snapshots `utech-before-migration-*`. Une copie locale réussie reste un succès si une copie USB échoue, mais l'interface et le démarrage affichent un avertissement.
+
 | ID | Risque | Proba | Impact | Parade |
 |---|---|:---:|:---:|---|
 | R-01 | **Coupure de courant** pendant une vente / écriture | Élevée | Élevé | WAL + `synchronous=FULL`, transactions atomiques, test de rollback, **onduleur** recommandé, sauvegardes |

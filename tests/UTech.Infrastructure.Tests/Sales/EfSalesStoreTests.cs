@@ -1337,7 +1337,11 @@ public sealed class EfSalesStoreTests
         (await context.AuditLogs.CountAsync(
             log => log.Action == "CashSessionClosed",
             TestContext.Current.CancellationToken)).ShouldBe(1);
-        var backup = await new SqliteCashSessionBackup(context, TimeProvider.System)
+        var backupService = new SqliteBackupService(
+            context,
+            TimeProvider.System,
+            new EmptyRemovableDriveCatalog());
+        var backup = await new SqliteCashSessionBackup(backupService)
             .CreateAfterCloseAsync(TestContext.Current.CancellationToken);
         backup.IsSuccess.ShouldBeTrue();
         File.Exists(backup.Value).ShouldBeTrue();
@@ -1936,6 +1940,11 @@ public sealed class EfSalesStoreTests
         public DateOnly Today => today ?? BusinessDate;
 
         public DateOnly ToBusinessDate(DateTime utc) => DateOnly.FromDateTime(utc);
+    }
+
+    private sealed class EmptyRemovableDriveCatalog : IRemovableDriveCatalog
+    {
+        public IReadOnlyList<string> GetReadyDriveRoots() => [];
     }
 
     private sealed class TestCurrentUser(Role role, long id) : ICurrentUser

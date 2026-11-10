@@ -1010,6 +1010,26 @@ public static class Strings
 
     public static string PrinterSettingsSaved => GetString(nameof(PrinterSettingsSaved));
 
+    public static string BackupTitle => GetString(nameof(BackupTitle));
+
+    public static string BackupDescription => GetString(nameof(BackupDescription));
+
+    public static string BackupCreateManual => GetString(nameof(BackupCreateManual));
+
+    public static string BackupCreated => GetString(nameof(BackupCreated));
+
+    public static string BackupUsbCopiesCreated => GetString(nameof(BackupUsbCopiesCreated));
+
+    public static string BackupNoUsbDetected => GetString(nameof(BackupNoUsbDetected));
+
+    public static string BackupUsbCopyFailures => GetString(nameof(BackupUsbCopyFailures));
+
+    public static string BackupRetentionWarning => GetString(nameof(BackupRetentionWarning));
+
+    public static string BackupAutomaticFailure => GetString(nameof(BackupAutomaticFailure));
+
+    public static string BackupAutomaticWarning => GetString(nameof(BackupAutomaticWarning));
+
     public static string ShopLogoTitle => GetString(nameof(ShopLogoTitle));
 
     public static string ShopLogoChoose => GetString(nameof(ShopLogoChoose));

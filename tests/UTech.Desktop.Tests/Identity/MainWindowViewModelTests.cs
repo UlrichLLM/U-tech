@@ -126,6 +126,7 @@ public sealed class MainWindowViewModelTests
         Assert.Equal("Propriétaire", viewModel.SessionRole);
         Assert.Equal(Role.Owner, session.Role);
         Assert.True(viewModel.CanManagePrinterSettings);
+        Assert.True(viewModel.CanManageBackups);
         Assert.True(viewModel.CanSell);
         Assert.True(viewModel.CanViewCashSessionHistory);
         Assert.Equal(10_000, viewModel.PosCart.MaximumDiscountBasisPoints);
@@ -169,6 +170,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.CanViewCatalog);
         Assert.False(viewModel.CanManageCatalog);
         Assert.False(viewModel.CanManagePrinterSettings);
+        Assert.False(viewModel.CanManageBackups);
         Assert.False(viewModel.CanManageInventory);
         Assert.False(viewModel.CanViewCashSessionHistory);
         Assert.Empty(viewModel.ProductList.Products);

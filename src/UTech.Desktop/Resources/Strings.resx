@@ -1455,6 +1455,36 @@
   <data name="PrinterSettingsSaved" xml:space="preserve">
     <value>Les paramètres de l'imprimante sont enregistrés.</value>
   </data>
+  <data name="BackupTitle" xml:space="preserve">
+    <value>Sauvegarde des données</value>
+  </data>
+  <data name="BackupDescription" xml:space="preserve">
+    <value>Une sauvegarde automatique est créée au démarrage si la dernière date de plus de 24 heures. Les sauvegardes sont conservées localement et copiées sur les clés USB détectées.</value>
+  </data>
+  <data name="BackupCreateManual" xml:space="preserve">
+    <value>Créer une sauvegarde maintenant</value>
+  </data>
+  <data name="BackupCreated" xml:space="preserve">
+    <value>Sauvegarde créée le {0} : {1}</value>
+  </data>
+  <data name="BackupUsbCopiesCreated" xml:space="preserve">
+    <value>Copie effectuée sur {0} support(s) amovible(s).</value>
+  </data>
+  <data name="BackupNoUsbDetected" xml:space="preserve">
+    <value>Aucune clé USB détectée; la sauvegarde locale est disponible.</value>
+  </data>
+  <data name="BackupUsbCopyFailures" xml:space="preserve">
+    <value>La copie USB a échoué sur {0} support(s); la sauvegarde locale reste disponible.</value>
+  </data>
+  <data name="BackupRetentionWarning" xml:space="preserve">
+    <value>Le nettoyage des anciennes sauvegardes n'a pas pu être terminé.</value>
+  </data>
+  <data name="BackupAutomaticFailure" xml:space="preserve">
+    <value>La sauvegarde automatique a échoué. L'application va démarrer, mais vérifiez l'espace disponible et les droits d'accès.</value>
+  </data>
+  <data name="BackupAutomaticWarning" xml:space="preserve">
+    <value>La sauvegarde locale a réussi, mais la copie sur clé USB ou le nettoyage des anciennes sauvegardes a échoué.</value>
+  </data>
   <data name="ShopLogoTitle" xml:space="preserve">
     <value>Logo des factures</value>
   </data>

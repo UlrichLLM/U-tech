@@ -216,13 +216,13 @@ PRAGMA busy_timeout = 5000;     -- attente si verrou
 |---|---|---|
 | Base | `%ProgramData%\U-tech\data\utech.db` | Dossier créé par l'installateur avec droits « Utilisateurs : modification » (ADR-012) |
 | Images produits | `%ProgramData%\U-tech\images\` | Chemin **relatif** stocké en base, miniatures 256 px |
-| Sauvegardes | `%ProgramData%\U-tech\backups\` + copie sur **clé USB** si détectée | Zip horodaté |
+| Sauvegardes | `%ProgramData%\U-tech\data\backups\` + copie sur support amovible prêt si détecté | Fichier SQLite `.db` horodaté |
 | Logs | `%ProgramData%\U-tech\logs\` | Rotation 30 jours |
 
 **Sauvegarde** : API de sauvegarde en ligne de SQLite (`SqliteConnection.BackupDatabase`), jamais une copie brute du fichier ouvert.
-Déclencheurs : à la clôture de caisse, au démarrage si dernière sauvegarde > 24 h, **avant chaque migration**, bouton manuel. Rétention : 30 dernières + 1 par mois. **Restauration** : assistant Propriétaire, sauvegarde de sécurité de l'état courant avant remplacement, redémarrage forcé.
+Déclencheurs : à la clôture de caisse, au démarrage si la dernière sauvegarde applicative date de plus de 24 h, **avant chaque migration**, bouton manuel dans Paramètres. Les sauvegardes applicatives sont copiées vers chaque support amovible prêt détecté sous `U-tech/backups`; les snapshots pré-migration restent séparés. Rétention des sauvegardes applicatives : 30 plus récentes et une par mois, localement et sur chaque support amovible. **Restauration** : assistant Propriétaire, sauvegarde de sécurité de l'état courant avant remplacement, redémarrage forcé.
 
-**Migrations** : au démarrage, `SqliteMigrationCoordinator` crée une sauvegarde SQLite dans `data/backups` avant toute migration en attente ; en cas d'échec, il restaure cette sauvegarde et laisse l'erreur remonter au gestionnaire de démarrage. Une base neuve et une base sans migration en attente ne génèrent pas de sauvegarde. La rétention, la sauvegarde manuelle/quotidienne, `integrity_check` et l'assistant de restauration restent au périmètre M6-01/M6-02.
+**Migrations** : au démarrage, `SqliteMigrationCoordinator` crée une sauvegarde SQLite dans `data/backups` avant toute migration en attente ; en cas d'échec, il restaure cette sauvegarde et laisse l'erreur remonter au gestionnaire de démarrage. Une base neuve et une base sans migration en attente ne génèrent pas de snapshot pré-migration. La sauvegarde manuelle/quotidienne et sa rétention relèvent de M6-01; `integrity_check` et l'assistant de restauration restent au périmètre M6-02.
 
 ## 9. Hors ligne : garanties vérifiables
 

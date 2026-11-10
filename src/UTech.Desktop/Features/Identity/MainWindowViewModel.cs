@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Abstractions;
 using UTech.Application.Features.Identity;
+using UTech.Desktop.Features.Backup;
 using UTech.Desktop.Features.Catalog;
 using UTech.Desktop.Features.Inventory;
 using UTech.Desktop.Features.Invoices;
@@ -37,7 +38,8 @@ public sealed partial class MainWindowViewModel(
     ShopLogoViewModel? shopLogo = null,
     SalesReportViewModel? salesReport = null,
     ShellViewModel? shell = null,
-    ReportsViewModel? reports = null) : ObservableObject
+    ReportsViewModel? reports = null,
+    BackupViewModel? backup = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
 
@@ -73,6 +75,8 @@ public sealed partial class MainWindowViewModel(
     public SalesReportViewModel? SalesReport { get; } = salesReport;
 
     public ReportsViewModel? Reports { get; } = reports;
+
+    public BackupViewModel? Backup { get; } = backup;
 
     public ShellViewModel? Shell { get; } = shell;
 
@@ -175,6 +179,8 @@ public sealed partial class MainWindowViewModel(
     public bool CanManageReferenceData => CanManageUsers;
 
     public bool CanManagePrinterSettings => CanManageUsers;
+
+    public bool CanManageBackups => CanManagePrinterSettings;
 
     public bool CanManageCatalog =>
         IsAuthenticated
@@ -349,6 +355,7 @@ public sealed partial class MainWindowViewModel(
             OnPropertyChanged(nameof(CanSell));
             OnPropertyChanged(nameof(CanManageUsers));
             OnPropertyChanged(nameof(CanManagePrinterSettings));
+            OnPropertyChanged(nameof(CanManageBackups));
             OnPropertyChanged(nameof(CanViewCashSessionHistory));
             OnPropertyChanged(nameof(CanManageReferenceData));
             OnPropertyChanged(nameof(CanManageCatalog));
@@ -590,6 +597,7 @@ public sealed partial class MainWindowViewModel(
             OnPropertyChanged(nameof(CanSell));
             OnPropertyChanged(nameof(CanManageUsers));
             OnPropertyChanged(nameof(CanManagePrinterSettings));
+            OnPropertyChanged(nameof(CanManageBackups));
             OnPropertyChanged(nameof(CanViewCashSessionHistory));
             OnPropertyChanged(nameof(CanManageReferenceData));
             OnPropertyChanged(nameof(CanManageCatalog));
@@ -672,6 +680,7 @@ public sealed partial class MainWindowViewModel(
         OnPropertyChanged(nameof(CanSell));
         OnPropertyChanged(nameof(CanManageUsers));
         OnPropertyChanged(nameof(CanManagePrinterSettings));
+        OnPropertyChanged(nameof(CanManageBackups));
         OnPropertyChanged(nameof(CanViewCashSessionHistory));
         OnPropertyChanged(nameof(CanManageReferenceData));
         OnPropertyChanged(nameof(CanManageCatalog));
@@ -679,6 +688,7 @@ public sealed partial class MainWindowViewModel(
         OnPropertyChanged(nameof(CanManageInventory));
         ReferenceData.Clear();
         PrinterSettings?.Clear();
+        Backup?.Clear();
         ShopLogo?.Clear();
         CatalogProduct.Clear();
         ProductList.Clear();

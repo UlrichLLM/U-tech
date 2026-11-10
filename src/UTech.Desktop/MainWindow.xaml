@@ -246,6 +246,25 @@
                                 <controls:StatusMessage Message="{Binding PrinterSettings.SuccessMessage}"
                                                         Kind="{x:Static controls:StatusMessageKind.Success}"
                                                         Margin="0,4" />
+                                <TextBlock Text="{x:Static resources:Strings.BackupTitle}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Margin="0,20,0,8" />
+                                <TextBlock Text="{x:Static resources:Strings.BackupDescription}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8" />
+                                <Button Content="{x:Static resources:Strings.BackupCreateManual}"
+                                        Command="{Binding Backup.CreateCommand}"
+                                        IsEnabled="{Binding CanManageBackups}"
+                                        MinHeight="44"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,8" />
+                                <controls:StatusMessage Message="{Binding Backup.ErrorMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Error}"
+                                                        Margin="0,4" />
+                                <controls:StatusMessage Message="{Binding Backup.SuccessMessage}"
+                                                        Kind="{x:Static controls:StatusMessageKind.Success}"
+                                                        Margin="0,4" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Visibility="{Binding IsPasswordChangeRequired, Converter={StaticResource BooleanToVisibilityConverter}}"

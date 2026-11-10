@@ -122,7 +122,8 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - **Séquences sans trou** (ticket/facture) y compris après un rollback.
 - Contraintes DB : `UNIQUE(Sku)`, une seule `CashSession` ouverte, `CHECK` montants.
 - **Migrations** : base vide → dernière version ; base *golden* N-1 → N sans perte ; sauvegarde automatique avant migration.
-- **Sauvegarde / restauration** : sauvegarde d'une base ouverte, restauration, intégrité (`PRAGMA integrity_check` = `ok`).
+- **M6-01 sauvegarde** : `SqliteBackupService` sur SQLite réel vérifie la sauvegarde d'une base ouverte, copie amovible, copie USB en échec avec snapshot local conservé, déclenchement quotidien au plus une fois par 24 h et rétention (30 récentes + une par mois). Vérifier que les snapshots de migration ne sont pas inclus dans le nettoyage applicatif.
+- **Sauvegarde / restauration** : restauration d'une sauvegarde, intégrité (`PRAGMA integrity_check` = `ok`) — M6-02.
 - Requêtes de rapports : `SUM`/`GROUP BY` sur `long`, bornes de période (lundi→dimanche, fin de mois, année bissextile), fuseau (vente à 23 h 30 UTC = lendemain à Antananarivo).
 - M5-02 : agrégats SQLite réels vérifiant les dates de début/fin inclusives, l'exclusion des ventes annulées et hors période, et le rapprochement des montants et nombres de ventes.
 - Images produit : redimensionnement, chemin relatif, fichier absent toléré.
@@ -134,6 +135,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 - `PosViewModel` : ajout/retrait de ligne, totaux, désactivation du bouton Encaisser sans caisse ouverte, mise en attente/reprise, message d'erreur de stock.
 - `SalesReportViewModel` : affichage owner-only, choix de période, date libre, valeurs CA/comparaison/panier moyen et état vide.
 - Visibilité des entrées de menu selon le rôle (basée sur les permissions, pas sur un `if` local).
+- `CreateBackupHandler` : Propriétaire autorisé, Vendeur refusé; `BackupViewModel` affiche les emplacements et avertissements de copie.
 - Converters : montants, dates, états de stock.
 
 ### Architecture

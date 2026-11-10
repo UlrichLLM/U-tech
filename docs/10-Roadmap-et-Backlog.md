@@ -163,7 +163,7 @@ flowchart LR
 
 ## M6 — Sauvegarde, durcissement, livraison
 
-- [ ] M6-01 Sauvegarde automatique/manuelle (API de sauvegarde SQLite), rétention, copie USB — M
+- [x] M6-01 Sauvegarde automatique/manuelle (API de sauvegarde SQLite), rétention, copie USB — M
 - [ ] M6-02 Restauration guidée + `integrity_check` — M
 - [x] M6-03 Sauvegarde avant migration + retour arrière en cas d'échec — M *(réalisé en prérequis technique ; sauvegarde/restauration vérifiées sur SQLite réel)*
 - [ ] M6-04 Journal d'audit (écran + filtres) — S
@@ -173,6 +173,8 @@ flowchart LR
 - [ ] M6-08 Revue finale : mutation testing, code mort, mise à jour du registre — M
 
 **Acceptation M6** : installation sur un PC vierge **sans Internet** ; coupure de courant simulée en pleine vente → aucune corruption ; restauration réussie ; objectifs de performance de [[01-Vision-et-Perimetre]] §8 atteints.
+
+**Vérification M6-01** : `SqliteBackupService` réutilise l'API de sauvegarde en ligne SQLite pour les déclenchements au démarrage (si la dernière sauvegarde applicative date de plus de 24 h), après clôture et manuellement depuis Paramètres; seules les actions manuelles sont autorisées à `ManageShopSettings`. Les fichiers applicatifs sont répliqués sur les lecteurs amovibles prêts détectés, et la rétention garde les 30 plus récents plus un par mois sans supprimer les snapshots pré-migration. Tests SQLite réels : `CreateAsync_CopiesLiveDatabaseToLocalAndRemovableStorage`, `CreateAsync_WhenUsbCopyFails_ReportsFailureAndKeepsLocalBackup`, `CreateDailyIfDueAsync_CreatesAtMostOneBackupPerTwentyFourHours` et `CreateAsync_RetainsThirtyRecentBackupsAndOneForOlderMonth`; tests d'autorisation Owner/Vendeur et ViewModel ajoutés. `scripts/verify.ps1` est VERT : build 0 avertissement/0 erreur, 618 tests réussis, 0 échec/ignoré; couverture lignes Domain/Application/Infrastructure/Desktop : 96,7 % / 97,3 % / 94,7 % / 80,5 %, branches Domain/Application : 100,0 % / 94,7 %; aucun fichier source orphelin. `NativeWinspoolApi` reste le seul code de production à 0 % (« testé à l'achat »). La recette manuelle du bouton Paramètres et d'une clé USB réelle n'a pas été exécutée; la restauration et `integrity_check` restent M6-02.
 
 ## V2 (après mise en service)
 
