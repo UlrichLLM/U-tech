@@ -54,11 +54,13 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Stock** | Owner | Niveaux, mouvements, réception, ajustement, alertes | STK-* |
 | **Ventes (historique)** | Owner | Page dédiée; filtres date/ticket/vendeur, détail fondé sur les instantanés, émission de facture, **annulation** avec motif | VTE-05…07 |
 | **Caisses et versements** | Owner | Page dédiée : sessions, écarts, filtres/pagination, versements en attente et confirmation de réception | BR-57 |
-| **Rapports** | Owner | Pages dédiées : tableau de bord M5-02/M5-03 et analyses M5-04 par catégorie, vendeur et mode de paiement, marge brute et stock mort; graphiques des CA par catégorie/vendeur et montants par mode en M5-05; export CSV M5-06 | §7 de [[04-Regles-Metier]] |
+| **Rapports** | Owner | Pages dédiées : tableau de bord M5-02/M5-03 et analyses M5-04 par catégorie, vendeur et mode de paiement, marge brute et stock mort; graphiques des CA par catégorie/vendeur et montants par mode en M5-05; export CSV M5-06 de l'analyse chargée | §7 de [[04-Regles-Metier]] |
 | **Utilisateurs** | Owner | Page dédiée : création, changement de rôle, réinitialisation de mot de passe et désactivation | AUTH-03 |
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
 | **Paramètres** | Owner | Boutique, imprimante + test, sauvegarde/restauration, remise max vendeur | SYS-* |
 | **Journal d'audit** | Owner | Filtres date/utilisateur/action | SYS-02 |
+
+L'export CSV de la page Rapports inclut la période, les analyses par catégorie/vendeur/mode de paiement, la marge brute et le stock mort. Il utilise `;`, UTF-8 avec BOM pour Excel et un nom de fichier contenant les bornes de période. L'action est désactivée avant le chargement du rapport et réservée au Propriétaire.
 
 ## 2.1 Écrans d'authentification — wireframes
 

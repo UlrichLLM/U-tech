@@ -159,6 +159,7 @@ public partial class App : System.Windows.Application
                 services.AddScoped<IInvoiceStore, EfInvoiceStore>();
                 services.AddScoped<IInvoicePdfRenderer, QuestPdfInvoiceRenderer>();
                 services.AddScoped<IInvoiceFileDelivery, LocalInvoiceFileDelivery>();
+                services.AddScoped<IReportCsvFileDelivery, LocalReportCsvFileDelivery>();
                 services.AddScoped<ICashSessionStore, EfCashSessionStore>();
                 services.AddScoped<ICashSessionHistoryStore, EfCashSessionHistoryStore>();
                 services.AddScoped<ICashRemittanceStore, EfCashRemittanceStore>();

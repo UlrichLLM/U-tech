@@ -646,6 +646,24 @@ public static class Strings
 
     public static string ReportRefresh => GetString(nameof(ReportRefresh));
 
+    public static string ReportExportCsv => GetString(nameof(ReportExportCsv));
+
+    public static string ReportCsvSaveDialogTitle => GetString(nameof(ReportCsvSaveDialogTitle));
+
+    public static string ReportCsvFileFilter => GetString(nameof(ReportCsvFileFilter));
+
+    public static string ReportCsvOutputFailed => GetString(nameof(ReportCsvOutputFailed));
+
+    public static string ReportCsvMetric => GetString(nameof(ReportCsvMetric));
+
+    public static string ReportCsvValue => GetString(nameof(ReportCsvValue));
+
+    public static string ReportCsvRevenue => GetString(nameof(ReportCsvRevenue));
+
+    public static string ReportCsvAmount => GetString(nameof(ReportCsvAmount));
+
+    public static string ReportCsvGrossMargin => GetString(nameof(ReportCsvGrossMargin));
+
     public static string ReportRevenue => GetString(nameof(ReportRevenue));
 
     public static string ReportPreviousRevenue => GetString(nameof(ReportPreviousRevenue));

@@ -531,6 +531,10 @@ public sealed class ArchitectureRulesTests
         Assert.Contains(
             reportsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
             element => element.Attribute("ItemsSource")?.Value == "{Binding Reports.DeadStock}");
+        Assert.Contains(
+            reportsView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Content")?.Value == "{x:Static resources:Strings.ReportExportCsv}"
+                && element.Attribute("Command")?.Value == "{Binding Reports.ExportCsvCommand}");
         var charts = reportsView.Descendants()
             .Where(element => element.Name.LocalName == "CartesianChart")
             .ToArray();

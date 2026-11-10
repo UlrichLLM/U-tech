@@ -14,9 +14,12 @@ namespace UTech.Desktop.Features.Reports;
 public sealed partial class ReportsViewModel(
     GetSalesAnalysisHandler handler,
     ICurrentUser currentUser,
-    IBusinessClock businessClock) : ObservableObject
+    IBusinessClock businessClock,
+    IReportCsvFileDelivery reportCsvFileDelivery) : ObservableObject
 {
     private static readonly CultureInfo FrenchCulture = CultureInfo.GetCultureInfo("fr-FR");
+    private SalesAnalysisReport? _loadedReport;
+    private ReportingDateRange? _loadedPeriod;
 
     public IReadOnlyList<KeyValuePair<ReportingPeriodKind, string>> PeriodOptions { get; } =
     [
@@ -94,13 +97,25 @@ public sealed partial class ReportsViewModel(
         && !currentUser.MustChangePassword
         && Permissions.For(currentUser.Role).Contains(Permission.ViewSalesHistory);
 
+    public bool CanExportCsv => CanViewReport && _loadedReport is not null && !IsBusy;
+
     public bool IsCustomPeriod => SelectedPeriodKind == ReportingPeriodKind.Custom;
 
     partial void OnSelectedPeriodKindChanged(ReportingPeriodKind value)
         => OnPropertyChanged(nameof(IsCustomPeriod));
 
+    partial void OnIsBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanExportCsv));
+        ExportCsvCommand.NotifyCanExecuteChanged();
+    }
+
     public void Clear()
     {
+        _loadedReport = null;
+        _loadedPeriod = null;
+        OnPropertyChanged(nameof(CanExportCsv));
+        ExportCsvCommand.NotifyCanExecuteChanged();
         CategorySales.Clear();
         SellerSales.Clear();
         PaymentMethodSales.Clear();
@@ -159,7 +174,35 @@ public sealed partial class ReportsViewModel(
                 return;
             }
 
+            _loadedReport = result.Value;
+            _loadedPeriod = period;
             UpdateReport(result.Value);
+            ExportCsvCommand.NotifyCanExecuteChanged();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExportCsv))]
+    private async Task ExportCsvAsync()
+    {
+        if (_loadedReport is null || _loadedPeriod is null || IsBusy)
+        {
+            return;
+        }
+
+        ErrorMessage = string.Empty;
+        IsBusy = true;
+        try
+        {
+            var file = ReportCsvBuilder.Build(_loadedReport, _loadedPeriod.Value);
+            var result = await reportCsvFileDelivery.SaveAsync(file, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                ErrorMessage = result.Error.Message;
+            }
         }
         finally
         {

@@ -78,6 +78,7 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | Q-19 | Quel mécanisme de récupération proposer si le Propriétaire oublie son mot de passe hors ligne ? | Étudier un code de récupération généré une seule fois à la fin de la première configuration et à noter sur papier. Non implémenté; validation du Propriétaire requise avant conception. |
 | Q-20 | Stock initial et prévisualisation des références à la création d'un produit | Décision du Propriétaire pendant M5-UX : conserver le stock initial à zéro; toute évolution passe par un `StockMovement`. Le code produit, les SKU et les codes-barres sont générés pendant la transaction existante et affichés après succès, sans prédiction côté UI. |
 | Q-21 | Le prix de gros documenté comme strictement inférieur au prix de détail est-il à imposer par un changement du cas d'usage catalogue ? | Hypothèse M5-UX : préserver le comportement actuel et ne pas modifier la logique métier dans cette migration. `CreateProductHandler` rejette les valeurs négatives, mais ne vérifie pas actuellement la relation entre les deux prix; alignement à traiter séparément avant d'affirmer que la règle stricte est appliquée. |
+| Q-22 | Quelles données doivent figurer dans l'export CSV des rapports ? | M5-06 exporte ensemble l'analyse chargée (catégories, vendeurs, paiements, marge brute et stock mort), avec ses bornes de période; les données proviennent des agrégats existants et les montants restent des Ariary entiers. |
 
 ## 4. Veille réglementaire (à suivre pendant le projet)
 

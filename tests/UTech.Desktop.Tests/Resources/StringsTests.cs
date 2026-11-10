@@ -43,6 +43,8 @@ public sealed class StringsTests
         Assert.Equal("Tous les genres", Strings.ReportAllGenders);
         Assert.Equal("Rapports", Strings.NavReports);
         Assert.Equal("Rapports de ventes et de stock", Strings.ReportsPageTitle);
+        Assert.Equal("Exporter en CSV", Strings.ReportExportCsv);
+        Assert.Equal("Fichier CSV (*.csv)|*.csv", Strings.ReportCsvFileFilter);
         Assert.Equal("Marge et stock mort", Strings.ReportTabMarginAndDeadStock);
         Assert.Equal("Chiffre d'affaires par catégorie", Strings.ReportCategoryChartTitle);
         Assert.Equal("Chiffre d'affaires par vendeur", Strings.ReportSellerChartTitle);
@@ -336,6 +338,15 @@ public sealed class StringsTests
                 Strings.ReportTopProductsEmpty,
                 Strings.NavReports,
                 Strings.ReportsPageTitle,
+                Strings.ReportExportCsv,
+                Strings.ReportCsvSaveDialogTitle,
+                Strings.ReportCsvFileFilter,
+                Strings.ReportCsvOutputFailed,
+                Strings.ReportCsvMetric,
+                Strings.ReportCsvValue,
+                Strings.ReportCsvRevenue,
+                Strings.ReportCsvAmount,
+                Strings.ReportCsvGrossMargin,
                 Strings.ReportTabCategories,
                 Strings.ReportTabSellers,
                 Strings.ReportTabPaymentMethods,

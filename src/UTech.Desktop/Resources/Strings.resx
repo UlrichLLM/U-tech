@@ -909,6 +909,33 @@
   <data name="ReportRefresh" xml:space="preserve">
     <value>Actualiser</value>
   </data>
+  <data name="ReportExportCsv" xml:space="preserve">
+    <value>Exporter en CSV</value>
+  </data>
+  <data name="ReportCsvSaveDialogTitle" xml:space="preserve">
+    <value>Exporter les rapports au format CSV</value>
+  </data>
+  <data name="ReportCsvFileFilter" xml:space="preserve">
+    <value>Fichier CSV (*.csv)|*.csv</value>
+  </data>
+  <data name="ReportCsvOutputFailed" xml:space="preserve">
+    <value>Le fichier CSV n'a pas pu être enregistré.</value>
+  </data>
+  <data name="ReportCsvMetric" xml:space="preserve">
+    <value>Indicateur</value>
+  </data>
+  <data name="ReportCsvValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="ReportCsvRevenue" xml:space="preserve">
+    <value>Chiffre d'affaires (Ar)</value>
+  </data>
+  <data name="ReportCsvAmount" xml:space="preserve">
+    <value>Montant (Ar)</value>
+  </data>
+  <data name="ReportCsvGrossMargin" xml:space="preserve">
+    <value>Marge brute (Ar)</value>
+  </data>
   <data name="ReportRevenue" xml:space="preserve">
     <value>Chiffre d'affaires</value>
   </data>

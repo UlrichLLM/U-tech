@@ -2,6 +2,7 @@ using UTech.Application.Abstractions;
 using UTech.Application.Authorization;
 using UTech.Application.Features.Reports;
 using UTech.Desktop.Features.Reports;
+using UTech.Domain.Common;
 using UTech.Domain.Identity;
 using UTech.Domain.Reporting;
 
@@ -75,6 +76,50 @@ public sealed class ReportsViewModelTests
     }
 
     [Fact]
+    public async Task ExportCsv_AfterLoadingReport_DeliversFullReportForSelectedPeriod()
+    {
+        var report = new SalesAnalysisReport(
+            [new SalesBreakdownItem("T-shirts", 2, 4, 183_000)],
+            [new SalesBreakdownItem("Vendeur", 2, 4, 183_000)],
+            [new PaymentMethodSales("Espèces", 2, 183_000)],
+            new GrossMarginSummary(83_000, 2, 4, 0, 0),
+            []);
+        var delivery = new RecordingReportCsvFileDelivery();
+        var viewModel = CreateViewModel(
+            new RecordingSalesReportStore(report),
+            reportCsvFileDelivery: delivery);
+        viewModel.SelectedPeriodKind = ReportingPeriodKind.Month;
+        viewModel.ReferenceDate = new DateTime(2026, 11, 6);
+
+        Assert.False(viewModel.ExportCsvCommand.CanExecute(null));
+        await viewModel.LoadReportCommand.ExecuteAsync(null);
+        Assert.True(viewModel.ExportCsvCommand.CanExecute(null));
+        await viewModel.ExportCsvCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, delivery.SaveCount);
+        Assert.NotNull(delivery.File);
+        Assert.Contains("2026-11-01", delivery.File!.FileName, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, viewModel.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task ExportCsv_WhenFileDeliveryFails_ShowsTheFailure()
+    {
+        var failure = new Error("Reports.CsvOutput.Failed", "Impossible d'enregistrer.");
+        var delivery = new RecordingReportCsvFileDelivery { SaveResult = Result.Failure(failure) };
+        var viewModel = CreateViewModel(
+            new RecordingSalesReportStore(new SalesAnalysisReport(
+                [], [], [], new GrossMarginSummary(0, 0, 0, 0, 0), [])),
+            reportCsvFileDelivery: delivery);
+        await viewModel.LoadReportCommand.ExecuteAsync(null);
+
+        await viewModel.ExportCsvCommand.ExecuteAsync(null);
+
+        Assert.Equal(failure.Message, viewModel.ErrorMessage);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public async Task LoadReport_EmptyReportShowsExplicitEmptyStates()
     {
         var viewModel = CreateViewModel(new RecordingSalesReportStore());
@@ -124,6 +169,7 @@ public sealed class ReportsViewModelTests
         Assert.Empty(viewModel.SellerChartSeries);
         Assert.Empty(viewModel.PaymentMethodChartSeries);
         Assert.Equal(string.Empty, viewModel.GrossMarginText);
+        Assert.False(viewModel.ExportCsvCommand.CanExecute(null));
         Assert.False(viewModel.HasNoCategorySales);
         Assert.False(viewModel.HasNoSellerSales);
         Assert.False(viewModel.HasNoPaymentSales);
@@ -135,17 +181,36 @@ public sealed class ReportsViewModelTests
     {
         Assert.True(CreateViewModel(new RecordingSalesReportStore(), Role.Owner).CanViewReport);
         Assert.False(CreateViewModel(new RecordingSalesReportStore(), Role.Seller).CanViewReport);
+        Assert.False(CreateViewModel(new RecordingSalesReportStore(), Role.Seller).ExportCsvCommand.CanExecute(null));
     }
 
     private static ReportsViewModel CreateViewModel(
         RecordingSalesReportStore store,
-        Role role = Role.Owner)
+        Role role = Role.Owner,
+        RecordingReportCsvFileDelivery? reportCsvFileDelivery = null)
     {
         var user = new TestCurrentUser(role);
         return new ReportsViewModel(
             new GetSalesAnalysisHandler(store, new AuthorizationService(user)),
             user,
-            new FixedBusinessClock(new DateOnly(2026, 11, 6)));
+            new FixedBusinessClock(new DateOnly(2026, 11, 6)),
+            reportCsvFileDelivery ?? new RecordingReportCsvFileDelivery());
+    }
+
+    private sealed class RecordingReportCsvFileDelivery : IReportCsvFileDelivery
+    {
+        public int SaveCount { get; private set; }
+
+        public ReportCsvFile? File { get; private set; }
+
+        public Result SaveResult { get; init; } = Result.Success();
+
+        public Task<Result> SaveAsync(ReportCsvFile file, CancellationToken cancellationToken)
+        {
+            SaveCount++;
+            File = file;
+            return Task.FromResult(SaveResult);
+        }
     }
 
     private sealed class RecordingSalesReportStore(SalesAnalysisReport? report = null)
