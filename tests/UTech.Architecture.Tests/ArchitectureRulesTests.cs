@@ -684,6 +684,11 @@ public sealed class ArchitectureRulesTests
     public void FiltersAndReferenceInputs_HaveVisibleLabelsAndAllDefaults()
     {
         var sourceRoot = FindRepositoryRoot();
+        var app = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "App.xaml"));
         var mainWindow = XDocument.Load(Path.Combine(
             sourceRoot,
             "src",
@@ -743,9 +748,20 @@ public sealed class ArchitectureRulesTests
         Assert.Contains("{x:Static resources:Strings.SizeScale}", visibleLabels);
         Assert.Contains("{x:Static resources:Strings.Order}", visibleLabels);
 
-        Assert.True(productsView.Descendants().Count(element =>
+        Assert.Single(app.Descendants(), element =>
+            element.Name.LocalName == "Style"
+            && element.Attributes().SingleOrDefault(attribute => attribute.Name.LocalName == "Key")?.Value
+                == "AllFilterComboBoxStyle");
+        Assert.DoesNotContain(mainWindow.Descendants(), element =>
+            element.Name.LocalName == "Style"
+            && element.Attributes().Any(attribute => attribute.Name.LocalName == "Key"
+                && attribute.Value == "AllFilterComboBoxStyle"));
+        Assert.True(productsView.Descendants()
+            .Concat(salesHistoryView.Descendants())
+            .Concat(cashSessionsView.Descendants())
+            .Count(element =>
             element.Name.LocalName == "ComboBox"
-            && element.Attribute("Style")?.Value == "{StaticResource AllFilterComboBoxStyle}") >= 4);
+            && element.Attribute("Style")?.Value == "{StaticResource AllFilterComboBoxStyle}") >= 6);
     }
 
     private static bool IsColorAttribute(string name) =>
