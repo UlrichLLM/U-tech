@@ -28,6 +28,8 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | ADR-014 | Mots de passe : PBKDF2 intégré (≥ 600 000 itérations) | Acceptée | Aucune dépendance, hors ligne | Argon2id possible plus tard via ADR dédié |
 | ADR-015 | Prix de gros par produit, seuil de 3 unités de la même variante | Acceptée | Clarification du Propriétaire : prix de détail et de gros fixés uniquement par le Propriétaire ; éviter d'agréger des tailles/couleurs différentes | Le prix de gros du produit s'applique aux variantes sans override de gros à partir de 3 pièces identiques dans le panier ; le prix unitaire appliqué est figé dans chaque ligne de vente |
 
+**Décision fonctionnelle M5-04 (Propriétaire)** : la remise globale d'une vente, non stockée sur ses lignes, est ventilée au prorata des montants nets de lignes pour les totaux par catégorie. Chaque part est d'abord arrondie à l'Ariary inférieur, puis le reliquat est distribué selon les plus grands restes fractionnaires, avec `SaleLine.Id` comme départage stable. Cette méthode fait totaliser les catégories au CA net réel; elle ne modifie pas les données persistées ni le calcul métier de la vente.
+
 *Modèle d'une nouvelle ADR :* `ADR-0xx · Titre · Contexte · Décision · Alternatives étudiées · Conséquences · Date · Auteur`.
 
 ## 2. Registre des risques
@@ -48,7 +50,8 @@ Retour : [[00-INDEX]] · Règle : tout nouveau package, écart d'architecture ou
 | R-12 | WPF en « maintenance » (peu d'évolutions) | Faible | Faible | Architecture en couches : Domain/Application réutilisables si migration UI un jour |
 | R-13 | Mauvaise adoption par le personnel | Moyenne | Moyen | Écran caisse simple, raccourcis, formation de 1 h, manuel court |
 | R-14 | Propriétaire hors ligne qui oublie son mot de passe : accès à l'application bloqué | Faible | Élevé | À étudier avant mise en production : mécanisme de récupération local, sans réinitialisation distante |
-| R-15 | Défauts visuels ou d'accessibilité dans les pages M5-UX extraites non détectés par les tests automatisés | Moyenne | Moyen | Recette Windows finale à 1366 × 768, modes clair/sombre et échelles 100 %/125 %; validation du Propriétaire requise avant M5-03 |
+| R-15 | Défauts visuels ou d'accessibilité dans les pages M5-UX extraites non détectés par les tests automatisés | Moyenne | Moyen | Recette Windows finale à 1366 × 768, modes clair/sombre et échelles 100 %/125 %; validation du Propriétaire requise avant la clôture de M5-UX |
+| R-16 | Coût absent sur des lignes de vente : la marge brute ne couvre pas tout le CA | Moyenne | Moyen | Exclure explicitement les lignes sans coût figé, afficher leurs lignes/unités séparément et documenter que la marge est partielle |
 
 ## 3. Questions ouvertes (hypothèse par défaut → l'agent continue avec elle)
 

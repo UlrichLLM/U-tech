@@ -498,6 +498,42 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void ReportsPage_IsMappedToOwnerReportView()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var reportsView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Reports",
+            "ReportsView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "ConverterParameter=Reports",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "ReportsView")));
+        Assert.Contains(
+            reportsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Reports.CategorySales}");
+        Assert.Contains(
+            reportsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Reports.SellerSales}");
+        Assert.Contains(
+            reportsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Reports.PaymentMethodSales}");
+        Assert.Contains(
+            reportsView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Reports.DeadStock}");
+    }
+
+    [Fact]
     public void UsersPage_IsMappedAndSeparatesUserManagementFromMainWindow()
     {
         var sourceRoot = FindRepositoryRoot();

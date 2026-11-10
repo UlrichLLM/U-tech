@@ -124,6 +124,16 @@ public sealed class GetTopSellingProductsHandlerTests
             ProductQuery = query;
             return Task.FromResult<IReadOnlyList<TopSellingProduct>>([]);
         }
+
+        public Task<SalesAnalysisReport> GetSalesAnalysisAsync(
+            SalesAnalysisQuery query,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new SalesAnalysisReport(
+                [],
+                [],
+                [],
+                new GrossMarginSummary(0, 0, 0, 0, 0),
+                []));
     }
 
     private sealed class TestCurrentUser(Role role) : ICurrentUser

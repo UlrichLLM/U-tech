@@ -54,7 +54,7 @@ Une fonction correspond à une page dédiée; seuls les cadres de listes défile
 | **Stock** | Owner | Niveaux, mouvements, réception, ajustement, alertes | STK-* |
 | **Ventes (historique)** | Owner | Page dédiée; filtres date/ticket/vendeur, détail fondé sur les instantanés, émission de facture, **annulation** avec motif | VTE-05…07 |
 | **Caisses et versements** | Owner | Page dédiée : sessions, écarts, filtres/pagination, versements en attente et confirmation de réception | BR-57 |
-| **Rapports** | Owner | Filtres, graphiques, export CSV | §7 de [[04-Regles-Metier]] |
+| **Rapports** | Owner | Pages dédiées : tableau de bord M5-02/M5-03 et analyses M5-04 par catégorie, vendeur et mode de paiement, marge brute et stock mort; graphiques et export CSV restent M5-05/M5-06 | §7 de [[04-Regles-Metier]] |
 | **Utilisateurs** | Owner | Page dédiée : création, changement de rôle, réinitialisation de mot de passe et désactivation | AUTH-03 |
 | **Référentiels** | Owner | Catégories ↔ tailles, tailles, couleurs, modes de paiement | PRD-01…03 |
 | **Paramètres** | Owner | Boutique, imprimante + test, sauvegarde/restauration, remise max vendeur | SYS-* |
@@ -151,6 +151,10 @@ La règle des 8 caractères est visible avant la saisie et sa coche suit la vali
 **Produits les plus vendus (M5-03)** : le tableau de bord classe les produits par quantité vendue (puis CA) ou par CA (puis quantité), avec filtres période, catégorie et genre, et une option de détail par couleur/taille. Le CA du classement utilise le total net des lignes de vente; seules les ventes validées de la période métier sont retenues.
 
 **Recette manuelle M5-03 (non exécutée)** : sur Windows, ouvrir le Tableau de bord en Propriétaire, changer la période puis comparer les tris quantité/CA; appliquer successivement une catégorie et un genre, puis activer le détail par couleur/taille. Vérifier la période métier, les résultats vides, l'ordre de classement et les montants formatés en Ariary. Répéter en modes clair/sombre et aux échelles 100 %/125 %; la recette et le peaufinage visuels restent à effectuer avant la clôture de M5-UX.
+
+**Rapports d'analyse (M5-04)** : page Propriétaire distincte, avec les mêmes choix de période que le tableau de bord. Les onglets regroupent le CA net et les quantités par catégorie et vendeur, les montants et le nombre de paiements enregistrés par mode, puis la marge brute et les variantes encore en stock sans vente depuis 60 jours (seuil réglable). La marge utilise le coût figé à la vente; les lignes sans coût sont exclues de la marge et leurs nombres/unités sont affichés séparément. Comme la remise globale n'est pas persistée par ligne, elle est répartie au prorata des montants nets de lignes, arrondie à l'Ariary inférieur, puis le reliquat est affecté aux plus grands restes fractionnaires (égalité départagée par l'identifiant de ligne), afin que les catégories totalisent le CA net réel. Les variantes sans vente historique sont également signalées.
+
+**Recette manuelle M5-04 (non exécutée)** : en Propriétaire, comparer période personnalisée et période métier aux ventes validées de référence; vérifier les ventes annulées exclues, les répartitions de remise globale totalisant le CA, les paiements fractionnés comptés comme paiements, la marge avec/sans coût et les bornes du stock mort (60 jours inclus, 59 exclus, jamais vendu). Confirmer que le Vendeur ne voit pas la navigation Rapports. Répéter modes clair/sombre et échelles 100 %/125 %; la recette et le peaufinage visuels restent à réaliser dans la revue finale M5-UX.
 
 ## 3. Écran Caisse — wireframe validé
 

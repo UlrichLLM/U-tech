@@ -41,6 +41,10 @@ public sealed class StringsTests
         Assert.Equal("Produits les plus vendus", Strings.ReportTopProductsTitle);
         Assert.Equal("Toutes les catégories", Strings.ReportAllCategories);
         Assert.Equal("Tous les genres", Strings.ReportAllGenders);
+        Assert.Equal("Rapports", Strings.NavReports);
+        Assert.Equal("Rapports de ventes et de stock", Strings.ReportsPageTitle);
+        Assert.Equal("Marge et stock mort", Strings.ReportTabMarginAndDeadStock);
+        Assert.Equal("Aucune vente", Strings.ReportNeverSold);
         Assert.Equal("Actif", Strings.AccountActive);
         Assert.Equal("Inactif", Strings.AccountInactive);
         Assert.Equal("Date", Strings.InventoryMovementDate);
@@ -326,7 +330,35 @@ public sealed class StringsTests
                 Strings.ReportTopProductsVariant,
                 Strings.ReportTopProductsQuantity,
                 Strings.ReportTopProductsRevenue,
-                Strings.ReportTopProductsEmpty
+                Strings.ReportTopProductsEmpty,
+                Strings.NavReports,
+                Strings.ReportsPageTitle,
+                Strings.ReportTabCategories,
+                Strings.ReportTabSellers,
+                Strings.ReportTabPaymentMethods,
+                Strings.ReportTabMarginAndDeadStock,
+                Strings.ReportSalesCount,
+                Strings.ReportPaymentCount,
+                Strings.ReportQuantity,
+                Strings.ReportAmount,
+                Strings.ReportNoCategorySales,
+                Strings.ReportNoSellerSales,
+                Strings.ReportNoPaymentSales,
+                Strings.ReportGrossMargin,
+                Strings.ReportCostedLines,
+                Strings.ReportCostedQuantity,
+                Strings.ReportUncostedLines,
+                Strings.ReportUncostedQuantity,
+                Strings.ReportDeadStockDays,
+                Strings.ReportDeadStockTitle,
+                Strings.ReportDeadStockEmpty,
+                Strings.ReportNeverSold,
+                Strings.ReportDeadStockLastSale,
+                Strings.ReportDaysWithoutSale,
+                Strings.ReportDeadStockProduct,
+                Strings.ReportDeadStockVariant,
+                Strings.ReportStockOnHand,
+                Strings.ReportInvalidDeadStockDays
             },
             value => Assert.False(string.IsNullOrWhiteSpace(value)));
     }

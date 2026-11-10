@@ -32,6 +32,7 @@ public sealed class NavigationServiceTests
         Assert.Equal(
             [
                 NavigationPage.Dashboard,
+                NavigationPage.Reports,
                 NavigationPage.Cashier,
                 NavigationPage.Sales,
                 NavigationPage.CashSessions,
@@ -62,6 +63,7 @@ public sealed class NavigationServiceTests
         Assert.False(navigation.CanNavigate(NavigationPage.Sales));
         Assert.False(navigation.CanNavigate(NavigationPage.Users));
         Assert.False(navigation.CanNavigate(NavigationPage.Stock));
+        Assert.False(navigation.CanNavigate(NavigationPage.Reports));
         Assert.True(navigation.CanNavigate(NavigationPage.Cashier));
         Assert.True(navigation.CanNavigate(NavigationPage.CashJournal));
     }
@@ -81,7 +83,7 @@ public sealed class NavigationServiceTests
 
         Assert.Equal(expectedHome, viewModel.CurrentPage);
         Assert.Equal(
-            role == Role.Owner ? 11 : 3,
+            role == Role.Owner ? 12 : 3,
             viewModel.NavigationItems.Count);
         Assert.Equal("Connecté : Nom affiché ("
             + (role == Role.Owner ? "Propriétaire" : "Vendeur") + ")",

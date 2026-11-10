@@ -1,0 +1,271 @@
+<UserControl x:Class="UTech.Desktop.Features.Reports.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UTech.Desktop.Controls"
+             xmlns:resources="clr-namespace:UTech.Desktop.Resources"
+             Background="{DynamicResource AppSurfaceBrush}"
+             Foreground="{DynamicResource AppTextBrush}">
+    <Grid Language="fr-FR"
+          Margin="16,8,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{x:Static resources:Strings.ReportsPageTitle}"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,8" />
+            <WrapPanel>
+                <TextBlock Text="{x:Static resources:Strings.ReportPeriod}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding Reports.PeriodOptions}"
+                          DisplayMemberPath="Value"
+                          SelectedValuePath="Key"
+                          SelectedValue="{Binding Reports.SelectedPeriodKind}"
+                          MinWidth="140"
+                          MinHeight="44"
+                          Margin="0,0,8,8" />
+                <TextBlock Text="{x:Static resources:Strings.ReportReferenceDate}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <DatePicker SelectedDate="{Binding Reports.ReferenceDate}"
+                            MinHeight="44"
+                            Margin="0,0,8,8" />
+                <TextBlock Text="{x:Static resources:Strings.ReportFromDate}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"
+                           Visibility="{Binding Reports.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <DatePicker SelectedDate="{Binding Reports.CustomFromDate}"
+                            MinHeight="44"
+                            Margin="0,0,8,8"
+                            Visibility="{Binding Reports.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <TextBlock Text="{x:Static resources:Strings.ReportToDate}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"
+                           Visibility="{Binding Reports.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <DatePicker SelectedDate="{Binding Reports.CustomToDate}"
+                            MinHeight="44"
+                            Margin="0,0,8,8"
+                            Visibility="{Binding Reports.IsCustomPeriod, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <TextBlock Text="{x:Static resources:Strings.ReportDeadStockDays}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <TextBox Text="{Binding Reports.DeadStockDays, UpdateSourceTrigger=PropertyChanged}"
+                         Width="72"
+                         MinHeight="44"
+                         Margin="0,0,8,8"
+                         VerticalContentAlignment="Center" />
+                <Button Content="{x:Static resources:Strings.ReportRefresh}"
+                        Command="{Binding Reports.LoadReportCommand}"
+                        MinHeight="44"
+                        Margin="0,0,0,8" />
+            </WrapPanel>
+        </StackPanel>
+        <controls:StatusMessage Grid.Row="1"
+                                Message="{Binding Reports.ErrorMessage}"
+                                Kind="{x:Static controls:StatusMessageKind.Error}"
+                                Margin="0,0,0,8" />
+        <TabControl Grid.Row="2"
+                    MinHeight="180">
+            <TabItem Header="{x:Static resources:Strings.ReportTabCategories}">
+                <Grid Margin="8">
+                    <DataGrid ItemsSource="{Binding Reports.CategorySales}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Reports.HasNoCategorySales}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsCategory}"
+                                                Binding="{Binding Name}"
+                                                Width="2*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportSalesCount}"
+                                                Binding="{Binding SaleCountText}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportQuantity}"
+                                                Binding="{Binding QuantityText}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportRevenue}"
+                                                Binding="{Binding RevenueText}"
+                                                Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="{x:Static resources:Strings.ReportNoCategorySales}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Visibility="{Binding Reports.HasNoCategorySales, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{x:Static resources:Strings.ReportTabSellers}">
+                <Grid Margin="8">
+                    <DataGrid ItemsSource="{Binding Reports.SellerSales}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Reports.HasNoSellerSales}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{x:Static resources:Strings.HistorySeller}"
+                                                Binding="{Binding Name}"
+                                                Width="2*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportSalesCount}"
+                                                Binding="{Binding SaleCountText}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportQuantity}"
+                                                Binding="{Binding QuantityText}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportRevenue}"
+                                                Binding="{Binding RevenueText}"
+                                                Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="{x:Static resources:Strings.ReportNoSellerSales}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Visibility="{Binding Reports.HasNoSellerSales, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{x:Static resources:Strings.ReportTabPaymentMethods}">
+                <Grid Margin="8">
+                    <DataGrid ItemsSource="{Binding Reports.PaymentMethodSales}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Reports.HasNoPaymentSales}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{x:Static resources:Strings.PaymentMethod}"
+                                                Binding="{Binding PaymentMethodName}"
+                                                Width="2*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportPaymentCount}"
+                                                Binding="{Binding PaymentCountText}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="{x:Static resources:Strings.ReportAmount}"
+                                                Binding="{Binding AmountText}"
+                                                Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="{x:Static resources:Strings.ReportNoPaymentSales}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Visibility="{Binding Reports.HasNoPaymentSales, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="{x:Static resources:Strings.ReportTabMarginAndDeadStock}">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0"
+                               Margin="0,0,0,12">
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{x:Static resources:Strings.ReportGrossMargin}" />
+                            <TextBlock Text="{Binding Reports.GrossMarginText}"
+                                       FontSize="20"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{x:Static resources:Strings.ReportCostedLines}" />
+                            <TextBlock Text="{Binding Reports.CostedLineCountText}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{x:Static resources:Strings.ReportCostedQuantity}" />
+                            <TextBlock Text="{Binding Reports.CostedQuantityText}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{x:Static resources:Strings.ReportUncostedLines}" />
+                            <TextBlock Text="{Binding Reports.UncostedLineCountText}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{x:Static resources:Strings.ReportUncostedQuantity}" />
+                            <TextBlock Text="{Binding Reports.UncostedQuantityText}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Grid.Row="1"
+                               Text="{x:Static resources:Strings.ReportDeadStockTitle}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8" />
+                    <Grid Grid.Row="2">
+                        <DataGrid ItemsSource="{Binding Reports.DeadStock}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  HeadersVisibility="Column">
+                            <DataGrid.Style>
+                                <Style TargetType="DataGrid">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Reports.HasNoDeadStock}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Style>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{x:Static resources:Strings.ReportDeadStockProduct}"
+                                                    Binding="{Binding ProductName}"
+                                                    Width="2*" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.ReportTopProductsCategory}"
+                                                    Binding="{Binding CategoryName}"
+                                                    Width="*" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.ReportDeadStockVariant}"
+                                                    Binding="{Binding VariantName}"
+                                                    Width="*" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.ReportStockOnHand}"
+                                                    Binding="{Binding QuantityText}"
+                                                    Width="*" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.ReportDeadStockLastSale}"
+                                                    Binding="{Binding LastSaleText}"
+                                                    Width="*" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.ReportDaysWithoutSale}"
+                                                    Binding="{Binding DaysWithoutSaleText}"
+                                                    Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="{x:Static resources:Strings.ReportDeadStockEmpty}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Visibility="{Binding Reports.HasNoDeadStock, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

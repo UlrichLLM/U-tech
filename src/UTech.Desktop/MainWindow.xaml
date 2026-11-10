@@ -497,6 +497,14 @@
                 </ContentControl.Resources>
             </ContentControl>
             <ContentControl Content="{Binding}"
+                            Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Reports}">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">
+                        <reportViews:ReportsView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+            <ContentControl Content="{Binding}"
                             Visibility="{Binding DataContext.Shell.CurrentPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PageVisibilityConverter}, ConverterParameter=Users}">
                 <ContentControl.Resources>
                     <DataTemplate DataType="{x:Type identityViewModels:MainWindowViewModel}">

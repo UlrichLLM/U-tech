@@ -36,7 +36,8 @@ public sealed partial class MainWindowViewModel(
     PrinterSettingsViewModel? printerSettings = null,
     ShopLogoViewModel? shopLogo = null,
     SalesReportViewModel? salesReport = null,
-    ShellViewModel? shell = null) : ObservableObject
+    ShellViewModel? shell = null,
+    ReportsViewModel? reports = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
 
@@ -70,6 +71,8 @@ public sealed partial class MainWindowViewModel(
     public ShopLogoViewModel? ShopLogo { get; } = shopLogo;
 
     public SalesReportViewModel? SalesReport { get; } = salesReport;
+
+    public ReportsViewModel? Reports { get; } = reports;
 
     public ShellViewModel? Shell { get; } = shell;
 
@@ -377,6 +380,11 @@ public sealed partial class MainWindowViewModel(
                 {
                     await SalesReport.LoadReportCommand.ExecuteAsync(null);
                 }
+
+                if (Reports is not null)
+                {
+                    await Reports.LoadReportCommand.ExecuteAsync(null);
+                }
             }
 
             if (CanManageCatalog)
@@ -614,6 +622,11 @@ public sealed partial class MainWindowViewModel(
                 {
                     await SalesReport.LoadReportCommand.ExecuteAsync(null);
                 }
+
+                if (Reports is not null)
+                {
+                    await Reports.LoadReportCommand.ExecuteAsync(null);
+                }
             }
 
             if (CanManageCatalog)
@@ -679,6 +692,7 @@ public sealed partial class MainWindowViewModel(
         SalesOperations?.ClearSessionData();
         CashSessionHistory?.Clear();
         SalesReport?.Clear();
+        Reports?.Clear();
     }
 
     private async Task LoadUsersAsync(CancellationToken cancellationToken)

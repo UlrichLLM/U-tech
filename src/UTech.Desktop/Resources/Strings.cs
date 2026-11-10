@@ -118,6 +118,8 @@ public static class Strings
 
     public static string NavDashboard => GetString(nameof(NavDashboard));
 
+    public static string NavReports => GetString(nameof(NavReports));
+
     public static string NavCashier => GetString(nameof(NavCashier));
 
     public static string NavCashJournal => GetString(nameof(NavCashJournal));
@@ -691,6 +693,60 @@ public static class Strings
     public static string ReportTopProductsRevenue => GetString(nameof(ReportTopProductsRevenue));
 
     public static string ReportTopProductsEmpty => GetString(nameof(ReportTopProductsEmpty));
+
+    public static string ReportsPageTitle => GetString(nameof(ReportsPageTitle));
+
+    public static string ReportTabCategories => GetString(nameof(ReportTabCategories));
+
+    public static string ReportTabSellers => GetString(nameof(ReportTabSellers));
+
+    public static string ReportTabPaymentMethods => GetString(nameof(ReportTabPaymentMethods));
+
+    public static string ReportTabMarginAndDeadStock => GetString(nameof(ReportTabMarginAndDeadStock));
+
+    public static string ReportSalesCount => GetString(nameof(ReportSalesCount));
+
+    public static string ReportPaymentCount => GetString(nameof(ReportPaymentCount));
+
+    public static string ReportQuantity => GetString(nameof(ReportQuantity));
+
+    public static string ReportAmount => GetString(nameof(ReportAmount));
+
+    public static string ReportNoCategorySales => GetString(nameof(ReportNoCategorySales));
+
+    public static string ReportNoSellerSales => GetString(nameof(ReportNoSellerSales));
+
+    public static string ReportNoPaymentSales => GetString(nameof(ReportNoPaymentSales));
+
+    public static string ReportGrossMargin => GetString(nameof(ReportGrossMargin));
+
+    public static string ReportCostedLines => GetString(nameof(ReportCostedLines));
+
+    public static string ReportCostedQuantity => GetString(nameof(ReportCostedQuantity));
+
+    public static string ReportUncostedLines => GetString(nameof(ReportUncostedLines));
+
+    public static string ReportUncostedQuantity => GetString(nameof(ReportUncostedQuantity));
+
+    public static string ReportDeadStockDays => GetString(nameof(ReportDeadStockDays));
+
+    public static string ReportDeadStockTitle => GetString(nameof(ReportDeadStockTitle));
+
+    public static string ReportDeadStockEmpty => GetString(nameof(ReportDeadStockEmpty));
+
+    public static string ReportNeverSold => GetString(nameof(ReportNeverSold));
+
+    public static string ReportDeadStockLastSale => GetString(nameof(ReportDeadStockLastSale));
+
+    public static string ReportDaysWithoutSale => GetString(nameof(ReportDaysWithoutSale));
+
+    public static string ReportDeadStockProduct => GetString(nameof(ReportDeadStockProduct));
+
+    public static string ReportDeadStockVariant => GetString(nameof(ReportDeadStockVariant));
+
+    public static string ReportStockOnHand => GetString(nameof(ReportStockOnHand));
+
+    public static string ReportInvalidDeadStockDays => GetString(nameof(ReportInvalidDeadStockDays));
 
     public static string CashJournalTitle => GetString(nameof(CashJournalTitle));
 

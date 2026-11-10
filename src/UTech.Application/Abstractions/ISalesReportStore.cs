@@ -16,4 +16,8 @@ public interface ISalesReportStore
     public Task<IReadOnlyList<TopSellingProduct>> GetTopSellingProductsAsync(
         TopSellingProductsQuery query,
         CancellationToken cancellationToken);
+
+    public Task<SalesAnalysisReport> GetSalesAnalysisAsync(
+        SalesAnalysisQuery query,
+        CancellationToken cancellationToken);
 }

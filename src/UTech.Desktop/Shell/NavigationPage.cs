@@ -3,6 +3,7 @@ namespace UTech.Desktop.Shell;
 public enum NavigationPage
 {
     Dashboard,
+    Reports,
     Cashier,
     CashJournal,
     Sales,

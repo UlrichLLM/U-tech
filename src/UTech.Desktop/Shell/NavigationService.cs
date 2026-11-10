@@ -11,6 +11,7 @@ public sealed class NavigationService(
     private static readonly NavigationItem[] Items =
     [
         new(NavigationPage.Dashboard, Strings.NavDashboard, "\uE80F", Permission.ViewDashboard),
+        new(NavigationPage.Reports, Strings.NavReports, "\uE9D2", Permission.ViewSalesHistory, Role.Owner),
         new(NavigationPage.Cashier, Strings.NavCashier, "\uE8C7", Permission.Sell),
         new(NavigationPage.Sales, Strings.NavSales, "\uE8A5", Permission.ViewSalesHistory),
         new(NavigationPage.CashSessions, Strings.NavCashSessions, "\uE8D7", Permission.ViewSalesHistory),

@@ -890,6 +890,170 @@ public sealed class EfSalesStoreTests
     }
 
     [Fact]
+    public async Task SalesAnalysis_ApportionsGlobalDiscountAndFindsDeadStockAtBoundary()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var sellerId = await CreateSellerAsync(database);
+        var asOfDate = new DateOnly(2026, 11, 6);
+        var cutoff = asOfDate.AddDays(-60);
+        await using var context = database.CreateContext();
+        await OpenSessionAsync(database, ownerId);
+        var categoryVariant = await CreateReportingVariantAsync(
+            context, ownerId, "T-shirt marge", 1, 50);
+        var otherCategoryVariant = await CreateReportingVariantAsync(
+            context, ownerId, "Chemise sans coût", 2, null);
+        var neverSoldVariant = await CreateReportingVariantAsync(
+            context, ownerId, "Jamais vendu", 1, 50);
+        var oldSaleVariant = await CreateReportingVariantAsync(
+            context, ownerId, "Vente ancienne", 1, 50);
+        var recentSaleVariant = await CreateReportingVariantAsync(
+            context, ownerId, "Vente récente", 1, 50);
+
+        var currentSale = new SaleRecord
+        {
+            TicketNumber = "T-2026-900001",
+            CashSessionId = 1,
+            SoldByUserId = sellerId,
+            CreatedAtUtc = AtUtc,
+            BusinessDate = BusinessDate,
+            SubtotalAr = 300,
+            DiscountAr = 20,
+            TotalAr = 280,
+            Status = "Completed"
+        };
+        var oldSale = new SaleRecord
+        {
+            TicketNumber = "T-2026-900002",
+            CashSessionId = 1,
+            SoldByUserId = sellerId,
+            CreatedAtUtc = AtUtc.AddDays(-60),
+            BusinessDate = cutoff,
+            SubtotalAr = 20,
+            DiscountAr = 0,
+            TotalAr = 20,
+            Status = "Completed"
+        };
+        var recentSale = new SaleRecord
+        {
+            TicketNumber = "T-2026-900003",
+            CashSessionId = 1,
+            SoldByUserId = sellerId,
+            CreatedAtUtc = AtUtc.AddDays(-59),
+            BusinessDate = cutoff.AddDays(1),
+            SubtotalAr = 30,
+            DiscountAr = 0,
+            TotalAr = 30,
+            Status = "Completed"
+        };
+        context.Sales.AddRange(currentSale, oldSale, recentSale);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        context.SaleLines.AddRange(
+            new SaleLineRecord
+            {
+                SaleId = currentSale.Id,
+                VariantId = categoryVariant,
+                SkuSnapshot = "TST-0001-NOI-XS",
+                DescriptionSnapshot = "T-shirt marge",
+                Quantity = 2,
+                UnitPriceAr = 100,
+                PriceTier = "Retail",
+                LineDiscountAr = 10,
+                LineTotalAr = 190,
+                UnitCostSnapshotAr = 50
+            },
+            new SaleLineRecord
+            {
+                SaleId = currentSale.Id,
+                VariantId = otherCategoryVariant,
+                SkuSnapshot = "TST-0002-NOI-XS",
+                DescriptionSnapshot = "Chemise sans coût",
+                Quantity = 1,
+                UnitPriceAr = 100,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 100,
+                UnitCostSnapshotAr = null
+            },
+            new SaleLineRecord
+            {
+                SaleId = oldSale.Id,
+                VariantId = oldSaleVariant,
+                SkuSnapshot = "TST-0004-NOI-XS",
+                DescriptionSnapshot = "Vente ancienne",
+                Quantity = 1,
+                UnitPriceAr = 20,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 20,
+                UnitCostSnapshotAr = 10
+            },
+            new SaleLineRecord
+            {
+                SaleId = recentSale.Id,
+                VariantId = recentSaleVariant,
+                SkuSnapshot = "TST-0005-NOI-XS",
+                DescriptionSnapshot = "Vente récente",
+                Quantity = 1,
+                UnitPriceAr = 30,
+                PriceTier = "Retail",
+                LineDiscountAr = 0,
+                LineTotalAr = 30,
+                UnitCostSnapshotAr = 10
+            });
+        var cashMethodId = await context.PaymentMethods
+            .Where(method => method.Code == "CASH")
+            .Select(method => method.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var mobileMethodId = await context.PaymentMethods
+            .Where(method => method.Code == "MVOLA")
+            .Select(method => method.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        context.Payments.AddRange(
+            new PaymentRecord
+            {
+                SaleId = currentSale.Id,
+                PaymentMethodId = cashMethodId,
+                AmountAr = 200,
+                ChangeAr = 0
+            },
+            new PaymentRecord
+            {
+                SaleId = currentSale.Id,
+                PaymentMethodId = mobileMethodId,
+                AmountAr = 80,
+                ChangeAr = 0
+            });
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var store = new EfSalesReportStore(context);
+
+        var report = await store.GetSalesAnalysisAsync(
+            new SalesAnalysisQuery(
+                new ReportingDateRange(BusinessDate, BusinessDate),
+                asOfDate,
+                60),
+            TestContext.Current.CancellationToken);
+
+        report.ByCategory.Select(item => item.RevenueAr).ShouldBe([183, 97]);
+        report.ByCategory.Sum(item => item.RevenueAr).ShouldBe(currentSale.TotalAr);
+        report.BySeller.ShouldContain(item =>
+            item.Name == "Vendeur"
+            && item.SaleCount == 1
+            && item.Quantity == 3
+            && item.RevenueAr == currentSale.TotalAr);
+        report.ByPaymentMethod.Sum(item => item.AmountAr).ShouldBe(currentSale.TotalAr);
+        report.ByPaymentMethod.Select(item => item.PaymentMethodName).ShouldContain("MVola");
+        report.GrossMargin.ShouldBe(new GrossMarginSummary(83, 1, 2, 1, 1));
+        report.DeadStock.Select(item => item.ProductName)
+            .ShouldContain("Jamais vendu");
+        report.DeadStock.Select(item => item.ProductName)
+            .ShouldContain("Vente ancienne");
+        report.DeadStock.Select(item => item.ProductName)
+            .ShouldNotContain("Vente récente");
+    }
+
+    [Fact]
     public async Task OpenSession_BR50CreatesOnlyOneOpenSessionAndAuditsOpeningFloat()
     {
         await using var database = new SqliteTestDatabase();
@@ -1618,6 +1782,41 @@ public sealed class EfSalesStoreTests
             BusinessDate,
             TestContext.Current.CancellationToken);
         movement.ShouldBe(StockMovementSaveOutcome.Succeeded);
+        return variantId;
+    }
+
+    private static async Task<long> CreateReportingVariantAsync(
+        UTechDbContext context,
+        long actorId,
+        string productName,
+        long categoryId,
+        long? costPriceAr)
+    {
+        var saved = await new EfCatalogStore(context).CreateProductAsync(
+            new CreateProductCommand(
+                productName,
+                null,
+                categoryId,
+                ProductGender.Unisex,
+                100,
+                costPriceAr,
+                [new ProductVariantRequest(1, 1, null)],
+                WholesalePriceAr: 80),
+            actorId,
+            AtUtc,
+            TestContext.Current.CancellationToken);
+        saved.Outcome.ShouldBe(CatalogSaveOutcome.Succeeded);
+        var variantId = await context.ProductVariants
+            .Where(variant => variant.Product.Name == productName)
+            .Select(variant => variant.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var stock = await new EfInventoryStore(context).RecordMovementAsync(
+            new RecordStockMovementCommand(variantId, StockMovementType.Receipt, 5, costPriceAr, null),
+            actorId,
+            AtUtc,
+            BusinessDate,
+            TestContext.Current.CancellationToken);
+        stock.ShouldBe(StockMovementSaveOutcome.Succeeded);
         return variantId;
     }
 

@@ -171,6 +171,9 @@
   <data name="NavDashboard" xml:space="preserve">
     <value>Tableau de bord</value>
   </data>
+  <data name="NavReports" xml:space="preserve">
+    <value>Rapports</value>
+  </data>
   <data name="NavCashier" xml:space="preserve">
     <value>Caisse</value>
   </data>
@@ -977,6 +980,87 @@
   </data>
   <data name="ReportTopProductsEmpty" xml:space="preserve">
     <value>Aucune vente de produit pour ces filtres sur cette période.</value>
+  </data>
+  <data name="ReportsPageTitle" xml:space="preserve">
+    <value>Rapports de ventes et de stock</value>
+  </data>
+  <data name="ReportTabCategories" xml:space="preserve">
+    <value>Par catégorie</value>
+  </data>
+  <data name="ReportTabSellers" xml:space="preserve">
+    <value>Par vendeur</value>
+  </data>
+  <data name="ReportTabPaymentMethods" xml:space="preserve">
+    <value>Par mode de paiement</value>
+  </data>
+  <data name="ReportTabMarginAndDeadStock" xml:space="preserve">
+    <value>Marge et stock mort</value>
+  </data>
+  <data name="ReportSalesCount" xml:space="preserve">
+    <value>Ventes</value>
+  </data>
+  <data name="ReportPaymentCount" xml:space="preserve">
+    <value>Paiements</value>
+  </data>
+  <data name="ReportQuantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="ReportAmount" xml:space="preserve">
+    <value>Montant</value>
+  </data>
+  <data name="ReportNoCategorySales" xml:space="preserve">
+    <value>Aucune vente par catégorie sur cette période.</value>
+  </data>
+  <data name="ReportNoSellerSales" xml:space="preserve">
+    <value>Aucune vente par vendeur sur cette période.</value>
+  </data>
+  <data name="ReportNoPaymentSales" xml:space="preserve">
+    <value>Aucun paiement sur cette période.</value>
+  </data>
+  <data name="ReportGrossMargin" xml:space="preserve">
+    <value>Marge brute sur les lignes avec coût connu</value>
+  </data>
+  <data name="ReportCostedLines" xml:space="preserve">
+    <value>Lignes avec coût connu</value>
+  </data>
+  <data name="ReportCostedQuantity" xml:space="preserve">
+    <value>Unités avec coût connu</value>
+  </data>
+  <data name="ReportUncostedLines" xml:space="preserve">
+    <value>Lignes sans coût (exclues de la marge)</value>
+  </data>
+  <data name="ReportUncostedQuantity" xml:space="preserve">
+    <value>Unités sans coût</value>
+  </data>
+  <data name="ReportDeadStockDays" xml:space="preserve">
+    <value>Sans vente depuis (jours)</value>
+  </data>
+  <data name="ReportDeadStockTitle" xml:space="preserve">
+    <value>Variantes en stock sans vente récente</value>
+  </data>
+  <data name="ReportDeadStockEmpty" xml:space="preserve">
+    <value>Aucune variante en stock ne dépasse ce délai sans vente.</value>
+  </data>
+  <data name="ReportNeverSold" xml:space="preserve">
+    <value>Aucune vente</value>
+  </data>
+  <data name="ReportDeadStockLastSale" xml:space="preserve">
+    <value>Dernière vente</value>
+  </data>
+  <data name="ReportDaysWithoutSale" xml:space="preserve">
+    <value>Jours sans vente</value>
+  </data>
+  <data name="ReportDeadStockProduct" xml:space="preserve">
+    <value>Produit</value>
+  </data>
+  <data name="ReportDeadStockVariant" xml:space="preserve">
+    <value>Variante</value>
+  </data>
+  <data name="ReportStockOnHand" xml:space="preserve">
+    <value>En stock</value>
+  </data>
+  <data name="ReportInvalidDeadStockDays" xml:space="preserve">
+    <value>Saisissez un délai de stock mort d'au moins un jour.</value>
   </data>
   <data name="CashJournalTitle" xml:space="preserve">
     <value>Journal de la caisse du jour</value>

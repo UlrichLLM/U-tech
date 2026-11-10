@@ -207,6 +207,7 @@ public partial class App : System.Windows.Application
                 services.AddTransient<SalesHistoryHandler>();
                 services.AddTransient<GetSalesPerformanceHandler>();
                 services.AddTransient<GetTopSellingProductsHandler>();
+                services.AddTransient<GetSalesAnalysisHandler>();
                 services.AddTransient<CatalogProductViewModel>();
                 services.AddScoped<ProductListViewModel>();
                 services.AddTransient<InventoryViewModel>();
@@ -214,6 +215,7 @@ public partial class App : System.Windows.Application
                 services.AddScoped<HeldCartStore>();
                 services.AddScoped<SalesOperationsViewModel>();
                 services.AddScoped<SalesReportViewModel>();
+                services.AddScoped<ReportsViewModel>();
                 services.AddTransient<CashSessionHistoryViewModel>();
                 services.AddTransient<PrinterSettingsViewModel>();
                 services.AddTransient<NavigationService>();

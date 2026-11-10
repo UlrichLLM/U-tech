@@ -189,34 +189,19 @@ public sealed partial class SalesReportViewModel(
 
     private bool TryBuildPeriod(out ReportingDateRange period)
     {
-        if (SelectedPeriodKind == ReportingPeriodKind.Custom)
-        {
-            if (CustomFromDate is not { } fromDate
-                || CustomToDate is not { } toDate
-                || DateOnly.FromDateTime(toDate) < DateOnly.FromDateTime(fromDate))
-            {
-                ErrorMessage = Strings.ReportInvalidCustomPeriod;
-                period = default;
-                return false;
-            }
-
-            period = new ReportingDateRange(
-                DateOnly.FromDateTime(fromDate),
-                DateOnly.FromDateTime(toDate));
-            return true;
-        }
-
-        if (ReferenceDate is not { } referenceDate)
-        {
-            ErrorMessage = Strings.ReportInvalidReferenceDate;
-            period = default;
-            return false;
-        }
-
-        period = ReportingPeriodCalculator.GetRange(
+        var isValid = ReportingPeriodSelection.TryBuild(
             SelectedPeriodKind,
-            DateOnly.FromDateTime(referenceDate));
-        return true;
+            ReferenceDate,
+            CustomFromDate,
+            CustomToDate,
+            out period,
+            out var errorMessage);
+        if (!isValid)
+        {
+            ErrorMessage = errorMessage;
+        }
+
+        return isValid;
     }
 
     private async Task LoadTopSellingProductsAsync(ReportingDateRange period)
