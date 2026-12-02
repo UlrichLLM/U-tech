@@ -204,8 +204,17 @@
   <data name="NavAudit" xml:space="preserve">
     <value>Journal d'audit</value>
   </data>
-  <data name="ConnectedAs" xml:space="preserve">
-    <value>Connecté : {0} ({1})</value>
+  <data name="NavGroupSales" xml:space="preserve">
+    <value>Vente</value>
+  </data>
+  <data name="NavGroupManagement" xml:space="preserve">
+    <value>Pilotage</value>
+  </data>
+  <data name="NavGroupCatalog" xml:space="preserve">
+    <value>Catalogue</value>
+  </data>
+  <data name="NavGroupAdministration" xml:space="preserve">
+    <value>Administration</value>
   </data>
   <data name="All" xml:space="preserve">
     <value>Tous</value>
@@ -223,7 +232,10 @@
     <value>Caisse ouverte · session du {0} à clôturer</value>
   </data>
   <data name="LockScreen" xml:space="preserve">
-    <value>Verrouiller / Se déconnecter</value>
+    <value>Verrouiller</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Se déconnecter</value>
   </data>
   <data name="OwnerRole" xml:space="preserve">
     <value>Propriétaire</value>
@@ -257,6 +269,9 @@
   </data>
   <data name="SelectedAccount" xml:space="preserve">
     <value>Compte sélectionné</value>
+  </data>
+  <data name="NewAccountTitle" xml:space="preserve">
+    <value>Nouveau compte</value>
   </data>
   <data name="AccountRole" xml:space="preserve">
     <value>Rôle du compte</value>
@@ -490,7 +505,7 @@
     <value>Remise ligne (Ar)</value>
   </data>
   <data name="PosCartGlobalDiscountPercent" xml:space="preserve">
-    <value>Remise panier (points de base)</value>
+    <value>Remise panier (%)</value>
   </data>
   <data name="PosCartGlobalDiscountAmount" xml:space="preserve">
     <value>Remise panier (Ar)</value>
@@ -670,7 +685,7 @@
     <value>Clôturer la caisse</value>
   </data>
   <data name="CashCountPrompt" xml:space="preserve">
-    <value>Comptez les billets et pièces, puis saisissez le total des espèces comptées.</value>
+    <value>Comptez les billets et pièces ; le total des espèces comptées est calculé automatiquement.</value>
   </data>
   <data name="CashCounted" xml:space="preserve">
     <value>Espèces comptées (Ar)</value>
@@ -1119,6 +1134,9 @@
   <data name="CashJournalCashSales" xml:space="preserve">
     <value>Espèces conservées sur les ventes</value>
   </data>
+  <data name="CashJournalCancelledCash" xml:space="preserve">
+    <value>Espèces des ventes annulées</value>
+  </data>
   <data name="CashJournalOtherPayments" xml:space="preserve">
     <value>Autres encaissements</value>
   </data>
@@ -1166,6 +1184,18 @@
   </data>
   <data name="HistoryTitle" xml:space="preserve">
     <value>Historique des ventes</value>
+  </data>
+  <data name="SalesHistoryPage" xml:space="preserve">
+    <value>Page {0} sur {1} — {2} vente(s)</value>
+  </data>
+  <data name="SaleDetailLinesTitle" xml:space="preserve">
+    <value>Lignes de vente</value>
+  </data>
+  <data name="SaleLineUnitPrice" xml:space="preserve">
+    <value>Prix unitaire (Ar)</value>
+  </data>
+  <data name="SaleDetailPaymentsTitle" xml:space="preserve">
+    <value>Paiements</value>
   </data>
   <data name="HistoryTicketFilter" xml:space="preserve">
     <value>Numéro de ticket</value>
@@ -1296,6 +1326,12 @@
   <data name="CatalogStock" xml:space="preserve">
     <value>Stock</value>
   </data>
+  <data name="CatalogRetailPriceColumn" xml:space="preserve">
+    <value>Prix détail</value>
+  </data>
+  <data name="CatalogWholesalePriceColumn" xml:space="preserve">
+    <value>Prix gros</value>
+  </data>
   <data name="CatalogVariants" xml:space="preserve">
     <value>Variantes</value>
   </data>
@@ -1399,7 +1435,7 @@
     <value>Utilisateur</value>
   </data>
   <data name="InventoryMovementUnitCost" xml:space="preserve">
-    <value>Coût unitaire</value>
+    <value>Coût unitaire (Ar)</value>
   </data>
   <data name="InventoryMovementReason" xml:space="preserve">
     <value>Motif</value>
@@ -1459,7 +1495,7 @@
     <value>Sauvegarde des données</value>
   </data>
   <data name="BackupDescription" xml:space="preserve">
-    <value>Une sauvegarde automatique est créée au démarrage si la dernière date de plus de 24 heures. Les sauvegardes sont conservées localement et copiées sur les clés USB détectées.</value>
+    <value>Une sauvegarde automatique est créée au démarrage si la dernière sauvegarde date de plus de 24 heures. Les sauvegardes sont conservées localement et copiées sur les clés USB détectées.</value>
   </data>
   <data name="BackupCreateManual" xml:space="preserve">
     <value>Créer une sauvegarde maintenant</value>
@@ -1559,5 +1595,88 @@
   </data>
   <data name="PrinterTestSent" xml:space="preserve">
     <value>La page de test a été envoyée à l'imprimante.</value>
+  </data>
+  <data name="AuditUserFilter" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="AuditActionFilter" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="AuditEmpty" xml:space="preserve">
+    <value>Aucune entrée d'audit pour ces filtres.</value>
+  </data>
+  <data name="AuditDate" xml:space="preserve">
+    <value>Date (UTC)</value>
+  </data>
+  <data name="AuditUser" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="AuditAction" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="AuditEntity" xml:space="preserve">
+    <value>Entité</value>
+  </data>
+  <data name="AuditEntityId" xml:space="preserve">
+    <value>Identifiant</value>
+  </data>
+  <data name="AuditDetails" xml:space="preserve">
+    <value>Détails</value>
+  </data>
+  <data name="AuditPage" xml:space="preserve">
+    <value>Page {0}/{1} · {2} entrée(s)</value>
+  </data>
+  <data name="ShopProfileTitle" xml:space="preserve">
+    <value>Boutique</value>
+  </data>
+  <data name="ShopProfileTicketFooter" xml:space="preserve">
+    <value>Pied de ticket</value>
+  </data>
+  <data name="ShopProfileMaxDiscount" xml:space="preserve">
+    <value>Remise max vendeur (%)</value>
+  </data>
+  <data name="ShopProfileMaxDiscountHint" xml:space="preserve">
+    <value>Valeur entre 0 et 100 % (deux décimales maximum).</value>
+  </data>
+  <data name="ShopProfileAllowNegativeStock" xml:space="preserve">
+    <value>Autoriser les stocks négatifs</value>
+  </data>
+  <data name="ShopProfileLowStockDefault" xml:space="preserve">
+    <value>Seuil de stock bas par défaut</value>
+  </data>
+  <data name="ShopProfileSave" xml:space="preserve">
+    <value>Enregistrer la boutique</value>
+  </data>
+  <data name="ShopProfileSaved" xml:space="preserve">
+    <value>Les paramètres de la boutique ont été enregistrés.</value>
+  </data>
+  <data name="InventoryValuation" xml:space="preserve">
+    <value>Valorisation au prix d'achat : {0} · {1} article(s) · {2} variante(s) sans coût</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Sauvegarde restaurée : {0}
+Sauvegarde de sécurité : {1}
+L'application va redémarrer.</value>
+  </data>
+  <data name="BackupRestoreUnavailable" xml:space="preserve">
+    <value>Le service de restauration n'est pas disponible.</value>
+  </data>
+  <data name="BackupRestoreAction" xml:space="preserve">
+    <value>Restaurer une sauvegarde…</value>
+  </data>
+  <data name="BackupRestoreDescription" xml:space="preserve">
+    <value>Restaure un fichier SQLite de sauvegarde après contrôle d'intégrité. Une sauvegarde de sécurité de l'état courant est créée avant remplacement.</value>
+  </data>
+  <data name="BackupRestoreDialogTitle" xml:space="preserve">
+    <value>Choisir une sauvegarde</value>
+  </data>
+  <data name="BackupRestoreFileFilter" xml:space="preserve">
+    <value>Sauvegardes SQLite (*.db;*.bak)|*.db;*.bak|Tous les fichiers (*.*)|*.*</value>
+  </data>
+  <data name="BackupRestoreConfirm" xml:space="preserve">
+    <value>Restaurer cette sauvegarde ? L'application redémarrera après l'opération.</value>
+  </data>
+  <data name="BackupRestoreFailedTitle" xml:space="preserve">
+    <value>Restauration impossible</value>
   </data>
 </root>

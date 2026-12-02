@@ -8,8 +8,16 @@ public static class WindowsThemeManager
     private static readonly string[] BrushKeys =
     [
         "AppSurfaceBrush",
+        "AppSurfaceAltBrush",
         "AppTextBrush",
+        "AppMutedTextBrush",
         "AppBorderBrush",
+        "AppFocusBrush",
+        "AppAccentBrush",
+        "AppOnAccentBrush",
+        "AppHoverBrush",
+        "AppDisabledSurfaceBrush",
+        "AppDisabledTextBrush",
         "AppSelectedBrush",
         "AppSelectedTextBrush",
         "AppStatusTextBrush",
@@ -18,7 +26,11 @@ public static class WindowsThemeManager
         "AppErrorBackgroundBrush",
         "AppErrorTextBrush",
         "AppSuccessBackgroundBrush",
-        "AppSuccessTextBrush"
+        "AppSuccessTextBrush",
+        "AppWarningBackgroundBrush",
+        "AppWarningTextBrush",
+        "AppDangerBackgroundBrush",
+        "AppDangerTextBrush"
     ];
 
     private static System.Windows.Application? _application;
@@ -60,6 +72,14 @@ public static class WindowsThemeManager
         {
             _application.Resources[key] = _palette[$"{prefix}{key}"];
         }
+
+        _application.Resources[SystemColors.WindowBrushKey] = _application.Resources["AppSurfaceBrush"];
+        _application.Resources[SystemColors.WindowTextBrushKey] = _application.Resources["AppTextBrush"];
+        _application.Resources[SystemColors.ControlBrushKey] = _application.Resources["AppSurfaceBrush"];
+        _application.Resources[SystemColors.ControlTextBrushKey] = _application.Resources["AppTextBrush"];
+        _application.Resources[SystemColors.HighlightBrushKey] = _application.Resources["AppSelectedBrush"];
+        _application.Resources[SystemColors.HighlightTextBrushKey] = _application.Resources["AppSelectedTextBrush"];
+        _application.Resources[SystemColors.GrayTextBrushKey] = _application.Resources["AppDisabledTextBrush"];
     }
 
     private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)

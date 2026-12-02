@@ -100,6 +100,13 @@ public sealed partial class Product : Entity
                 "Le prix de gros ne peut pas être négatif."));
         }
 
+        if (wholesalePrice is { } wholesale && wholesale.Ariary >= salePrice.Ariary)
+        {
+            return Result<Product>.Failure(new Error(
+                "Catalog.Product.InvalidWholesalePrice",
+                "Le prix de gros doit être strictement inférieur au prix de détail."));
+        }
+
         if (costPrice is { Ariary: < 0 })
         {
             return Result<Product>.Failure(new Error(

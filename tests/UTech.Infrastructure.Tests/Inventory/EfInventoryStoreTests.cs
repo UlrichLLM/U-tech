@@ -172,6 +172,78 @@ public sealed class EfInventoryStoreTests
     }
 
     [Fact]
+    public async Task GetValuationAsync_SumsQuantityAtProductCostAndCountsMissingCosts()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var actorId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var variantId = await CreateVariantAsync(context, actorId);
+        var productId = await context.Products
+            .Select(product => product.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlAsync(
+            $"UPDATE Products SET CostPriceAr = 10000 WHERE Id = {productId}",
+            TestContext.Current.CancellationToken);
+        (await new EfInventoryStore(context).RecordMovementAsync(
+            new RecordStockMovementCommand(
+                variantId,
+                StockMovementType.Receipt,
+                5,
+                12_000,
+                null),
+            actorId,
+            AtUtc,
+            BusinessDate,
+            TestContext.Current.CancellationToken)).ShouldBe(StockMovementSaveOutcome.Succeeded);
+
+        await using var verification = database.CreateContext();
+        var valuation = await new EfInventoryStore(verification)
+            .GetValuationAsync(TestContext.Current.CancellationToken);
+
+        valuation.TotalQuantity.ShouldBe(5);
+        valuation.TotalCostAr.ShouldBe(50_000);
+        valuation.CostedVariants.ShouldBe(2);
+        valuation.UncostedVariants.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task GetValuationAsync_WithoutProductCost_ReportsUncostedVariants()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var actorId = await CreateOwnerAsync(database);
+        await using var context = database.CreateContext();
+        var variantId = await CreateVariantAsync(context, actorId);
+        var productId = await context.Products
+            .Select(product => product.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlAsync(
+            $"UPDATE Products SET CostPriceAr = NULL WHERE Id = {productId}",
+            TestContext.Current.CancellationToken);
+        (await new EfInventoryStore(context).RecordMovementAsync(
+            new RecordStockMovementCommand(
+                variantId,
+                StockMovementType.Receipt,
+                2,
+                null,
+                null),
+            actorId,
+            AtUtc,
+            BusinessDate,
+            TestContext.Current.CancellationToken)).ShouldBe(StockMovementSaveOutcome.Succeeded);
+
+        await using var verification = database.CreateContext();
+        var valuation = await new EfInventoryStore(verification)
+            .GetValuationAsync(TestContext.Current.CancellationToken);
+
+        valuation.TotalQuantity.ShouldBe(2);
+        valuation.TotalCostAr.ShouldBe(0);
+        valuation.CostedVariants.ShouldBe(0);
+        valuation.UncostedVariants.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task StockMovements_AreAppendOnlyAtDatabaseLevel()
     {
         await using var database = new SqliteTestDatabase();

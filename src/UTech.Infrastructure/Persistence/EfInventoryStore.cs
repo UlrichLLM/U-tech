@@ -58,6 +58,45 @@ public sealed class EfInventoryStore(UTechDbContext context) : IInventoryStore
             query.PageSize);
     }
 
+    public async Task<StockValuation> GetValuationAsync(CancellationToken cancellationToken)
+    {
+        var variants = await context.ProductVariants.AsNoTracking()
+            .Where(variant => variant.IsActive && variant.Product.IsActive)
+            .Select(variant => new
+            {
+                variant.ProductId,
+                variant.QuantityOnHand
+            })
+            .ToListAsync(cancellationToken);
+        var costs = await context.Products.AsNoTracking()
+            .Where(product => product.IsActive)
+            .Select(product => new
+            {
+                product.Id,
+                CostAr = product.CostPrice == null ? null : (long?)product.CostPrice.Value.Ariary
+            })
+            .ToDictionaryAsync(product => product.Id, product => product.CostAr, cancellationToken);
+
+        var totalQuantity = 0L;
+        var totalCost = 0L;
+        var costedVariants = 0;
+        foreach (var variant in variants)
+        {
+            totalQuantity += variant.QuantityOnHand;
+            if (costs.TryGetValue(variant.ProductId, out var cost) && cost is { } amount)
+            {
+                totalCost += variant.QuantityOnHand * amount;
+                costedVariants++;
+            }
+        }
+
+        return new StockValuation(
+            totalQuantity,
+            totalCost,
+            costedVariants,
+            variants.Count - costedVariants);
+    }
+
     public async Task<PagedStockMovements> GetMovementHistoryAsync(
         StockMovementQuery query,
         CancellationToken cancellationToken)

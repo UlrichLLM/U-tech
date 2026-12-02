@@ -25,6 +25,8 @@ public sealed class InventoryViewModelTests
         await viewModel.ReceiveStockCommand.ExecuteAsync(null);
 
         Assert.Equal(5, viewModel.Variants.Single().QuantityOnHand);
+        Assert.Equal(5_000, viewModel.StockValuationAr);
+        Assert.Equal(5, viewModel.StockValuationQuantity);
         Assert.Single(viewModel.Movements);
         Assert.Equal(Strings.InventoryTypeReceipt, viewModel.Movements[0].TypeLabel);
 
@@ -33,6 +35,7 @@ public sealed class InventoryViewModelTests
         await viewModel.AdjustStockCommand.ExecuteAsync(null);
 
         Assert.Equal(3, viewModel.Variants.Single().QuantityOnHand);
+        Assert.Equal(3_000, viewModel.StockValuationAr);
         Assert.Equal(2, viewModel.Movements.Count);
         Assert.Equal(Strings.InventoryTypeAdjustment, viewModel.Movements[0].TypeLabel);
         Assert.Equal("Correction inventaire", viewModel.Movements[0].Reason);
@@ -83,6 +86,9 @@ public sealed class InventoryViewModelTests
                 1,
                 query.PageIndex,
                 query.PageSize));
+
+        public Task<StockValuation> GetValuationAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new StockValuation(_quantity, _quantity * 1_000, 1, 0));
 
         public Task<PagedStockMovements> GetMovementHistoryAsync(
             StockMovementQuery query,

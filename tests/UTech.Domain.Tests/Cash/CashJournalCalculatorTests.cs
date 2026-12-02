@@ -46,7 +46,8 @@ public sealed class CashJournalCalculatorTests
         result.CancelledSalesCount.ShouldBe(1);
         result.CompletedSalesTotalAr.ShouldBe(75_000);
         result.CashMovementsAr.ShouldBe(-43_000);
-        result.ExpectedCashAr.ShouldBe(42_000);
+        result.CancelledCashSalesAr.ShouldBe(40_000);
+        result.ExpectedCashAr.ShouldBe(82_000);
         result.Sales[0].CumulativeCashSalesAr.ShouldBe(50_000);
         result.Sales[1].CumulativeCashSalesAr.ShouldBe(65_000);
         result.Sales[2].CashSalesAr.ShouldBe(0);

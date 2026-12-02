@@ -23,4 +23,10 @@ public sealed class BusinessClock(TimeProvider timeProvider) : IBusinessClock
 
         return TimeZoneInfo.ConvertTimeFromUtc(utc, BusinessTimeZone);
     }
+
+    public static DateTime ToUtc(DateOnly businessDate, TimeOnly businessTime)
+    {
+        var local = businessDate.ToDateTime(businessTime, DateTimeKind.Unspecified);
+        return TimeZoneInfo.ConvertTimeToUtc(local, BusinessTimeZone);
+    }
 }

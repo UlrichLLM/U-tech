@@ -90,7 +90,7 @@ U-tech/
 │  │   ├─ Security/               (Pbkdf2PasswordHasher)
 │  │   ├─ Backup/                 (SqliteBackupService)
 │  │   └─ Imaging/                (ProductImageStore)
-│  └─ UTech.Desktop/              ← net10.0-windows · WinExe · réf. Application + Infrastructure
+│  └─ UTech.Desktop/              ← net10.0-windows10.0.19041 · WinExe · réf. Application + Infrastructure
 │      ├─ App.xaml(.cs)           (Host, DI, ThemeMode, instance unique, gestionnaire d'exceptions global)
 │      ├─ Resources/              (Strings.resx, Styles/, Converters/)
 │      ├─ Shell/                  (MainWindow, navigation, verrouillage)
@@ -100,6 +100,9 @@ U-tech/
    ├─ UTech.Desktop.Tests/        (ViewModels, converters)
    └─ UTech.Architecture.Tests/   (NetArchTest : couches, API bannies, nommage)
 ```
+
+> [!note] État implémenté (2026-11-25)
+> Les agrégats de vente, caisse et référentiels (`SaleRecord`, `CashSessionRecord`, `Category`, `Size`, `Color`, `ShopSettings`, etc.) sont aujourd'hui des entités de persistance dans `UTech.Infrastructure/Persistence/Entities`; le Domain porte les objets-valeurs et calculs purs (`Money`, `Sku`, `CashDueCalculator`, `CartDiscountCalculator`, `Permissions`). L'atomicité est portée par les stores d'infrastructure (`ISalesStore`, `IInventoryStore`, etc.) et non par un `IUnitOfWork` générique. Cette variante est assumée tant qu'aucun ADR ne demande de déplacer ces agrégats dans le Domain.
 
 > [!tip] Cas d'usage = classes simples
 > Pas de médiateur. Chaque cas d'usage est une classe `XxxHandler` avec `ExecuteAsync(command, ct)` injectée dans le ViewModel (ADR-005). Facile à trouver, à tester, à supprimer.

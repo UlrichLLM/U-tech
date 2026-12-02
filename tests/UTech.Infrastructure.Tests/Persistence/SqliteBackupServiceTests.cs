@@ -54,6 +54,96 @@ public sealed class SqliteBackupServiceTests
     }
 
     [Fact]
+    public async Task RestoreAsync_VerifiesIntegrityRestoresDataAndKeepsSafetyBackup()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        await using (var context = database.CreateContext())
+        {
+            context.ShopSettings.Single().ShopName = "Avant";
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        string backupPath;
+        await using (var context = database.CreateContext())
+        {
+            var service = new SqliteBackupService(
+                context,
+                new FixedTimeProvider(new DateTimeOffset(2026, 11, 10, 12, 0, 0, TimeSpan.Zero)),
+                new TestRemovableDriveCatalog());
+            var created = await service.CreateAsync(
+                BackupReason.Manual,
+                TestContext.Current.CancellationToken);
+            created.IsSuccess.ShouldBeTrue();
+            backupPath = created.Value.LocalPath;
+        }
+
+        await using (var context = database.CreateContext())
+        {
+            context.ShopSettings.Single().ShopName = "Après";
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+            var service = new SqliteBackupService(
+                context,
+                new FixedTimeProvider(new DateTimeOffset(2026, 11, 10, 13, 0, 0, TimeSpan.Zero)),
+                new TestRemovableDriveCatalog());
+
+            var restored = await service.RestoreAsync(
+                backupPath,
+                TestContext.Current.CancellationToken);
+
+            restored.IsSuccess.ShouldBeTrue();
+            File.Exists(restored.Value.SafetyBackupPath).ShouldBeTrue();
+            restored.Value.RestoredPath.ShouldBe(Path.GetFullPath(backupPath));
+        }
+
+        await using var verification = database.CreateContext();
+        verification.ShopSettings.Single().ShopName.ShouldBe("Avant");
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenBackupIsMissing_ReturnsFailure()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        await using var context = database.CreateContext();
+        var service = new SqliteBackupService(
+            context,
+            TimeProvider.System,
+            new TestRemovableDriveCatalog());
+
+        var result = await service.RestoreAsync(
+            Path.Combine(Path.GetDirectoryName(database.DatabasePath)!, "missing.db"),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Backup.FileNotFound");
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenBackupIsCorrupt_ReturnsFailureWithoutReplacingDatabase()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var corruptPath = Path.Combine(Path.GetDirectoryName(database.DatabasePath)!, "corrupt.db");
+        await File.WriteAllTextAsync(
+            corruptPath,
+            "not a sqlite database",
+            TestContext.Current.CancellationToken);
+        await using var context = database.CreateContext();
+        var service = new SqliteBackupService(
+            context,
+            TimeProvider.System,
+            new TestRemovableDriveCatalog());
+
+        var result = await service.RestoreAsync(
+            corruptPath,
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Backup.Corrupt");
+    }
+
+    [Fact]
     public async Task CreateDailyIfDueAsync_CreatesAtMostOneBackupPerTwentyFourHours()
     {
         await using var database = new SqliteTestDatabase();

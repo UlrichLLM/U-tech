@@ -1,9 +1,16 @@
 <UserControl x:Class="UTech.Desktop.Features.Sales.SalesHistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UTech.Desktop.Controls"
              xmlns:resources="clr-namespace:UTech.Desktop.Resources">
-    <StackPanel>
-        <WrapPanel Margin="0,0,0,8">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <WrapPanel Grid.Row="0" Margin="0,0,0,8">
             <StackPanel Margin="0,0,8,8">
                 <TextBlock Text="{x:Static resources:Strings.HistoryTicketFilter}" />
                 <TextBox Text="{Binding SalesOperations.TicketFilter, UpdateSourceTrigger=PropertyChanged}"
@@ -38,29 +45,71 @@
                     MinHeight="44"
                     Margin="0,0,8,8" />
         </WrapPanel>
-        <TextBlock Text="{x:Static resources:Strings.HistoryEmpty}"
-                   Visibility="{Binding SalesOperations.NoSales, Converter={StaticResource BooleanToVisibilityConverter}}"
-                   Margin="0,4" />
-        <DataGrid ItemsSource="{Binding SalesOperations.Sales}"
-                  SelectedItem="{Binding SalesOperations.SelectedSale}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  IsReadOnly="True"
-                  MinHeight="180">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="{x:Static resources:Strings.TicketNumber}"
-                                    Binding="{Binding TicketNumber}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.HistoryDate}"
-                                    Binding="{Binding BusinessDate}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.HistorySellerName}"
-                                    Binding="{Binding SellerName}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.HistoryTotal}"
-                                    Binding="{Binding TotalAr, StringFormat={}{0:N0}}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.HistoryStatus}"
-                                    Binding="{Binding Status}" />
-            </DataGrid.Columns>
-        </DataGrid>
-        <WrapPanel Margin="0,8">
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <DataGrid ItemsSource="{Binding SalesOperations.Sales}"
+                          SelectedItem="{Binding SalesOperations.SelectedSale}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          MinHeight="120">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{x:Static resources:Strings.TicketNumber}"
+                                            Binding="{Binding TicketNumber}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.HistoryDate}"
+                                            Binding="{Binding BusinessDate}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.HistorySellerName}"
+                                            Binding="{Binding SellerName}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.HistoryTotal}"
+                                            Binding="{Binding TotalAr, StringFormat={}{0:N0}}" />
+                        <DataGridTemplateColumn Header="{x:Static resources:Strings.HistoryStatus}"
+                                                Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text"
+                                                        Value="{x:Static resources:Strings.CashJournalStatusCompleted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Cancelled">
+                                                        <Setter Property="Text"
+                                                                Value="{x:Static resources:Strings.CashJournalStatusCancelled}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <controls:EmptyState Title="{x:Static resources:Strings.HistoryEmpty}"
+                                     Visibility="{Binding SalesOperations.NoSales, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+            </Grid>
+            <WrapPanel Grid.Row="1" Margin="0,4,0,0">
+                <Button Content="{x:Static resources:Strings.CashSessionHistoryPrevious}"
+                        Command="{Binding SalesOperations.PreviousSalesHistoryPageCommand}"
+                        IsEnabled="{Binding SalesOperations.CanGoToPreviousSalesHistoryPage}"
+                        MinHeight="44"
+                        Margin="0,0,8,0" />
+                <TextBlock Text="{Binding SalesOperations.SalesHistoryPageDescription}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <Button Content="{x:Static resources:Strings.CashSessionHistoryNext}"
+                        Command="{Binding SalesOperations.NextSalesHistoryPageCommand}"
+                        IsEnabled="{Binding SalesOperations.CanGoToNextSalesHistoryPage}"
+                        MinHeight="44" />
+            </WrapPanel>
+        </Grid>
+        <WrapPanel Grid.Row="2" Margin="0,8">
             <Button Content="{x:Static resources:Strings.HistoryDetail}"
                     Command="{Binding SalesOperations.LoadSelectedSaleDetailCommand}"
                     MinHeight="44"
@@ -90,40 +139,69 @@
                     MinHeight="44"
                     Margin="0,0,8,8" />
         </WrapPanel>
-        <DataGrid ItemsSource="{Binding SalesOperations.SelectedSaleLines}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  IsReadOnly="True"
-                  MinHeight="120">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="{x:Static resources:Strings.CatalogVariantSku}"
-                                    Binding="{Binding SkuSnapshot}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.ProductName}"
-                                    Binding="{Binding DescriptionSnapshot}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.PosCartQuantity}"
-                                    Binding="{Binding Quantity}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.SalePrice}"
-                                    Binding="{Binding UnitPriceAr, StringFormat={}{0:N0}}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.HistoryTotal}"
-                                    Binding="{Binding LineTotalAr, StringFormat={}{0:N0}}" />
-            </DataGrid.Columns>
-        </DataGrid>
-        <DataGrid ItemsSource="{Binding SalesOperations.SelectedSalePayments}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  IsReadOnly="True"
-                  MinHeight="100"
-                  Margin="0,8">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="{x:Static resources:Strings.PaymentMethod}"
-                                    Binding="{Binding PaymentMethodName}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.PaymentAllocated}"
-                                    Binding="{Binding AmountAr, StringFormat={}{0:N0}}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.PaymentChange}"
-                                    Binding="{Binding ChangeAr, StringFormat={}{0:N0}}" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.PaymentReference}"
-                                    Binding="{Binding Reference}" />
-            </DataGrid.Columns>
-        </DataGrid>
-    </StackPanel>
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.7*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" Margin="0,0,8,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Static resources:Strings.SaleDetailLinesTitle}"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,4" />
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding SalesOperations.SelectedSaleLines}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          Height="140">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{x:Static resources:Strings.CatalogVariantSku}"
+                                            Binding="{Binding SkuSnapshot}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.ProductName}"
+                                            Binding="{Binding DescriptionSnapshot}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.PosCartQuantity}"
+                                            Binding="{Binding Quantity}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.SaleLineUnitPrice}"
+                                            Binding="{Binding UnitPriceAr, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.HistoryTotal}"
+                                            Binding="{Binding LineTotalAr, StringFormat={}{0:N0}}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Static resources:Strings.SaleDetailPaymentsTitle}"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,4" />
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding SalesOperations.SelectedSalePayments}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          Height="140">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{x:Static resources:Strings.PaymentMethod}"
+                                            Binding="{Binding PaymentMethodName}"
+                                            Width="*" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.PaymentAllocated}"
+                                            Binding="{Binding AmountAr, StringFormat={}{0:N0}}"
+                                            Width="105" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.PaymentChange}"
+                                            Binding="{Binding ChangeAr, StringFormat={}{0:N0}}"
+                                            Width="80" />
+                        <DataGridTextColumn Header="{x:Static resources:Strings.PaymentReference}"
+                                            Binding="{Binding Reference}"
+                                            Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
 </UserControl>

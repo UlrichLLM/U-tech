@@ -127,6 +127,7 @@ public sealed class PosCartViewModelTests
 
         cart.ClearCartCommand.Execute(null);
         Assert.True(cart.IsEmpty);
+        Assert.False(cart.ClearCartCommand.CanExecute(null));
         Assert.Equal(0, cart.TotalAriary);
     }
 

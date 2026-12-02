@@ -111,7 +111,7 @@ public sealed class EfCatalogStore(UTechDbContext context) : ICatalogStore, IPro
             command.Images?.ThumbnailPath,
             command.WholesalePriceAr is { } wholesalePrice
                 ? Money.FromAriary(wholesalePrice)
-                : Money.FromAriary(command.SalePriceAr));
+                : null);
         if (!productResult.IsSuccess)
         {
             throw new InvalidOperationException(

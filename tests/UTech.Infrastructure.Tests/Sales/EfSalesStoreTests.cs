@@ -10,6 +10,7 @@ using UTech.Application.Features.Invoices;
 using UTech.Application.Features.Printing;
 using UTech.Application.Features.Reports;
 using UTech.Application.Features.Sales;
+using UTech.Domain.Cash;
 using UTech.Domain.Catalog;
 using UTech.Domain.Identity;
 using UTech.Domain.Inventory;
@@ -231,7 +232,7 @@ public sealed class EfSalesStoreTests
     }
 
     [Fact]
-    public async Task Complete_BR15PersistsWholesalePriceTierForReceiptSnapshot()
+    public async Task Complete_BR14PersistsWholesalePriceTierForReceiptSnapshot()
     {
         await using var database = new SqliteTestDatabase();
         await database.InitializeAsync();
@@ -461,6 +462,39 @@ public sealed class EfSalesStoreTests
     }
 
     [Fact]
+    public async Task Complete_BR14DoesNotGroupDifferentProductsForWholesaleThreshold()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InitializeAsync();
+        var ownerId = await CreateOwnerAsync(database);
+        var firstVariantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        var secondVariantId = await CreateVariantAsync(database, ownerId, stock: 2);
+        await OpenSessionAsync(database, ownerId);
+        await using var context = database.CreateContext();
+        var handler = CreateHandler(context, new TestCurrentUser(Role.Owner, ownerId));
+        var command = new CompleteSaleCommand(
+            [
+                new SaleCartLine(firstVariantId, 2, 0, 0),
+                new SaleCartLine(secondVariantId, 2, 0, 0)
+            ],
+            0,
+            0,
+            [new SalePayment(1, 100_000, 100_000, null)]);
+
+        var result = await handler.ExecuteAsync(command, TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue(
+            result.IsSuccess ? null : $"{result.Error.Code}: {result.Error.Message}");
+        result.Value.TotalAr.ShouldBe(100_000);
+        var lines = await context.SaleLines
+            .OrderBy(line => line.VariantId)
+            .ToListAsync(TestContext.Current.CancellationToken);
+        lines.Count.ShouldBe(2);
+        lines.ShouldAllBe(line =>
+            line.UnitPriceAr == 25_000 && line.PriceTier == nameof(SalePriceTier.Retail));
+    }
+
+    [Fact]
     public async Task Cancel_BR32_34RestoresStockAppendsMovementsAndRecordsNegativeCashRefund()
     {
         await using var database = new SqliteTestDatabase();
@@ -496,6 +530,22 @@ public sealed class EfSalesStoreTests
         cashRefund.Type.ShouldBe("Refund");
         cashRefund.AmountAr.ShouldBe(-25_000);
         cashRefund.ReferenceSaleId.ShouldBe(sale.Value.Id);
+        var cashStore = new EfCashSessionStore(context);
+        var journal = await cashStore.GetCurrentJournalAsync(
+            new FixedBusinessClock().Today,
+            TestContext.Current.CancellationToken);
+        journal.ShouldNotBeNull();
+        journal!.CancelledCashSalesAr.ShouldBe(25_000);
+        journal.ExpectedCashAr.ShouldBe(0);
+        var closeSnapshot = await cashStore.GetCloseSnapshotAsync(TestContext.Current.CancellationToken);
+        closeSnapshot.ShouldNotBeNull();
+        var closeDue = CashDueCalculator.Calculate(
+            closeSnapshot!.OpeningFloatAr,
+            closeSnapshot.Payments,
+            closeSnapshot.CashMovementsAr,
+            0,
+            0);
+        closeDue.ExpectedCashAr.ShouldBe(0);
         (await context.AuditLogs.CountAsync(
             item => item.Action == "SaleCancelled",
             TestContext.Current.CancellationToken)).ShouldBe(1);
@@ -1762,6 +1812,8 @@ public sealed class EfSalesStoreTests
         int stock)
     {
         await using var context = database.CreateContext();
+        var previousVariantId = await context.ProductVariants
+            .MaxAsync(variant => (long?)variant.Id, TestContext.Current.CancellationToken) ?? 0;
         var saved = await new EfCatalogStore(context).CreateProductAsync(
             new CreateProductCommand(
                 "T-shirt coton",
@@ -1777,6 +1829,7 @@ public sealed class EfSalesStoreTests
             TestContext.Current.CancellationToken);
         saved.Outcome.ShouldBe(CatalogSaveOutcome.Succeeded);
         var variantId = await context.ProductVariants
+            .Where(variant => variant.Id > previousVariantId)
             .Select(variant => variant.Id)
             .SingleAsync(TestContext.Current.CancellationToken);
         var movement = await new EfInventoryStore(context).RecordMovementAsync(

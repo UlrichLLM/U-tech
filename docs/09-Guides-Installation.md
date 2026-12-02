@@ -113,7 +113,7 @@ dotnet add tests/UTech.Desktop.Tests        reference src/UTech.Desktop
 dotnet add tests/UTech.Architecture.Tests   reference src/UTech.Domain src/UTech.Application src/UTech.Infrastructure src/UTech.Desktop
 ```
 
-Ensuite : mettre `net10.0-windows` dans `UTech.Infrastructure` et `UTech.Desktop` (les tests qui les référencent aussi), ajouter les fichiers de [[13-Socle-technique-config]] et **vérifier** :
+Ensuite : mettre `net10.0-windows` dans `UTech.Infrastructure`, `net10.0-windows10.0.19041` dans `UTech.Desktop` (les tests qui les référencent aussi, conformément à ADR-011), ajouter les fichiers de [[13-Socle-technique-config]] et **vérifier** :
 
 ```powershell
 dotnet build -c Release

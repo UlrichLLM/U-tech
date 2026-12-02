@@ -22,7 +22,7 @@ Retour : [[00-INDEX]] · Données : [[03-Modele-de-donnees]] · Écrans : [[05-E
 |---|---|
 | BR-01 | Une vente exige une **caisse ouverte** (`CashSession.Status = Open`). Sinon : « Ouvrez la caisse avant de vendre ». |
 | BR-02 | Une ligne = une **variante** (couleur × taille) active, quantité entière ≥ 1, ≤ stock disponible (sauf `AllowNegativeStock`). |
-| BR-03 | Prix unitaire = `WholesalePriceAr` du produit dès 3 unités cumulées de ce produit, toutes couleurs et tailles confondues ; sinon `PriceOverrideAr` de la variante si défini, sinon `SalePriceAr` du produit. Le prix est **figé** dans `SaleLine.UnitPriceAr` (le vendeur ne le modifie pas). |
+| BR-03 | Prix unitaire = `WholesalePriceAr` du produit dès 3 unités cumulées de ce produit, toutes ses variantes (couleurs et tailles) incluses ; sinon `PriceOverrideAr` de la variante si défini, sinon `SalePriceAr` du produit. Le prix est **figé** dans `SaleLine.UnitPriceAr` (le vendeur ne le modifie pas). |
 | BR-04 | Remise : par ligne ou globale, en % (points de base) ou montant. Vendeur : plafonnée par `MaxSellerDiscountBp` (défaut **0** → remise réservée au Propriétaire). Total jamais < 0. |
 | BR-05 | `Subtotal = Σ lignes` ; `Total = Subtotal − Remises`. Pas de TVA (`TaxEnabled = 0`). Tous les calculs via `Money` (entiers, arrondi half-up). |
 | BR-06 | Paiement : Σ des paiements affectés = `Total` exactement. Plusieurs modes possibles (ex. 20 000 Ar espèces + 10 000 Ar MVola). |
@@ -33,7 +33,7 @@ Retour : [[00-INDEX]] · Données : [[03-Modele-de-donnees]] · Écrans : [[05-E
 | BR-11 | L'impression suit le `COMMIT`. Échec d'impression → vente conservée, message, bouton « Réimprimer ». |
 | BR-12 | Une vente validée est **immuable**. Les seules évolutions : annulation (§3), facture associée (§2). |
 | BR-13 | Panier en attente : conservé en mémoire pour la session de caisse seulement ; **ne réserve pas** le stock. Revalidé à la reprise. |
-| BR-14 | Le Propriétaire fixe le prix de détail et le prix de gros d'un produit. Dès **3 unités du même produit** dans le panier, toutes couleurs et tailles confondues, chaque unité de ce produit est facturée au prix de gros. Le prix de gros est enregistré dans la vente. |
+| BR-14 | Le Propriétaire fixe le prix de détail et le prix de gros d'un produit. Dès **3 unités du même produit** dans le panier, toutes ses variantes (couleurs et tailles) incluses, chaque unité de ce produit est facturée au prix de gros. Le prix de gros est enregistré dans la vente. |
 
 ## 2. Facture (document A4)
 
@@ -114,9 +114,15 @@ Pour la session :
 ```text
 EspècesAttendues = FondDeCaisse
                  + Σ EspècesConservées(ventes Completed de la session)
+                 + Σ EspècesEncaissées(ventes Cancelled de la session, avant remboursement)
                  − Σ Remboursements espèces (annulations)
                  − Σ CashMovement sorties (dépenses, retraits)
                  + Σ CashMovement entrées (Deposit)
+
+Les espèces d'une vente annulée dans la même session sont comptées puis neutralisées
+par le mouvement de remboursement : le net est nul. Une annulation d'une vente d'une
+session antérieure ne compte que le remboursement (négatif) dans la session courante.
+
 
 Écart            = EspècesComptées − EspècesAttendues        (négatif = manque)
 

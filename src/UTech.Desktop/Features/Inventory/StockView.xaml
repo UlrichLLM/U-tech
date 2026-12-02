@@ -14,6 +14,11 @@
                    FontSize="20"
                    FontWeight="SemiBold"
                    Margin="0,0,0,12" />
+        <TextBlock Text="{Binding Inventory.StockValuationText}"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Center"
+                   Style="{StaticResource CaptionTextStyle}"
+                   Margin="0,0,0,12" />
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.1*" />
@@ -55,9 +60,11 @@
                         <DataGridTextColumn Header="{x:Static resources:Strings.Code}"
                                             Binding="{Binding Sku}" Width="2*" />
                         <DataGridTextColumn Header="{x:Static resources:Strings.InventoryQuantity}"
-                                            Binding="{Binding QuantityOnHand}" Width="*" />
+                                            Binding="{Binding QuantityOnHand}" Width="*"
+                                            CellStyle="{StaticResource NumericDataGridCellStyle}" />
                         <DataGridTextColumn Header="{x:Static resources:Strings.InventoryReorderLevel}"
-                                            Binding="{Binding ReorderLevel}" Width="*" />
+                                            Binding="{Binding ReorderLevel}" Width="*"
+                                            CellStyle="{StaticResource NumericDataGridCellStyle}" />
                     </DataGrid.Columns>
                 </DataGrid>
                 <WrapPanel Grid.Row="2"
@@ -147,9 +154,11 @@
                             <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementType}"
                                                 Binding="{Binding TypeLabel}" Width="*" />
                             <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementDelta}"
-                                                Binding="{Binding QuantityDelta}" Width="*" />
+                                                Binding="{Binding QuantityDelta}" Width="*"
+                                                CellStyle="{StaticResource NumericDataGridCellStyle}" />
                             <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementUnitCost}"
-                                                Binding="{Binding UnitCostAr}" Width="*" />
+                                                Binding="{Binding UnitCostAr, StringFormat={}{0:N0}}" Width="*"
+                                                CellStyle="{StaticResource NumericDataGridCellStyle}" />
                             <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementReason}"
                                                 Binding="{Binding Reason}" Width="2*" />
                             <DataGridTextColumn Header="{x:Static resources:Strings.InventoryMovementUser}"

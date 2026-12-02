@@ -1252,6 +1252,10 @@ namespace UTech.Infrastructure.Persistence.Migrations
                     b.Property<int>("TaxRateBp")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("TicketFooter")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("ShopSettings", t =>
@@ -1272,7 +1276,8 @@ namespace UTech.Infrastructure.Persistence.Migrations
                             ReceiptColumns = 42,
                             ShopName = "U-tech",
                             TaxEnabled = false,
-                            TaxRateBp = 0
+                            TaxRateBp = 0,
+                            TicketFooter = "Échange sous 7 jours avec ticket."
                         });
                 });
 

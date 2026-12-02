@@ -17,6 +17,8 @@ public sealed record BackupInfo(
     int RemovableCopyFailures,
     bool RetentionWarning);
 
+public sealed record BackupRestoreInfo(string RestoredPath, string SafetyBackupPath);
+
 public interface IBackupService
 {
     public Task<Result<BackupInfo>> CreateAsync(
@@ -24,4 +26,8 @@ public interface IBackupService
         CancellationToken cancellationToken);
 
     public Task<Result<BackupInfo?>> CreateDailyIfDueAsync(CancellationToken cancellationToken);
+
+    public Task<Result<BackupRestoreInfo>> RestoreAsync(
+        string backupPath,
+        CancellationToken cancellationToken);
 }

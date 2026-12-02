@@ -8,6 +8,8 @@ public interface IInventoryStore
         InventoryQuery query,
         CancellationToken cancellationToken);
 
+    public Task<StockValuation> GetValuationAsync(CancellationToken cancellationToken);
+
     public Task<PagedStockMovements> GetMovementHistoryAsync(
         StockMovementQuery query,
         CancellationToken cancellationToken);

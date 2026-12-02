@@ -1,0 +1,16 @@
+<UserControl x:Class="UTech.Desktop.Controls.StatusPill"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Button Command="{Binding Command, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            CommandParameter="{Binding CommandParameter, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Style="{StaticResource StatusPillButtonStyle}"
+            ToolTip="{Binding StatusText, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <DockPanel LastChildFill="True">
+            <Ellipse DockPanel.Dock="Left" Style="{StaticResource StatusPillDotStyle}" />
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource StatusPillIconStyle}" />
+            <TextBlock Text="{Binding StatusText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       Style="{StaticResource StatusPillTextStyle}"
+                       TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </Button>
+</UserControl>

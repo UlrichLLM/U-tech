@@ -204,7 +204,9 @@ public sealed partial class PosCartViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    public bool CanClearCart => !IsEmpty;
+
+    [RelayCommand(CanExecute = nameof(CanClearCart))]
     private void ClearCart()
     {
         Lines.Clear();
@@ -258,7 +260,9 @@ public sealed partial class PosCartViewModel : ObservableObject
     private void NotifyCartCommands()
     {
         OnPropertyChanged(nameof(CanAddSelectedVariant));
+        OnPropertyChanged(nameof(CanClearCart));
         AddSelectedVariantCommand.NotifyCanExecuteChanged();
+        ClearCartCommand.NotifyCanExecuteChanged();
     }
 
     private void OnProductListPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

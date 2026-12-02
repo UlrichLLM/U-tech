@@ -22,9 +22,15 @@
             <TextBlock Text="{Binding TotalAr, StringFormat={}{0:N0} Ar}"
                        FontSize="32"
                        FontWeight="SemiBold" />
-            <TextBlock Text="{Binding RemainingAr, StringFormat={}{0:N0} Ar}"
-                       AutomationProperties.Name="{x:Static resources:Strings.PaymentRemaining}"
-                       Margin="0,8,0,12" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
+                <TextBlock Text="{x:Static resources:Strings.PaymentRemaining}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <TextBlock Text="{Binding RemainingAr, StringFormat={}{0:N0} Ar}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
             <CheckBox Content="{x:Static resources:Strings.InvoiceA4}"
                       IsChecked="{Binding IssueInvoice}"
                       MinHeight="44"
@@ -43,16 +49,43 @@
                                       DisplayMemberPath="Name"
                                       SelectedValuePath="Id"
                                       SelectedValue="{Binding SelectedMethodId, UpdateSourceTrigger=PropertyChanged}"
+                                      AutomationProperties.Name="{x:Static resources:Strings.PaymentMethod}"
                                       MinHeight="40" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static resources:Strings.PaymentAllocated}"
-                                    Binding="{Binding AmountAr, UpdateSourceTrigger=PropertyChanged}"
-                                    Width="150" />
-                <DataGridTextColumn Header="{x:Static resources:Strings.PaymentTendered}"
-                                    Binding="{Binding TenderedAr, UpdateSourceTrigger=PropertyChanged}"
-                                    Width="150" />
+                <DataGridTemplateColumn Header="{x:Static resources:Strings.PaymentAllocated}"
+                                        Width="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding AmountAr, StringFormat={}{0:N0}}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Right"
+                                       Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding AmountAr, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{x:Static resources:Strings.PaymentTendered}"
+                                        Width="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding TenderedAr, StringFormat={}{0:N0}}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Right"
+                                       Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding TenderedAr, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="{x:Static resources:Strings.PaymentReference}"
                                     Binding="{Binding Reference, UpdateSourceTrigger=PropertyChanged}"
                                     Width="160" />

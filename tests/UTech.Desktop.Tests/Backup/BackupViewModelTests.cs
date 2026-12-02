@@ -58,6 +58,24 @@ public sealed class BackupViewModelTests
         Assert.Contains(Strings.BackupRetentionWarning, viewModel.ErrorMessage);
     }
 
+    [Fact]
+    public async Task RestoreAsync_RestoresAndShowsSafetyBackup()
+    {
+        var backupService = new MemoryBackupService();
+        var currentUser = new TestCurrentUser();
+        var authorization = new AuthorizationService(currentUser);
+        var viewModel = new BackupViewModel(
+            new CreateBackupHandler(backupService, authorization),
+            new RestoreBackupHandler(backupService, authorization));
+
+        var restored = await viewModel.RestoreAsync("C:\\backups\\snapshot.db");
+
+        Assert.True(restored);
+        Assert.Contains("snapshot.db", viewModel.SuccessMessage);
+        Assert.Contains("safety.db", viewModel.SuccessMessage);
+        Assert.Empty(viewModel.ErrorMessage);
+    }
+
     private static BackupViewModel CreateViewModel(MemoryBackupService backupService)
     {
         var currentUser = new TestCurrentUser();
@@ -96,5 +114,13 @@ public sealed class BackupViewModelTests
 
         public Task<Result<BackupInfo?>> CreateDailyIfDueAsync(CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<Result<BackupRestoreInfo>> RestoreAsync(
+            string backupPath,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Result<BackupRestoreInfo>.Success(
+                new BackupRestoreInfo(
+                    backupPath,
+                    "C:\\U-tech\\backups\\safety.db")));
     }
 }

@@ -27,7 +27,8 @@ public sealed record CashReportLabels(
     string SalesTotal,
     string CashSales,
     string CashMovements,
-    string PaymentMethods);
+    string PaymentMethods,
+    string CancelledCashSales = "");
 
 public static class CashReportDocumentBuilder
 {
@@ -102,6 +103,11 @@ public static class CashReportDocumentBuilder
         blocks.AddRange(summary.OtherPaymentsAr
             .OrderBy(payment => payment.Key, StringComparer.Ordinal)
             .Select(payment => Amount(payment.Key, payment.Value)));
+        if (summary.CancelledCashSalesAr != 0 && !string.IsNullOrWhiteSpace(labels.CancelledCashSales))
+        {
+            blocks.Add(Amount(labels.CancelledCashSales, summary.CancelledCashSalesAr));
+        }
+
         blocks.Add(Amount(labels.CashMovements, summary.CashMovementsAr));
         blocks.Add(Amount(labels.ExpectedCash, summary.ExpectedCashAr, ReceiptTextStyle.Emphasis));
         return new ReceiptDocument(columns, blocks);

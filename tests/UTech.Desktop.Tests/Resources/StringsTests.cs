@@ -55,7 +55,7 @@ public sealed class StringsTests
         Assert.Equal("Date", Strings.InventoryMovementDate);
         Assert.Equal("Type", Strings.InventoryMovementType);
         Assert.Equal("Variation", Strings.InventoryMovementDelta);
-        Assert.Equal("Coût unitaire", Strings.InventoryMovementUnitCost);
+        Assert.Equal("Coût unitaire (Ar)", Strings.InventoryMovementUnitCost);
         Assert.Equal("Motif", Strings.InventoryMovementReason);
         Assert.Equal("Utilisateur", Strings.InventoryMovementUser);
         Assert.All(

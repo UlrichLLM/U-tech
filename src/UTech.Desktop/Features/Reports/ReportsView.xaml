@@ -14,10 +14,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
-            <TextBlock Text="{x:Static resources:Strings.ReportsPageTitle}"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       Margin="0,0,0,8" />
             <WrapPanel>
                 <TextBlock Text="{x:Static resources:Strings.ReportPeriod}"
                            VerticalAlignment="Center"
@@ -112,7 +108,7 @@
                               CanUserAddRows="False"
                               HeadersVisibility="Column">
                         <DataGrid.Style>
-                            <Style TargetType="DataGrid">
+                            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Reports.HasNoCategorySales}" Value="True">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -135,11 +131,11 @@
                                                 Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Grid.RowSpan="2"
-                               Text="{x:Static resources:Strings.ReportNoCategorySales}"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Center"
-                               Visibility="{Binding Reports.HasNoCategorySales, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <controls:EmptyState Grid.RowSpan="2"
+                                          Title="{x:Static resources:Strings.ReportNoCategorySales}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Visibility="{Binding Reports.HasNoCategorySales, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </Grid>
             </TabItem>
             <TabItem Header="{x:Static resources:Strings.ReportTabSellers}">
@@ -179,7 +175,7 @@
                               CanUserAddRows="False"
                               HeadersVisibility="Column">
                         <DataGrid.Style>
-                            <Style TargetType="DataGrid">
+                            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Reports.HasNoSellerSales}" Value="True">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -202,11 +198,11 @@
                                                 Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Grid.RowSpan="2"
-                               Text="{x:Static resources:Strings.ReportNoSellerSales}"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Center"
-                               Visibility="{Binding Reports.HasNoSellerSales, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <controls:EmptyState Grid.RowSpan="2"
+                                          Title="{x:Static resources:Strings.ReportNoSellerSales}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Visibility="{Binding Reports.HasNoSellerSales, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </Grid>
             </TabItem>
             <TabItem Header="{x:Static resources:Strings.ReportTabPaymentMethods}">
@@ -246,7 +242,7 @@
                               CanUserAddRows="False"
                               HeadersVisibility="Column">
                         <DataGrid.Style>
-                            <Style TargetType="DataGrid">
+                            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Reports.HasNoPaymentSales}" Value="True">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -266,11 +262,11 @@
                                                 Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Grid.RowSpan="2"
-                               Text="{x:Static resources:Strings.ReportNoPaymentSales}"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Center"
-                               Visibility="{Binding Reports.HasNoPaymentSales, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <controls:EmptyState Grid.RowSpan="2"
+                                          Title="{x:Static resources:Strings.ReportNoPaymentSales}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Visibility="{Binding Reports.HasNoPaymentSales, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </Grid>
             </TabItem>
             <TabItem Header="{x:Static resources:Strings.ReportTabMarginAndDeadStock}">
@@ -285,38 +281,32 @@
                         <StackPanel Margin="8">
                             <TextBlock Text="{x:Static resources:Strings.ReportGrossMargin}" />
                             <TextBlock Text="{Binding Reports.GrossMarginText}"
-                                       FontSize="20"
-                                       FontWeight="SemiBold" />
+                                       Style="{StaticResource MetricValueTextStyle}" />
                         </StackPanel>
                         <StackPanel Margin="8">
                             <TextBlock Text="{x:Static resources:Strings.ReportCostedLines}" />
                             <TextBlock Text="{Binding Reports.CostedLineCountText}"
-                                       FontSize="18"
-                                       FontWeight="SemiBold" />
+                                       Style="{StaticResource MetricValueTextStyle}" />
                         </StackPanel>
                         <StackPanel Margin="8">
                             <TextBlock Text="{x:Static resources:Strings.ReportCostedQuantity}" />
                             <TextBlock Text="{Binding Reports.CostedQuantityText}"
-                                       FontSize="18"
-                                       FontWeight="SemiBold" />
+                                       Style="{StaticResource MetricValueTextStyle}" />
                         </StackPanel>
                         <StackPanel Margin="8">
                             <TextBlock Text="{x:Static resources:Strings.ReportUncostedLines}" />
                             <TextBlock Text="{Binding Reports.UncostedLineCountText}"
-                                       FontSize="18"
-                                       FontWeight="SemiBold" />
+                                       Style="{StaticResource MetricValueTextStyle}" />
                         </StackPanel>
                         <StackPanel Margin="8">
                             <TextBlock Text="{x:Static resources:Strings.ReportUncostedQuantity}" />
                             <TextBlock Text="{Binding Reports.UncostedQuantityText}"
-                                       FontSize="18"
-                                       FontWeight="SemiBold" />
+                                       Style="{StaticResource MetricValueTextStyle}" />
                         </StackPanel>
                     </WrapPanel>
                     <TextBlock Grid.Row="1"
                                Text="{x:Static resources:Strings.ReportDeadStockTitle}"
-                               FontSize="16"
-                               FontWeight="SemiBold"
+                               Style="{StaticResource SectionSubheaderTextStyle}"
                                Margin="0,0,0,8" />
                     <Grid Grid.Row="2">
                         <DataGrid ItemsSource="{Binding Reports.DeadStock}"
@@ -325,7 +315,7 @@
                                   CanUserAddRows="False"
                                   HeadersVisibility="Column">
                             <DataGrid.Style>
-                                <Style TargetType="DataGrid">
+                                <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Reports.HasNoDeadStock}" Value="True">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -354,10 +344,10 @@
                                                     Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
-                        <TextBlock Text="{x:Static resources:Strings.ReportDeadStockEmpty}"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Center"
-                                   Visibility="{Binding Reports.HasNoDeadStock, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        <controls:EmptyState Title="{x:Static resources:Strings.ReportDeadStockEmpty}"
+                                             VerticalAlignment="Center"
+                                             HorizontalAlignment="Center"
+                                             Visibility="{Binding Reports.HasNoDeadStock, Converter={StaticResource BooleanToVisibilityConverter}}" />
                     </Grid>
                 </Grid>
             </TabItem>

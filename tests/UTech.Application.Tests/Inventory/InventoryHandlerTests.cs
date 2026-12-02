@@ -64,6 +64,34 @@ public sealed class InventoryHandlerTests
         store.LastUserId.ShouldBe(42);
     }
 
+    [Fact]
+    public async Task GetValuationAsync_WhenSellerRequests_IsForbiddenWithoutStoreRead()
+    {
+        var store = new MemoryInventoryStore();
+        var handler = CreateHandler(store, Role.Seller);
+
+        var result = await handler.GetValuationAsync(
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Auth.Forbidden");
+        store.ValuationReadCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task GetValuationAsync_WhenOwnerRequests_ReturnsStoreValue()
+    {
+        var store = new MemoryInventoryStore();
+        var handler = CreateHandler(store, Role.Owner);
+
+        var result = await handler.GetValuationAsync(
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe(new StockValuation(3, 30_000, 1, 1));
+        store.ValuationReadCount.ShouldBe(1);
+    }
+
     private static InventoryHandler CreateHandler(MemoryInventoryStore store, Role role)
     {
         var user = new TestCurrentUser(role);
@@ -80,6 +108,8 @@ public sealed class InventoryHandlerTests
 
         public int RecordCount { get; private set; }
 
+        public int ValuationReadCount { get; private set; }
+
         public RecordStockMovementCommand? LastCommand { get; private set; }
 
         public long LastUserId { get; private set; }
@@ -90,6 +120,12 @@ public sealed class InventoryHandlerTests
         {
             InventoryReadCount++;
             return Task.FromResult(new PagedInventory([], 0, query.PageIndex, query.PageSize));
+        }
+
+        public Task<StockValuation> GetValuationAsync(CancellationToken cancellationToken)
+        {
+            ValuationReadCount++;
+            return Task.FromResult(new StockValuation(3, 30_000, 1, 1));
         }
 
         public Task<PagedStockMovements> GetMovementHistoryAsync(

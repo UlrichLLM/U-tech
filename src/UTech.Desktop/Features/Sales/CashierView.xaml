@@ -152,45 +152,10 @@
                                                    TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding SalePriceAr, StringFormat={}{0:N0} Ar}"
                                                    Margin="0,6,0,0" />
-                                        <Border CornerRadius="6"
-                                                Padding="6,3"
-                                                HorizontalAlignment="Left"
-                                                Margin="0,8,0,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding QuantityOnHand}" />
-                                                <TextBlock Margin="4,0,0,0">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="{x:Static resources:Strings.CashierStockAvailable}" />
-                                                            <Setter Property="Foreground" Value="{DynamicResource AppInfoTextBrush}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding HasLowStockVariant}" Value="True">
-                                                                    <Setter Property="Text" Value="{x:Static resources:Strings.CashierStockLow}" />
-                                                                    <Setter Property="Foreground" Value="{DynamicResource AppSelectedTextBrush}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding QuantityOnHand}" Value="0">
-                                                                    <Setter Property="Text" Value="{x:Static resources:Strings.CashierOutOfStock}" />
-                                                                    <Setter Property="Foreground" Value="{DynamicResource AppSelectedTextBrush}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </StackPanel>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{DynamicResource AppInfoBackgroundBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding HasLowStockVariant}" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding QuantityOnHand}" Value="0">
-                                                            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
+                                        <controls:StockBadge QuantityOnHand="{Binding QuantityOnHand}"
+                                                             HasLowStock="{Binding HasLowStockVariant}"
+                                                             HorizontalAlignment="Left"
+                                                             Margin="0,8,0,0" />
                                     </StackPanel>
                                     <Border.Style>
                                         <Style TargetType="Border">
@@ -209,11 +174,11 @@
                     <controls:StatusMessage Grid.Row="3"
                                             Message="{Binding ProductList.ErrorMessage}"
                                             Kind="{x:Static controls:StatusMessageKind.Error}" />
-                    <TextBlock Grid.Row="2"
-                               Text="{x:Static resources:Strings.CashierNoProducts}"
-                               Visibility="{Binding HasSearchResultsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center" />
+                    <controls:EmptyState Grid.Row="2"
+                                          Title="{x:Static resources:Strings.CashierNoProducts}"
+                                          Visibility="{Binding HasSearchResultsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
                 </Grid>
             </Border>
             <Border Grid.Column="1"
@@ -234,8 +199,7 @@
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0"
                                Text="{x:Static resources:Strings.PosCartTitle}"
-                               FontSize="18"
-                               FontWeight="SemiBold"
+                               Style="{StaticResource SectionHeaderTextStyle}"
                                Margin="0,0,0,8" />
                     <ListBox Grid.Row="1"
                              MaxHeight="116"
@@ -275,12 +239,14 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Content="{Binding HeldAtUtc, StringFormat={}{0:HH:mm}}"
-                                        Command="{Binding DataContext.SalesOperations.ResumeHeldCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                <Button Command="{Binding DataContext.SalesOperations.ResumeHeldCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         CommandParameter="{Binding}"
                                         ToolTip="{x:Static resources:Strings.HoldCart}"
+                                        AutomationProperties.Name="{Binding HeldAtUtc, StringFormat={}{0:HH:mm}}"
                                         MinHeight="36"
-                                        Margin="0,0,6,0" />
+                                        Margin="0,0,6,0">
+                                    <TextBlock Text="{Binding HeldAtUtc, StringFormat={}{0:HH:mm}}" />
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -379,7 +345,11 @@
                                 Visibility="{Binding IsSellerDiscountAuthorizationVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 MinHeight="40" />
                     </Grid>
-                    <StackPanel Grid.Row="5">
+                    <ScrollViewer Grid.Row="5"
+                                  MaxHeight="300"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
                         <StackPanel Visibility="{Binding IsDiscountAuthorizationRequested, Converter={StaticResource BooleanToVisibilityConverter}}"
                                     Margin="0,0,0,8">
                             <TextBlock Text="{x:Static resources:Strings.CashierOwnerDiscountAuthorization}"
@@ -402,11 +372,15 @@
                         <controls:StatusMessage Message="{Binding DiscountAuthorizationMessage}"
                                                 Kind="{x:Static controls:StatusMessageKind.Error}"
                                                 Visibility="{Binding IsSeller, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        <TextBlock Text="{Binding PosCart.TotalAriary, StringFormat={}{0:N0} Ar}"
-                                   FontSize="24"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Right"
-                                   Margin="0,8,0,8" />
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,8,0,8">
+                            <TextBlock Text="{x:Static resources:Strings.PosCartTotal}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,8,4" />
+                            <TextBlock Text="{Binding PosCart.TotalAriary, StringFormat={}{0:N0} Ar}"
+                                       Style="{StaticResource CashTotalTextStyle}" />
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Content="{x:Static resources:Strings.PosCartClear}"
                                     Command="{Binding PosCart.ClearCartCommand}"
@@ -426,14 +400,12 @@
                                                 Kind="{x:Static controls:StatusMessageKind.Error}" />
                         <controls:StatusMessage Message="{Binding PosCart.ErrorMessage}"
                                                 Kind="{x:Static controls:StatusMessageKind.Error}" />
-                        <controls:StatusMessage Message="{Binding SalesOperations.SuccessMessage}"
-                                                Kind="{x:Static controls:StatusMessageKind.Success}" />
-                        <Button Content="{x:Static resources:Strings.ReprintCurrentTicket}"
-                                Command="{Binding SalesOperations.ReprintCurrentTicketCommand}"
-                                Visibility="{Binding SalesOperations.CanReprintCurrentTicket, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                IsEnabled="{Binding SalesOperations.CanStartReprintCurrentTicket}"
-                                MinHeight="40"
-                                HorizontalAlignment="Right" />
+                        <controls:ToastHost Message="{Binding SalesOperations.SuccessMessage}"
+                                            Kind="{x:Static controls:StatusMessageKind.Success}"
+                                            ActionText="{x:Static resources:Strings.ReprintCurrentTicket}"
+                                            ActionCommand="{Binding SalesOperations.ReprintCurrentTicketCommand}"
+                                            ActionVisibility="{Binding SalesOperations.CanReprintCurrentTicket, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            ActionEnabled="{Binding SalesOperations.CanStartReprintCurrentTicket}" />
                         <controls:StatusMessage Message="{Binding SalesOperations.InvoiceErrorMessage}"
                                                 Kind="{x:Static controls:StatusMessageKind.Error}" />
                         <Button Content="{x:Static resources:Strings.InvoiceRetry}"
@@ -456,6 +428,7 @@
                                 MinHeight="40"
                                 HorizontalAlignment="Right" />
                     </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>
@@ -468,8 +441,7 @@
                 Visibility="{Binding IsCashSessionClosed, Converter={StaticResource BooleanToVisibilityConverter}}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{x:Static resources:Strings.CashierClosedBlocked}"
-                           FontSize="20"
-                           FontWeight="SemiBold"
+                           Style="{StaticResource PageHeaderTitleTextStyle}"
                            TextWrapping="Wrap"
                            TextAlignment="Center"
                            Margin="0,0,0,16" />
@@ -504,8 +476,7 @@
                 Visibility="{Binding IsCashMovementPanelOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
             <StackPanel>
                 <TextBlock Text="{x:Static resources:Strings.CashMovementTitle}"
-                           FontSize="18"
-                           FontWeight="SemiBold"
+                           Style="{StaticResource SectionHeaderTextStyle}"
                            Margin="0,0,0,12" />
                 <TextBlock Text="{x:Static resources:Strings.CashMovementAmount}" />
                 <TextBox Text="{Binding SalesOperations.CashMovementAmountAr, UpdateSourceTrigger=PropertyChanged}"
@@ -555,8 +526,7 @@
                             MinHeight="40" />
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{x:Static resources:Strings.CashCloseTitle}"
-                                   FontSize="18"
-                                   FontWeight="SemiBold" />
+                                   Style="{StaticResource SectionHeaderTextStyle}" />
                         <TextBlock Text="{Binding CashCloseStepTitle}"
                                    Margin="12,0,0,0"
                                    VerticalAlignment="Center" />
@@ -579,6 +549,7 @@
                                                MinWidth="130"
                                                VerticalAlignment="Center" />
                                     <TextBox Text="{Binding Count, UpdateSourceTrigger=PropertyChanged}"
+                                             MinWidth="90"
                                              MaxWidth="120"
                                              MinHeight="40"
                                              AutomationProperties.Name="{x:Static resources:Strings.CashBanknoteCount}" />

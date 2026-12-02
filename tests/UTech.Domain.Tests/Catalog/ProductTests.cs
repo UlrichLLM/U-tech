@@ -45,6 +45,27 @@ public sealed class ProductTests
         result.Value.WholesalePrice.Ariary.ShouldBe(20_000);
     }
 
+    [Theory]
+    [InlineData(25_000)]
+    [InlineData(30_000)]
+    public void Create_WhenWholesalePriceIsNotStrictlyLowerThanRetail_ReturnsFailure(
+        long wholesaleAr)
+    {
+        var result = Product.Create(
+            "TSH-0001",
+            "T-shirt coton",
+            null,
+            1,
+            ProductGender.Unisex,
+            Money.FromAriary(25_000),
+            null,
+            CreatedAtUtc,
+            wholesalePrice: Money.FromAriary(wholesaleAr));
+
+        result.IsSuccess.ShouldBeFalse();
+        result.Error.Code.ShouldBe("Catalog.Product.InvalidWholesalePrice");
+    }
+
     [Fact]
     public void Create_WhenWholesalePriceIsNegative_ReturnsFailure()
     {

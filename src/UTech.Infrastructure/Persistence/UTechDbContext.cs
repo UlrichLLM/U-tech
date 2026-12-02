@@ -155,6 +155,7 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
             entity.Property(settings => settings.Phone).HasMaxLength(40);
             entity.Property(settings => settings.Nif).HasMaxLength(40);
             entity.Property(settings => settings.Stat).HasMaxLength(40);
+            entity.Property(settings => settings.TicketFooter).HasMaxLength(500);
             entity.Property(settings => settings.InvoiceLogoBytes).HasColumnType("BLOB");
             entity.Property(settings => settings.PrinterName).HasMaxLength(256);
             entity.HasData(new ShopSettings
@@ -162,6 +163,7 @@ public sealed class UTechDbContext(DbContextOptions<UTechDbContext> options) : D
                 Id = 1,
                 ShopName = "U-tech",
                 Currency = "MGA",
+                TicketFooter = "Échange sous 7 jours avec ticket.",
                 ReceiptColumns = 42,
                 PrinterEscPosCodePageIndex = 19,
                 PrinterDotNetCodePage = 858,

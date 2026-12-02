@@ -10,6 +10,10 @@ namespace UTech.Desktop.Tests.Shell;
 
 public sealed class NavigationServiceTests
 {
+    private static readonly string[] OwnerNavigationGroups =
+        ["Vente", "Pilotage", "Catalogue", "Administration"];
+    private static readonly string[] SellerNavigationGroups = ["Vente", "Catalogue"];
+
     [Fact]
     public void GetItems_SellerSeesOnlyCashierJournalAndReadOnlyCatalogPages()
     {
@@ -31,20 +35,30 @@ public sealed class NavigationServiceTests
 
         Assert.Equal(
             [
+                NavigationPage.Cashier,
+                NavigationPage.CashJournal,
+                NavigationPage.Sales,
                 NavigationPage.Dashboard,
                 NavigationPage.Reports,
-                NavigationPage.Cashier,
-                NavigationPage.Sales,
                 NavigationPage.CashSessions,
-                NavigationPage.CashJournal,
                 NavigationPage.Products,
                 NavigationPage.Stock,
-                NavigationPage.Users,
                 NavigationPage.ReferenceData,
+                NavigationPage.Users,
                 NavigationPage.Settings,
                 NavigationPage.Audit
             ],
             navigation.GetItems().Select(item => item.Page));
+    }
+
+    [Theory]
+    [InlineData(Role.Owner)]
+    [InlineData(Role.Seller)]
+    public void GetItems_UsesDistinctIconsForEveryVisiblePage(Role role)
+    {
+        var items = CreateNavigation(role).GetItems();
+
+        Assert.Equal(items.Count, items.Select(item => item.IconGlyph).Distinct().Count());
     }
 
     [Theory]
@@ -85,13 +99,20 @@ public sealed class NavigationServiceTests
         Assert.Equal(
             role == Role.Owner ? 12 : 3,
             viewModel.NavigationItems.Count);
-        Assert.Equal("Connecté : Nom affiché ("
-            + (role == Role.Owner ? "Propriétaire" : "Vendeur") + ")",
-            viewModel.ConnectedAsText);
+        Assert.Equal(
+            role == Role.Owner
+                ? OwnerNavigationGroups
+                : SellerNavigationGroups,
+            viewModel.NavigationGroups.Select(group => group.Label));
+        Assert.Equal("Nom affiché", viewModel.UserDisplayName);
+        Assert.Equal(
+            role == Role.Owner ? "Propriétaire" : "Vendeur",
+            viewModel.UserRoleText);
 
         viewModel.Clear();
 
         Assert.Empty(viewModel.NavigationItems);
+        Assert.Empty(viewModel.NavigationGroups);
         Assert.Null(viewModel.CurrentPage);
     }
 

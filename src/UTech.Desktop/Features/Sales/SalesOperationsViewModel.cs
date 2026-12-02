@@ -19,8 +19,11 @@ namespace UTech.Desktop.Features.Sales;
 
 public sealed partial class SalesOperationsViewModel : ObservableObject
 {
+    private const int SalesHistoryPageSize = 25;
     private static readonly CompositeFormat PreviousSessionWarningFormat =
         CompositeFormat.Parse(Strings.CashPreviousSessionWarning);
+    private static readonly CompositeFormat SalesHistoryPageFormat =
+        CompositeFormat.Parse(Strings.SalesHistoryPage);
 
     private readonly OpenCashSessionHandler _cashSessionHandler;
     private readonly CloseCashSessionHandler _closeCashSessionHandler;
@@ -188,6 +191,12 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     private SaleHistoryItem? _selectedSale;
 
     [ObservableProperty]
+    private int _salesHistoryPageIndex;
+
+    [ObservableProperty]
+    private int _salesHistoryTotalCount;
+
+    [ObservableProperty]
     private long? _currentSaleId;
 
     [ObservableProperty]
@@ -316,6 +325,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
 
     public bool NoCashJournal => CashJournal is null;
 
+    public bool HasCancelledCashSales => CashJournal is { CancelledCashSalesAr: > 0 };
+
     public bool HasHeldCarts => HeldCarts.Count > 0;
 
     public bool NoHeldCarts => !HasHeldCarts;
@@ -323,6 +334,24 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     public bool HasSales => Sales.Count > 0;
 
     public bool NoSales => !HasSales;
+
+    public int SalesHistoryPageCount =>
+        Math.Max(1, (SalesHistoryTotalCount + SalesHistoryPageSize - 1) / SalesHistoryPageSize);
+
+    public string SalesHistoryPageDescription => string.Format(
+        CultureInfo.CurrentCulture,
+        SalesHistoryPageFormat,
+        SalesHistoryPageIndex + 1,
+        SalesHistoryPageCount,
+        SalesHistoryTotalCount);
+
+    public bool CanGoToPreviousSalesHistoryPage =>
+        SalesHistoryPageIndex > 0 && !IsBusy;
+
+    public bool CanGoToNextSalesHistoryPage =>
+        (SalesHistoryPageIndex + 1) * SalesHistoryPageSize < SalesHistoryTotalCount
+        && !IsBusy;
+
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         HeldCarts.Clear();
@@ -827,6 +856,36 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             return;
         }
 
+        SalesHistoryPageIndex = 0;
+        await LoadSalesHistoryPageAsync(cancellationToken);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoToPreviousSalesHistoryPage))]
+    private async Task PreviousSalesHistoryPageAsync()
+    {
+        if (!CanGoToPreviousSalesHistoryPage)
+        {
+            return;
+        }
+
+        SalesHistoryPageIndex--;
+        await LoadSalesHistoryPageAsync(CancellationToken.None);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoToNextSalesHistoryPage))]
+    private async Task NextSalesHistoryPageAsync()
+    {
+        if (!CanGoToNextSalesHistoryPage)
+        {
+            return;
+        }
+
+        SalesHistoryPageIndex++;
+        await LoadSalesHistoryPageAsync(CancellationToken.None);
+    }
+
+    private async Task LoadSalesHistoryPageAsync(CancellationToken cancellationToken)
+    {
         DateOnly? from = FromDate is { } start ? DateOnly.FromDateTime(start) : null;
         DateOnly? to = ToDate is { } end ? DateOnly.FromDateTime(end) : null;
         var query = new SalesHistoryQuery(
@@ -834,8 +893,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             from,
             to,
             SelectedSeller?.Id,
-            0,
-            25);
+            SalesHistoryPageIndex,
+            SalesHistoryPageSize);
         var result = await _salesHistoryHandler.ListAsync(query, cancellationToken);
         if (!result.IsSuccess)
         {
@@ -849,8 +908,10 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             Sales.Add(sale);
         }
 
+        SalesHistoryTotalCount = result.Value.TotalCount;
         SelectedSale = Sales.FirstOrDefault();
         ErrorMessage = string.Empty;
+        NotifySalesHistoryStateChanged();
     }
 
     [RelayCommand]
@@ -972,6 +1033,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         CashRemittanceSlipText = string.Empty;
         Sellers.Clear();
         Sales.Clear();
+        SalesHistoryPageIndex = 0;
+        SalesHistoryTotalCount = 0;
         SelectedSaleLines.Clear();
         SelectedSalePayments.Clear();
         CurrentSaleId = null;
@@ -1015,7 +1078,24 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
         ConfirmCashRemittanceCommand.NotifyCanExecuteChanged();
         PrintCashRemittanceSlipCommand.NotifyCanExecuteChanged();
         PrintCashDailySummaryCommand.NotifyCanExecuteChanged();
+        NotifySalesHistoryStateChanged();
     }
+
+    private void NotifySalesHistoryStateChanged()
+    {
+        OnPropertyChanged(nameof(SalesHistoryPageCount));
+        OnPropertyChanged(nameof(SalesHistoryPageDescription));
+        OnPropertyChanged(nameof(CanGoToPreviousSalesHistoryPage));
+        OnPropertyChanged(nameof(CanGoToNextSalesHistoryPage));
+        PreviousSalesHistoryPageCommand.NotifyCanExecuteChanged();
+        NextSalesHistoryPageCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSalesHistoryPageIndexChanged(int value) =>
+        NotifySalesHistoryStateChanged();
+
+    partial void OnSalesHistoryTotalCountChanged(int value) =>
+        NotifySalesHistoryStateChanged();
 
     partial void OnReceiptPreviewTextChanged(string value) =>
         OnPropertyChanged(nameof(HasReceiptPreview));
@@ -1055,6 +1135,7 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(HasCashJournal));
         OnPropertyChanged(nameof(NoCashJournal));
+        OnPropertyChanged(nameof(HasCancelledCashSales));
         OnPropertyChanged(nameof(CanPrintCashDailySummary));
         PrintCashDailySummaryCommand.NotifyCanExecuteChanged();
     }
@@ -1166,7 +1247,8 @@ public sealed partial class SalesOperationsViewModel : ObservableObject
             Strings.CashJournalSalesTotal,
             Strings.CashJournalCashSales,
             Strings.CashJournalMovements,
-            Strings.CashJournalOtherPayments);
+            Strings.CashJournalOtherPayments,
+            Strings.CashJournalCancelledCash);
 
     private async Task PrintCashReportAsync(
         Func<CancellationToken, Task<ReceiptPrintOutcome>> print)

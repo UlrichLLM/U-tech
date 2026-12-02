@@ -59,5 +59,10 @@ public sealed class CreateBackupHandlerTests
 
         public Task<Result<BackupInfo?>> CreateDailyIfDueAsync(CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<Result<BackupRestoreInfo>> RestoreAsync(
+            string backupPath,
+            CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 }

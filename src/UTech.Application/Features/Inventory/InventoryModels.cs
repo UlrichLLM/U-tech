@@ -18,6 +18,12 @@ public sealed record InventoryVariantItem(
     int ReorderLevel,
     bool IsLowStock);
 
+public sealed record StockValuation(
+    long TotalQuantity,
+    long TotalCostAr,
+    int CostedVariants,
+    int UncostedVariants);
+
 public sealed record PagedInventory(
     IReadOnlyList<InventoryVariantItem> Items,
     int TotalCount,

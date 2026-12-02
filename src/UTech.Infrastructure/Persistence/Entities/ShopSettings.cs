@@ -16,6 +16,8 @@ public sealed class ShopSettings
 
     public string? Stat { get; set; }
 
+    public string? TicketFooter { get; set; }
+
     public byte[]? InvoiceLogoBytes { get; set; }
 
     public int ReceiptColumns { get; set; }

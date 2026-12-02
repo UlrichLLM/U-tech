@@ -33,7 +33,7 @@ Retour : [[00-INDEX]] · Règles : [[AGENTS]] · Tests : [[08-Strategie-de-Tests
 ```xml
 <Project>
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>   <!-- surchargé en net10.0-windows pour Infrastructure et Desktop -->
+    <TargetFramework>net10.0</TargetFramework>   <!-- surchargé en net10.0-windows pour Infrastructure et net10.0-windows10.0.19041 pour Desktop (ADR-011) -->
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -55,7 +55,7 @@ Retour : [[00-INDEX]] · Règles : [[AGENTS]] · Tests : [[08-Strategie-de-Tests
 </Project>
 ```
 
-`UTech.Infrastructure.csproj` et `UTech.Desktop.csproj` : `<TargetFramework>net10.0-windows</TargetFramework>` ; Desktop ajoute `<UseWPF>true</UseWPF>` et `<OutputType>WinExe</OutputType>`.
+`UTech.Infrastructure.csproj` : `<TargetFramework>net10.0-windows</TargetFramework>` ; `UTech.Desktop.csproj` et ses tests : `<TargetFramework>net10.0-windows10.0.19041</TargetFramework>` (ADR-011) ; Desktop ajoute `<UseWPF>true</UseWPF>` et `<OutputType>WinExe</OutputType>`.
 
 ## 3. `Directory.Packages.props` — gestion centrale des versions
 

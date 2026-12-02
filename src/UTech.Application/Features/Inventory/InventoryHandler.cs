@@ -32,6 +32,19 @@ public sealed class InventoryHandler(
             await inventoryStore.GetInventoryAsync(query, cancellationToken));
     }
 
+    public async Task<Result<StockValuation>> GetValuationAsync(
+        CancellationToken cancellationToken)
+    {
+        var authorization = authorizationService.Ensure(Permission.ManageInventory);
+        if (!authorization.IsSuccess)
+        {
+            return Result<StockValuation>.Failure(authorization.Error);
+        }
+
+        return Result<StockValuation>.Success(
+            await inventoryStore.GetValuationAsync(cancellationToken));
+    }
+
     public async Task<Result<PagedStockMovements>> GetHistoryAsync(
         StockMovementQuery query,
         CancellationToken cancellationToken)

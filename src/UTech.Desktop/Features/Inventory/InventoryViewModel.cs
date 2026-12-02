@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Features.Inventory;
 using UTech.Desktop.Resources;
+using UTech.Domain.Common;
 using UTech.Domain.Inventory;
 
 namespace UTech.Desktop.Features.Inventory;
@@ -17,6 +18,8 @@ public sealed partial class InventoryViewModel(InventoryHandler handler) : Obser
         CompositeFormat.Parse(Strings.InventoryMovementSaved);
     private static readonly CompositeFormat PageStatusFormat =
         CompositeFormat.Parse(Strings.InventoryPageStatus);
+    private static readonly CompositeFormat ValuationFormat =
+        CompositeFormat.Parse(Strings.InventoryValuation);
     private CancellationTokenSource? _historyCancellation;
     private bool _isClearing;
 
@@ -60,9 +63,25 @@ public sealed partial class InventoryViewModel(InventoryHandler handler) : Obser
     [ObservableProperty]
     private int _historyPageCount;
 
+    [ObservableProperty]
+    private long _stockValuationAr;
+
+    [ObservableProperty]
+    private long _stockValuationQuantity;
+
+    [ObservableProperty]
+    private int _uncostedVariants;
+
     public string PageStatus => FormatPageStatus(PageIndex, PageCount);
 
     public string HistoryPageStatus => FormatPageStatus(HistoryPageIndex, HistoryPageCount);
+
+    public string StockValuationText => string.Format(
+        CultureInfo.CurrentCulture,
+        ValuationFormat,
+        MoneyFormatter.FormatAriary(StockValuationAr),
+        StockValuationQuantity,
+        UncostedVariants);
 
     public bool CanGoToPreviousPage => PageIndex > 0 && !IsBusy;
 
@@ -94,6 +113,10 @@ public sealed partial class InventoryViewModel(InventoryHandler handler) : Obser
         PageCount = 0;
         HistoryPageIndex = 0;
         HistoryPageCount = 0;
+        StockValuationAr = 0;
+        StockValuationQuantity = 0;
+        UncostedVariants = 0;
+        OnPropertyChanged(nameof(StockValuationText));
         NotifyPageStateChanged();
         _isClearing = false;
     }
@@ -143,6 +166,18 @@ public sealed partial class InventoryViewModel(InventoryHandler handler) : Obser
         SelectedVariant = Variants.FirstOrDefault(item => item.VariantId == selectedVariantId)
             ?? Variants.FirstOrDefault();
         OnPropertyChanged(nameof(PageStatus));
+
+        var valuation = await handler.GetValuationAsync(cancellationToken);
+        if (!valuation.IsSuccess)
+        {
+            ErrorMessage = valuation.Error.Message;
+            return;
+        }
+
+        StockValuationAr = valuation.Value.TotalCostAr;
+        StockValuationQuantity = valuation.Value.TotalQuantity;
+        UncostedVariants = valuation.Value.UncostedVariants;
+        OnPropertyChanged(nameof(StockValuationText));
     }
 
     [RelayCommand(CanExecute = nameof(CanReceiveStock))]

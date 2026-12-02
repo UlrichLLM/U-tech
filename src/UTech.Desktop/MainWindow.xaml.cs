@@ -35,6 +35,11 @@ public partial class MainWindow : Window
     private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
     {
         UpdateCapsLockWarning();
+        if (_viewModel.IsAuthenticated)
+        {
+            return;
+        }
+
         Keyboard.Focus(_viewModel.IsSetupRequired ? SetupShopName : LoginUsername);
     }
 
@@ -182,6 +187,55 @@ public partial class MainWindow : Window
             Strings.ResetApplicationTitle,
             MessageBoxButton.OK,
             result.Value.ImageCleanupWarning ? MessageBoxImage.Warning : MessageBoxImage.Information);
+        ((App)System.Windows.Application.Current).RequestRestart();
+    }
+
+    private async void OnRestoreBackupClick(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.CanManageBackups || _viewModel.Backup is null)
+        {
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Title = Strings.BackupRestoreDialogTitle,
+            Filter = Strings.BackupRestoreFileFilter,
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        if (MessageBox.Show(
+                this,
+                Strings.BackupRestoreConfirm,
+                Strings.BackupTitle,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        if (!await _viewModel.Backup.RestoreAsync(dialog.FileName))
+        {
+            MessageBox.Show(
+                this,
+                _viewModel.Backup.ErrorMessage,
+                Strings.BackupRestoreFailedTitle,
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
+        MessageBox.Show(
+            this,
+            _viewModel.Backup.SuccessMessage,
+            Strings.BackupTitle,
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
         ((App)System.Windows.Application.Current).RequestRestart();
     }
 

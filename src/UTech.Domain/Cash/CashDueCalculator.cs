@@ -46,7 +46,8 @@ public sealed record CashJournalSummary(
     long ExpectedCashAr,
     int CompletedSalesCount,
     int CancelledSalesCount,
-    long CompletedSalesTotalAr);
+    long CompletedSalesTotalAr,
+    long CancelledCashSalesAr = 0);
 
 public static class CashDueCalculator
 {
@@ -62,6 +63,7 @@ public static class CashDueCalculator
         var rows = new List<CashJournalSale>(sales.Count);
         var otherPayments = new Dictionary<string, long>(StringComparer.Ordinal);
         var cashSalesAr = 0L;
+        var cancelledCashSalesAr = 0L;
         var completedSalesTotalAr = 0L;
         var completedSalesCount = 0;
         var cancelledSalesCount = 0;
@@ -81,6 +83,7 @@ public static class CashDueCalculator
             if (sale.IsCancelled)
             {
                 cancelledSalesCount++;
+                cancelledCashSalesAr = checked(cancelledCashSalesAr + saleCashAr);
                 saleCashAr = 0;
                 saleOtherPayments.Clear();
             }
@@ -116,10 +119,11 @@ public static class CashDueCalculator
             otherPayments,
             otherPaymentsTotalAr,
             movementsTotalAr,
-            checked(checked(openingFloatAr + cashSalesAr) + movementsTotalAr),
+            checked(checked(checked(openingFloatAr + cashSalesAr) + cancelledCashSalesAr) + movementsTotalAr),
             completedSalesCount,
             cancelledSalesCount,
-            completedSalesTotalAr);
+            completedSalesTotalAr,
+            cancelledCashSalesAr);
     }
 
     public static CashDueSummary Calculate(

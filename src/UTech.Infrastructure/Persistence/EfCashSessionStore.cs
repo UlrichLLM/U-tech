@@ -352,8 +352,7 @@ public sealed class EfCashSessionStore(UTechDbContext context) : ICashSessionSto
         var payments = await context.Payments.AsNoTracking()
             .Where(payment => context.Sales.Any(sale =>
                 sale.Id == payment.SaleId
-                && sale.CashSessionId == sessionId
-                && sale.Status == "Completed"))
+                && sale.CashSessionId == sessionId))
             .Join(
                 context.PaymentMethods.AsNoTracking(),
                 payment => payment.PaymentMethodId,

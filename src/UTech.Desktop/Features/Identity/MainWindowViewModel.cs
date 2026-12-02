@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UTech.Application.Abstractions;
 using UTech.Application.Features.Identity;
+using UTech.Desktop.Features.Audit;
 using UTech.Desktop.Features.Backup;
 using UTech.Desktop.Features.Catalog;
 using UTech.Desktop.Features.Inventory;
@@ -10,6 +11,7 @@ using UTech.Desktop.Features.Printing;
 using UTech.Desktop.Features.ReferenceData;
 using UTech.Desktop.Features.Reports;
 using UTech.Desktop.Features.Sales;
+using UTech.Desktop.Features.Settings;
 using UTech.Desktop.Resources;
 using UTech.Desktop.Shell;
 using UTech.Domain.Common;
@@ -36,11 +38,13 @@ public sealed partial class MainWindowViewModel(
     SalesOperationsViewModel? salesOperations = null,
     CashSessionHistoryViewModel? cashSessionHistory = null,
     PrinterSettingsViewModel? printerSettings = null,
+    ShopProfileViewModel? shopProfile = null,
     ShopLogoViewModel? shopLogo = null,
     SalesReportViewModel? salesReport = null,
     ShellViewModel? shell = null,
     ReportsViewModel? reports = null,
     BackupViewModel? backup = null,
+    AuditViewModel? audit = null,
     ResetApplicationHandler? resetApplicationHandler = null) : ObservableObject
 {
     public System.Collections.ObjectModel.ObservableCollection<UserSummary> Users { get; } = [];
@@ -72,6 +76,8 @@ public sealed partial class MainWindowViewModel(
 
     public PrinterSettingsViewModel? PrinterSettings { get; } = printerSettings;
 
+    public ShopProfileViewModel? ShopProfile { get; } = shopProfile;
+
     public ShopLogoViewModel? ShopLogo { get; } = shopLogo;
 
     public SalesReportViewModel? SalesReport { get; } = salesReport;
@@ -79,6 +85,8 @@ public sealed partial class MainWindowViewModel(
     public ReportsViewModel? Reports { get; } = reports;
 
     public BackupViewModel? Backup { get; } = backup;
+
+    public AuditViewModel? Audit { get; } = audit;
 
     public ShellViewModel? Shell { get; } = shell;
 
@@ -383,6 +391,11 @@ public sealed partial class MainWindowViewModel(
                     await PrinterSettings.InitializeAsync(CancellationToken.None);
                 }
 
+                if (ShopProfile is not null)
+                {
+                    await ShopProfile.InitializeAsync(CancellationToken.None);
+                }
+
                 if (ShopLogo is not null)
                 {
                     await ShopLogo.InitializeAsync(CancellationToken.None);
@@ -391,6 +404,11 @@ public sealed partial class MainWindowViewModel(
                 if (CashSessionHistory is not null)
                 {
                     await CashSessionHistory.InitializeAsync(Users.ToArray(), CancellationToken.None);
+                }
+
+                if (Audit is not null)
+                {
+                    await Audit.InitializeAsync(Users.ToArray(), CancellationToken.None);
                 }
 
                 if (SalesReport is not null)
@@ -625,6 +643,11 @@ public sealed partial class MainWindowViewModel(
                     await PrinterSettings.InitializeAsync(CancellationToken.None);
                 }
 
+                if (ShopProfile is not null)
+                {
+                    await ShopProfile.InitializeAsync(CancellationToken.None);
+                }
+
                 if (ShopLogo is not null)
                 {
                     await ShopLogo.InitializeAsync(CancellationToken.None);
@@ -633,6 +656,11 @@ public sealed partial class MainWindowViewModel(
                 if (CashSessionHistory is not null)
                 {
                     await CashSessionHistory.InitializeAsync(Users.ToArray(), CancellationToken.None);
+                }
+
+                if (Audit is not null)
+                {
+                    await Audit.InitializeAsync(Users.ToArray(), CancellationToken.None);
                 }
 
                 if (SalesReport is not null)
@@ -701,6 +729,7 @@ public sealed partial class MainWindowViewModel(
         OnPropertyChanged(nameof(CanManageInventory));
         ReferenceData.Clear();
         PrinterSettings?.Clear();
+        ShopProfile?.Clear();
         Backup?.Clear();
         ShopLogo?.Clear();
         CatalogProduct.Clear();
@@ -709,8 +738,16 @@ public sealed partial class MainWindowViewModel(
         PosCart.Clear();
         SalesOperations?.ClearSessionData();
         CashSessionHistory?.Clear();
+        Audit?.Clear();
         SalesReport?.Clear();
         Reports?.Clear();
+    }
+
+    [RelayCommand]
+    private void SignOut()
+    {
+        LockScreen();
+        Username = string.Empty;
     }
 
     private async Task LoadUsersAsync(CancellationToken cancellationToken)

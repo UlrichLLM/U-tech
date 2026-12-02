@@ -23,6 +23,13 @@ public sealed class BusinessClockTests
     }
 
     [Fact]
+    public void ToUtc_ConvertsBusinessMidnightToUtc()
+    {
+        BusinessClock.ToUtc(new DateOnly(2026, 1, 2), TimeOnly.MinValue)
+            .ShouldBe(new DateTime(2026, 1, 1, 21, 0, 0, DateTimeKind.Utc));
+    }
+
+    [Fact]
     public void UtcNow_UsesInjectedTimeProvider()
     {
         var expected = new DateTime(2026, 1, 1, 22, 30, 0, DateTimeKind.Utc);

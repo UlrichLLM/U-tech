@@ -6,6 +6,26 @@ namespace UTech.Infrastructure.Persistence;
 
 internal static class SqliteDatabaseBackup
 {
+    public static async Task<bool> VerifyIntegrityAsync(
+        string databasePath,
+        CancellationToken cancellationToken)
+    {
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        }.ConnectionString;
+        await using var connection = new SqliteConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA integrity_check;";
+        var integrity = Convert.ToString(
+            await command.ExecuteScalarAsync(cancellationToken),
+            System.Globalization.CultureInfo.InvariantCulture);
+        return string.Equals(integrity, "ok", StringComparison.Ordinal);
+    }
+
     public static async Task<string> CreateAsync(
         SqliteConnection databaseConnection,
         string backupPath,

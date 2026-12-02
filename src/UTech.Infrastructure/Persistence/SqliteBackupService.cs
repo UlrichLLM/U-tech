@@ -63,6 +63,79 @@ public sealed class SqliteBackupService(
         }
     }
 
+    public async Task<Result<BackupRestoreInfo>> RestoreAsync(
+        string backupPath,
+        CancellationToken cancellationToken)
+    {
+        if (!File.Exists(backupPath))
+        {
+            return RestoreFailure(
+                "Backup.FileNotFound",
+                "Le fichier de sauvegarde sélectionné est introuvable.");
+        }
+
+        try
+        {
+            bool integrityOk;
+            try
+            {
+                integrityOk = await SqliteDatabaseBackup.VerifyIntegrityAsync(
+                    backupPath,
+                    cancellationToken);
+            }
+            catch (SqliteException)
+            {
+                integrityOk = false;
+            }
+
+            if (!integrityOk)
+            {
+                return RestoreFailure(
+                    "Backup.Corrupt",
+                    "La sauvegarde sélectionnée est corrompue et ne peut pas être restaurée.");
+            }
+
+            var safetyBackup = await CreateAsync(BackupReason.Manual, cancellationToken);
+            if (!safetyBackup.IsSuccess)
+            {
+                return Result<BackupRestoreInfo>.Failure(safetyBackup.Error);
+            }
+
+            try
+            {
+                await SqliteMigrationCoordinator.RestoreAsync(
+                    context,
+                    backupPath,
+                    cancellationToken);
+                await new SqliteMigrationCoordinator(timeProvider)
+                    .MigrateAsync(context, cancellationToken);
+            }
+            catch (Exception exception) when (exception is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or DbUpdateException
+                or InvalidOperationException
+                or AggregateException)
+            {
+                return RestoreFailure(
+                    "Backup.RestoreFailed",
+                    $"La restauration a échoué. La sauvegarde de sécurité est conservée : {safetyBackup.Value.LocalPath}");
+            }
+
+            return Result<BackupRestoreInfo>.Success(
+                new BackupRestoreInfo(Path.GetFullPath(backupPath), safetyBackup.Value.LocalPath));
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException
+            or SqliteException
+            or InvalidOperationException)
+        {
+            return RestoreFailure(
+                "Backup.RestoreFailed",
+                "La restauration de la sauvegarde a échoué.");
+        }
+    }
+
     public async Task<Result<BackupInfo?>> CreateDailyIfDueAsync(
         CancellationToken cancellationToken)
     {
@@ -224,4 +297,7 @@ public sealed class SqliteBackupService(
         Result<BackupInfo>.Failure(new Error(
             "Backup.CreateFailed",
             "La sauvegarde locale n'a pas pu être créée."));
+
+    private static Result<BackupRestoreInfo> RestoreFailure(string code, string message) =>
+        Result<BackupRestoreInfo>.Failure(new Error(code, message));
 }

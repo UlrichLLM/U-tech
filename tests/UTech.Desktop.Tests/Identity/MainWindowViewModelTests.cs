@@ -143,6 +143,7 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.IsAuthenticated);
         Assert.True(viewModel.IsLoginRequired);
         Assert.Equal(0, session.Id);
+        Assert.Equal("owner", viewModel.Username);
         Assert.Empty(viewModel.ErrorMessage);
         Assert.Empty(viewModel.ReferenceData.SizeScales);
         Assert.Empty(viewModel.CatalogProduct.Categories);
@@ -151,6 +152,10 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.CanSell);
         Assert.False(viewModel.CanViewCashSessionHistory);
         Assert.Equal(0, viewModel.PosCart.MaximumDiscountBasisPoints);
+
+        viewModel.SignOutCommand.Execute(null);
+
+        Assert.Empty(viewModel.Username);
     }
 
     [Fact]
@@ -366,6 +371,9 @@ public sealed class MainWindowViewModelTests
             InventoryQuery query,
             CancellationToken cancellationToken) =>
             Task.FromResult(new PagedInventory([], 0, query.PageIndex, query.PageSize));
+
+        public Task<StockValuation> GetValuationAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new StockValuation(0, 0, 0, 0));
 
         public Task<PagedStockMovements> GetMovementHistoryAsync(
             StockMovementQuery query,

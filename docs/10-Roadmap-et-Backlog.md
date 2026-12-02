@@ -32,7 +32,7 @@ flowchart LR
 - [ ] M0-07 `IBusinessClock` (TimeProvider + Indian/Antananarivo) + `INumberSequence` — S
 - [ ] M0-08 Hôte (`Host`), DI, Serilog, instance unique, gestionnaire d'erreurs global, `Strings.resx`, `ThemeMode` — M
 - [ ] M0-09 `Pbkdf2PasswordHasher` + `IAuthorizationService` + matrice de permissions (test paramétré) — M
-- [ ] M0-10 `docs/CODE-REGISTRY.md` initialisé à partir de [[12-CODE-REGISTRY]] — S
+- [x] M0-10 `docs/CODE-REGISTRY.md` initialisé à partir de [[CODE-REGISTRY]] — S
 
 **Acceptation M0** : `verify.ps1` VERT ; l'application démarre sur une fenêtre vide thémée ; la base se crée et se migre ; **aucun** `HttpClient`/`DateTime.Now` possible (le build casse si on en écrit un) ; 100 % des vecteurs EAN passent.
 
@@ -164,16 +164,20 @@ flowchart LR
 ## M6 — Sauvegarde, durcissement, livraison
 
 - [x] M6-01 Sauvegarde automatique/manuelle (API de sauvegarde SQLite), rétention, copie USB — M
-- [ ] M6-02 Restauration guidée + `integrity_check` — M
+- [x] M6-02 Restauration guidée + `integrity_check` — M *(handler Propriétaire, contrôle `PRAGMA integrity_check`, sauvegarde de sécurité, remplacement SQLite, redémarrage; tests SQLite réels et UI Paramètres)*
 - [x] M6-03 Sauvegarde avant migration + retour arrière en cas d'échec — M *(réalisé en prérequis technique ; sauvegarde/restauration vérifiées sur SQLite réel)*
-- [ ] M6-04 Journal d'audit (écran + filtres) — S
-- [ ] M6-05 Script `publish.ps1` + `UTech.iss` (self-contained, droits ProgramData, données préservées) — L
+- [x] M6-04 Journal d'audit (écran + filtres) — S *(écran Lecture seule, filtres date/métier/utilisateur/action, pagination; `AuditLogHandlerTests`, `EfAuditLogStoreTests`)*
+- [x] M6-05 Script `publish.ps1` + `UTech.iss` (self-contained, droits ProgramData, données préservées) — L *(scripts fournis; compilation Inno Setup et installation sur PC vierge à recetter)*
 - [ ] M6-06 Mesures de performance (démarrage, vente, 20 000 variantes) — M
 - [ ] M6-07 Recette manuelle complète ([[08-Strategie-de-Tests]] §9) + manuel utilisateur court (PDF) — L
 - [ ] M6-08 Revue finale : mutation testing, code mort, mise à jour du registre — M
 - [x] M6-09 Réinitialisation usine propriétaire : snapshot `.bak`, recréation par migrations, suppression des images et redémarrage — M
 
 **Acceptation M6** : installation sur un PC vierge **sans Internet** ; coupure de courant simulée en pleine vente → aucune corruption ; restauration réussie ; objectifs de performance de [[01-Vision-et-Perimetre]] §8 atteints.
+
+**Vérification M6-04 + SYS-03 + STK-05 (25 novembre 2026)** : le Journal d'audit est mappé comme page propriétaire, avec filtres date métier/utilisateur/action et pagination; les paramètres boutique éditent l'identité, le pied de ticket (`TicketFooter`), la remise vendeur, le stock négatif et le seuil bas; la valorisation du stock au prix d'achat est exposée dans la page Stock. `scripts/verify.ps1` est VERT : formatage conforme, build 0 avertissement/0 erreur, **662 tests réussis, 0 échec/ignoré**; couverture lignes Domain/Application/Infrastructure/Desktop : 96,7 % / 97,5 % / 95,0 % / 81,2 %, branches Domain/Application : 100,0 % / 93,6 %; aucun fichier source orphelin. `NativeWinspoolApi` reste le seul code à 0 % (« testé à l'achat »). La recette visuelle de la page Audit et du bloc Paramètres reste à valider.
+
+**Vérification M6-02 + M6-05 + Q-21 (26 novembre 2026)** : la restauration guidée vérifie `PRAGMA integrity_check`, refuse un fichier corrompu, crée une sauvegarde de sécurité, remplace la base SQLite puis redémarre; le bouton Paramètres est câblé et les tests couvrent le handler, le service SQLite réel et le ViewModel. `scripts/publish.ps1` publie le runtime self-contained dans `artifacts/publish` (321 fichiers, ~211 Mo) et `installer/UTech.iss` préserve `%ProgramData%\U-tech`; Inno Setup n'étant pas installé sur ce poste, `U-tech-Setup.exe` n'a pas été compilé. Q-21 est résolue dans `Product.Create` (prix de gros explicite strictement inférieur au détail). `scripts/find-orphans.ps1` couvre désormais aussi les styles XAML et les clés `.resx`. `scripts/verify.ps1` est VERT : formatage conforme, build 0 avertissement/0 erreur, **672 tests réussis, 0 échec/ignoré**; couverture lignes Domain/Application/Infrastructure/Desktop : 96,7 % / 97,5 % / 95,0 % / 81,1 %, branches Domain/Application : 100,0 % / 93,6 %; aucun fichier source, package ou ressource orpheline. `NativeWinspoolApi` reste le seul code à 0 % (« testé à l'achat »). Restent M6-06 (mesures), M6-07 (recette manuelle complète), M6-08 (revue finale/mutation), la compilation Inno Setup et la recette visuelle Windows.
 
 **Vérification M6-01** : `SqliteBackupService` réutilise l'API de sauvegarde en ligne SQLite pour les déclenchements au démarrage (si la dernière sauvegarde applicative date de plus de 24 h), après clôture et manuellement depuis Paramètres; seules les actions manuelles sont autorisées à `ManageShopSettings`. Les fichiers applicatifs sont répliqués sur les lecteurs amovibles prêts détectés, et la rétention garde les 30 plus récents plus un par mois sans supprimer les snapshots pré-migration. Tests SQLite réels : `CreateAsync_CopiesLiveDatabaseToLocalAndRemovableStorage`, `CreateAsync_WhenUsbCopyFails_ReportsFailureAndKeepsLocalBackup`, `CreateDailyIfDueAsync_CreatesAtMostOneBackupPerTwentyFourHours` et `CreateAsync_RetainsThirtyRecentBackupsAndOneForOlderMonth`; tests d'autorisation Owner/Vendeur et ViewModel ajoutés. `scripts/verify.ps1` est VERT : build 0 avertissement/0 erreur, 618 tests réussis, 0 échec/ignoré; couverture lignes Domain/Application/Infrastructure/Desktop : 96,7 % / 97,3 % / 94,7 % / 80,5 %, branches Domain/Application : 100,0 % / 94,7 %; aucun fichier source orphelin. `NativeWinspoolApi` reste le seul code de production à 0 % (« testé à l'achat »). La recette manuelle du bouton Paramètres et d'une clé USB réelle n'a pas été exécutée; la restauration et `integrity_check` restent M6-02.
 

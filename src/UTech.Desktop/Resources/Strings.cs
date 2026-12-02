@@ -140,7 +140,15 @@ public static class Strings
 
     public static string NavAudit => GetString(nameof(NavAudit));
 
-    public static string ConnectedAs => GetString(nameof(ConnectedAs));
+    public static string NavGroupSales => GetString(nameof(NavGroupSales));
+
+    public static string NavGroupManagement => GetString(nameof(NavGroupManagement));
+
+    public static string NavGroupCatalog => GetString(nameof(NavGroupCatalog));
+
+    public static string NavGroupAdministration => GetString(nameof(NavGroupAdministration));
+
+    public static string SignOut => GetString(nameof(SignOut));
 
     public static string All => GetString(nameof(All));
 
@@ -175,6 +183,8 @@ public static class Strings
     public static string CreateAccount => GetString(nameof(CreateAccount));
 
     public static string SelectedAccount => GetString(nameof(SelectedAccount));
+
+    public static string NewAccountTitle => GetString(nameof(NewAccountTitle));
 
     public static string AccountRole => GetString(nameof(AccountRole));
 
@@ -786,6 +796,8 @@ public static class Strings
 
     public static string CashJournalCashSales => GetString(nameof(CashJournalCashSales));
 
+    public static string CashJournalCancelledCash => GetString(nameof(CashJournalCancelledCash));
+
     public static string CashJournalOtherPayments => GetString(nameof(CashJournalOtherPayments));
 
     public static string CashJournalMovements => GetString(nameof(CashJournalMovements));
@@ -817,6 +829,14 @@ public static class Strings
     public static string HeldCartLabel => GetString(nameof(HeldCartLabel));
 
     public static string HistoryTitle => GetString(nameof(HistoryTitle));
+
+    public static string SalesHistoryPage => GetString(nameof(SalesHistoryPage));
+
+    public static string SaleDetailLinesTitle => GetString(nameof(SaleDetailLinesTitle));
+
+    public static string SaleLineUnitPrice => GetString(nameof(SaleLineUnitPrice));
+
+    public static string SaleDetailPaymentsTitle => GetString(nameof(SaleDetailPaymentsTitle));
 
     public static string HistoryTicketFilter => GetString(nameof(HistoryTicketFilter));
 
@@ -903,6 +923,10 @@ public static class Strings
     public static string CatalogClearFilters => GetString(nameof(CatalogClearFilters));
 
     public static string CatalogStock => GetString(nameof(CatalogStock));
+
+    public static string CatalogRetailPriceColumn => GetString(nameof(CatalogRetailPriceColumn));
+
+    public static string CatalogWholesalePriceColumn => GetString(nameof(CatalogWholesalePriceColumn));
 
     public static string CatalogVariants => GetString(nameof(CatalogVariants));
 
@@ -1079,6 +1103,60 @@ public static class Strings
     public static string PrinterSettingsTest => GetString(nameof(PrinterSettingsTest));
 
     public static string PrinterTestSent => GetString(nameof(PrinterTestSent));
+
+    public static string AuditUserFilter => GetString(nameof(AuditUserFilter));
+
+    public static string AuditActionFilter => GetString(nameof(AuditActionFilter));
+
+    public static string AuditEmpty => GetString(nameof(AuditEmpty));
+
+    public static string AuditDate => GetString(nameof(AuditDate));
+
+    public static string AuditUser => GetString(nameof(AuditUser));
+
+    public static string AuditAction => GetString(nameof(AuditAction));
+
+    public static string AuditEntity => GetString(nameof(AuditEntity));
+
+    public static string AuditEntityId => GetString(nameof(AuditEntityId));
+
+    public static string AuditDetails => GetString(nameof(AuditDetails));
+
+    public static string AuditPage => GetString(nameof(AuditPage));
+
+    public static string ShopProfileTitle => GetString(nameof(ShopProfileTitle));
+
+    public static string ShopProfileTicketFooter => GetString(nameof(ShopProfileTicketFooter));
+
+    public static string ShopProfileMaxDiscount => GetString(nameof(ShopProfileMaxDiscount));
+
+    public static string ShopProfileMaxDiscountHint => GetString(nameof(ShopProfileMaxDiscountHint));
+
+    public static string ShopProfileAllowNegativeStock => GetString(nameof(ShopProfileAllowNegativeStock));
+
+    public static string ShopProfileLowStockDefault => GetString(nameof(ShopProfileLowStockDefault));
+
+    public static string ShopProfileSave => GetString(nameof(ShopProfileSave));
+
+    public static string ShopProfileSaved => GetString(nameof(ShopProfileSaved));
+
+    public static string InventoryValuation => GetString(nameof(InventoryValuation));
+
+    public static string BackupRestored => GetString(nameof(BackupRestored));
+
+    public static string BackupRestoreUnavailable => GetString(nameof(BackupRestoreUnavailable));
+
+    public static string BackupRestoreAction => GetString(nameof(BackupRestoreAction));
+
+    public static string BackupRestoreDescription => GetString(nameof(BackupRestoreDescription));
+
+    public static string BackupRestoreDialogTitle => GetString(nameof(BackupRestoreDialogTitle));
+
+    public static string BackupRestoreFileFilter => GetString(nameof(BackupRestoreFileFilter));
+
+    public static string BackupRestoreConfirm => GetString(nameof(BackupRestoreConfirm));
+
+    public static string BackupRestoreFailedTitle => GetString(nameof(BackupRestoreFailedTitle));
 
     private static string GetString(string name) =>
         ResourceManager.GetString(name, CultureInfo.CurrentUICulture)

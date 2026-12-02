@@ -7,10 +7,14 @@ using UTech.Desktop.Resources;
 
 namespace UTech.Desktop.Features.Backup;
 
-public sealed partial class BackupViewModel(CreateBackupHandler handler) : ObservableObject
+public sealed partial class BackupViewModel(
+    CreateBackupHandler handler,
+    RestoreBackupHandler? restoreHandler = null) : ObservableObject
 {
     private static readonly CompositeFormat BackupCreatedFormat =
         CompositeFormat.Parse(Strings.BackupCreated);
+    private static readonly CompositeFormat BackupRestoredFormat =
+        CompositeFormat.Parse(Strings.BackupRestored);
     private static readonly CompositeFormat BackupUsbCopiesCreatedFormat =
         CompositeFormat.Parse(Strings.BackupUsbCopiesCreated);
     private static readonly CompositeFormat BackupUsbCopyFailuresFormat =
@@ -77,6 +81,44 @@ public sealed partial class BackupViewModel(CreateBackupHandler handler) : Obser
                     ? Strings.BackupRetentionWarning
                     : $"{ErrorMessage}{Environment.NewLine}{Strings.BackupRetentionWarning}";
             }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public async Task<bool> RestoreAsync(string backupPath)
+    {
+        if (IsBusy)
+        {
+            return false;
+        }
+
+        if (restoreHandler is null)
+        {
+            ErrorMessage = Strings.BackupRestoreUnavailable;
+            return false;
+        }
+
+        IsBusy = true;
+        ErrorMessage = string.Empty;
+        SuccessMessage = string.Empty;
+        try
+        {
+            var result = await restoreHandler.ExecuteAsync(backupPath, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                ErrorMessage = result.Error.Message;
+                return false;
+            }
+
+            SuccessMessage = string.Format(
+                CultureInfo.CurrentCulture,
+                BackupRestoredFormat,
+                result.Value.RestoredPath,
+                result.Value.SafetyBackupPath);
+            return true;
         }
         finally
         {

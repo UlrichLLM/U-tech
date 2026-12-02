@@ -14,7 +14,6 @@ namespace UTech.Desktop.Shell;
 
 public sealed partial class ShellViewModel : ObservableObject
 {
-    private static readonly CompositeFormat ConnectedAsFormat = CompositeFormat.Parse(Strings.ConnectedAs);
     private static readonly CompositeFormat CashOpenFormat = CompositeFormat.Parse(Strings.ShellCashOpen);
     private static readonly CompositeFormat PreviousCashOpenFormat =
         CompositeFormat.Parse(Strings.ShellCashOpenPrevious);
@@ -39,13 +38,13 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public ObservableCollection<NavigationItem> NavigationItems { get; } = [];
 
-    public string ConnectedAsText => string.Format(
-        CultureInfo.CurrentCulture,
-        ConnectedAsFormat,
-        _userSession.User?.DisplayName ?? string.Empty,
-        _userSession.Role == UTech.Domain.Identity.Role.Owner
-            ? Strings.OwnerRole
-            : Strings.SellerRole);
+    public ObservableCollection<NavigationGroup> NavigationGroups { get; } = [];
+
+    public string UserDisplayName => _userSession.User?.DisplayName ?? string.Empty;
+
+    public string UserRoleText => _userSession.Role == UTech.Domain.Identity.Role.Owner
+        ? Strings.OwnerRole
+        : Strings.SellerRole;
 
     public string CashStatusText
     {
@@ -101,7 +100,14 @@ public sealed partial class ShellViewModel : ObservableObject
             NavigationItems.Add(item);
         }
 
-        OnPropertyChanged(nameof(ConnectedAsText));
+        NavigationGroups.Clear();
+        foreach (var group in NavigationItems.GroupBy(item => item.GroupLabel))
+        {
+            NavigationGroups.Add(new NavigationGroup(group.Key, group.ToArray()));
+        }
+
+        OnPropertyChanged(nameof(UserDisplayName));
+        OnPropertyChanged(nameof(UserRoleText));
         OnPropertyChanged(nameof(CashStatusText));
         OnPropertyChanged(nameof(PageTitle));
         NavigateTo(_navigationService.GetHomePage());
@@ -110,9 +116,11 @@ public sealed partial class ShellViewModel : ObservableObject
     public void Clear()
     {
         NavigationItems.Clear();
+        NavigationGroups.Clear();
         CurrentPage = null;
         SelectedNavigationItem = null;
-        OnPropertyChanged(nameof(ConnectedAsText));
+        OnPropertyChanged(nameof(UserDisplayName));
+        OnPropertyChanged(nameof(UserRoleText));
         OnPropertyChanged(nameof(CashStatusText));
         OnPropertyChanged(nameof(PageTitle));
     }

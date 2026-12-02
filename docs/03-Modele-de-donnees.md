@@ -64,7 +64,7 @@ erDiagram
 | Table | Colonnes principales | Contraintes |
 |---|---|---|
 | `Users` | Id, Username, DisplayName, Role (`Owner`/`Seller`), PasswordHash, PasswordSalt, Iterations, IsActive, FailedAttempts, LockedUntilUtc, MustChangePassword, CreatedAtUtc | `UNIQUE(Username)` (insensible à la casse) |
-| `ShopSettings` (1 ligne) | ShopName, Address, Phone, Nif, Stat, Rcs?, LogoPath?, TicketFooter, Currency=`MGA`, ReceiptColumns (défaut **42**), PrinterName?, AllowNegativeStock (défaut 0), MaxSellerDiscountBp (défaut 0), LowStockDefault, TaxEnabled (0), TaxRateBp (0) | ligne unique (`CHECK(Id=1)`) |
+| `ShopSettings` (1 ligne) | ShopName, Address, Phone, Nif, Stat, InvoiceLogoBytes?, TicketFooter, Currency=`MGA`, ReceiptColumns (défaut **42**), PrinterName?, AllowNegativeStock (défaut 0), MaxSellerDiscountBp (défaut 0), LowStockDefault, TaxEnabled (0), TaxRateBp (0) | ligne unique (`CHECK(Id=1)`) |
 | `AuditLogs` | Id, AtUtc, UserId, Action, EntityType, EntityId, DetailsJson | index `(AtUtc)`, `(EntityType, EntityId)` |
 | `Counters` | Name (PK), Value | numéros de ticket/facture/produits par catégorie |
 
@@ -76,11 +76,11 @@ erDiagram
 | `Sizes` | Id, SizeScaleId, Code, Label, SortOrder, IsActive | `UNIQUE(SizeScaleId, Code)` |
 | `Categories` | Id, Code (3 lettres), Name, SizeScaleId, SortOrder, IsActive | `UNIQUE(Code)` ; **chaque catégorie référence exactement un référentiel de tailles** |
 | `Colors` | Id, Code (3 lettres), Name, Hex?, IsActive | `UNIQUE(Code)` |
-| `Products` | Id, Code, Name, Description?, CategoryId, Gender (`Men`/`Women`/`Unisex`), SalePriceAr (détail), WholesalePriceAr (gros dès 3 unités identiques), CostPriceAr?, ImagePath?, ThumbnailPath?, IsActive, CreatedAtUtc | Prix fixés par le Propriétaire ; chemins relatifs vers l'image carrée et sa miniature ; `UNIQUE(Code)`, prix non négatifs |
-| `ProductVariants` | Id, ProductId, ColorId, SizeId, **Sku**, **Barcode**, PriceOverrideAr?, QuantityOnHand, ReorderLevel, IsActive | `UNIQUE(Sku)`, `UNIQUE(Barcode)`, `UNIQUE(ProductId, ColorId, SizeId)`, `CHECK(QuantityOnHand >= 0)` |
+| `Products` | Id, Code, Name, Description?, CategoryId, Gender (`Men`/`Women`/`Unisex`), SalePriceAr (détail), WholesalePriceAr (gros dès 3 unités du produit, toutes ses variantes (couleurs et tailles) incluses), CostPriceAr?, ImagePath?, ThumbnailPath?, IsActive, CreatedAtUtc | Prix fixés par le Propriétaire ; chemins relatifs vers l'image carrée et sa miniature ; `UNIQUE(Code)`, prix non négatifs; un prix de gros explicite doit être strictement inférieur au détail (Q-21) |
+| `ProductVariants` | Id, ProductId, ColorId, SizeId, **Sku**, **Barcode**, PriceOverrideAr?, QuantityOnHand, ReorderLevel, IsActive | `UNIQUE(Sku)`, `UNIQUE(Barcode)`, `UNIQUE(ProductId, ColorId, SizeId)`; `QuantityOnHand >= 0` est contrôlé par le domaine et la migration `AllowConfiguredNegativeStock` retire la contrainte SQL quand `AllowNegativeStock` est activé (BR-42) |
 
 > [!important] Règle d'intégrité « taille ↔ catégorie »
-> Une variante n'est valide que si `Size.SizeScaleId == Product.Category.SizeScaleId`. Appliquée dans le **Domain** (fabrique `ProductVariant.Create`) et vérifiée par un **test d'intégration** (et, en option, un trigger SQLite de sécurité).
+> Une variante n'est valide que si `Size.SizeScaleId == Product.Category.SizeScaleId`. La fabrique `ProductVariant.Create` reçoit actuellement les identifiants des deux référentiels et vérifie leur égalité; le store de catalogue revalide l'appartenance réelle en base et un **test d'intégration** couvre le cas.
 
 ### 4.3 Stock
 

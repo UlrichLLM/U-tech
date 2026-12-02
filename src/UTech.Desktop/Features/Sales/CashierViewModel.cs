@@ -54,6 +54,7 @@ public sealed partial class CashierViewModel : ObservableObject
             OnPropertyChanged(nameof(CanHoldCart));
         PosCart.Lines.CollectionChanged += (_, _) =>
         {
+            OnPropertyChanged(nameof(CanHoldCart));
             if (PosCart.IsEmpty)
             {
                 IsDiscountAuthorized = false;
@@ -300,6 +301,11 @@ public sealed partial class CashierViewModel : ObservableObject
         if (e.PropertyName == nameof(SalesOperationsViewModel.IsBusy))
         {
             OnPropertyChanged(nameof(CanGoToNextCashCloseStep));
+        }
+
+        if (e.PropertyName == nameof(SalesOperationsViewModel.CanHoldCart))
+        {
+            OnPropertyChanged(nameof(CanHoldCart));
         }
     }
 

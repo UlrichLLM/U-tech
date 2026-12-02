@@ -122,6 +122,95 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
+    public void Theme_ProvidesSharedStylesForInteractiveControls()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var themePath = Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Resources",
+            "Styles",
+            "Theme.xaml");
+        var theme = XDocument.Load(themePath);
+        var styles = theme.Root!
+            .Elements()
+            .Where(element => element.Name.LocalName == "Style")
+            .Select(element => (
+                Key: (string?)element.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")),
+                TargetType: (string?)element.Attribute("TargetType")))
+            .ToArray();
+        var paletteKeys = theme.Root!
+            .Elements()
+            .Select(element => (string?)element.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")))
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.Contains(styles, style => style.TargetType == "{x:Type DataGrid}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type ComboBox}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type DatePicker}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type TextBox}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type CheckBox}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type ScrollBar}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type ToolTip}");
+        Assert.Contains(styles, style => style.TargetType == "{x:Type TabControl}");
+        Assert.Contains(styles, style => style.Key == "PrimaryButton");
+        Assert.Contains(styles, style => style.Key == "SecondaryButton");
+        Assert.Contains(styles, style => style.Key == "QuietButton");
+        Assert.Contains("Light.AppAccentBrush", paletteKeys);
+        Assert.Contains("Dark.AppAccentBrush", paletteKeys);
+        Assert.Contains("Light.AppWarningBackgroundBrush", paletteKeys);
+        Assert.Contains("Dark.AppDangerBackgroundBrush", paletteKeys);
+        Assert.Contains(styles, style => style.Key == "PageHeaderTitleTextStyle");
+        Assert.Contains(styles, style => style.Key == "StatusPillButtonStyle");
+        Assert.Contains(styles, style => style.Key == "StockBadgeSurfaceStyle");
+        Assert.Contains(styles, style => style.Key == "EmptyStateSurfaceStyle");
+        Assert.Contains(styles, style => style.Key == "ToastSurfaceStyle");
+        Assert.Contains(styles, style => style.Key == "CashTotalTextStyle");
+        Assert.Contains(styles, style => style.Key == "CaptionTextStyle");
+    }
+
+    [Fact]
+    public void ReusableVisualStates_AreUsedByShellAndSalesScreens()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var cashierView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Sales",
+            "CashierView.xaml"));
+        var dashboardView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Reports",
+            "DashboardView.xaml"));
+        var salesHistoryView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Sales",
+            "SalesHistoryView.xaml"));
+        var reportsView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Reports",
+            "ReportsView.xaml"));
+
+        Assert.Contains(mainWindow.Descendants(), element => element.Name.LocalName == "PageHeader");
+        Assert.Contains(mainWindow.Descendants(), element => element.Name.LocalName == "StatusPill");
+        Assert.Contains(cashierView.Descendants(), element => element.Name.LocalName == "StockBadge");
+        Assert.Contains(cashierView.Descendants(), element => element.Name.LocalName == "ToastHost");
+        Assert.Contains(cashierView.Descendants(), element => element.Name.LocalName == "EmptyState");
+        Assert.Contains(dashboardView.Descendants(), element => element.Name.LocalName == "EmptyState");
+        Assert.Contains(salesHistoryView.Descendants(), element => element.Name.LocalName == "EmptyState");
+        Assert.DoesNotContain(
+            new[] { mainWindow, cashierView, dashboardView, salesHistoryView, reportsView }
+                .SelectMany(document => document.Descendants())
+                .SelectMany(element => element.Attributes()),
+            attribute => attribute.Name.LocalName == "FontSize");
+    }
+
+    [Fact]
     public void StatusMessages_UseTheSharedThemedControlAndIcons()
     {
         var sourceRoot = FindRepositoryRoot();
@@ -305,6 +394,38 @@ public sealed class ArchitectureRulesTests
             stockView.Descendants().Where(element => element.Name.LocalName == "Button"),
             element => element.Attribute("Command")?.Value
                     == "{Binding Inventory.ReceiveStockCommand}");
+    }
+
+    [Fact]
+    public void AuditPage_IsMappedToOwnerAuditView()
+    {
+        var sourceRoot = FindRepositoryRoot();
+        var desktopRoot = Path.Combine(sourceRoot, "src", "UTech.Desktop");
+        var mainWindow = XDocument.Load(Path.Combine(desktopRoot, "MainWindow.xaml"));
+        var auditView = XDocument.Load(Path.Combine(
+            desktopRoot,
+            "Features",
+            "Audit",
+            "AuditView.xaml"));
+
+        Assert.Contains(
+            mainWindow.Descendants().Where(element => element.Name.LocalName == "ContentControl"),
+            element => element.Attribute("Content")?.Value == "{Binding}"
+                && element.Attribute("Visibility")?.Value?.Contains(
+                    "Audit",
+                    StringComparison.Ordinal) == true
+                && element.Descendants().Any(descendant =>
+                    descendant.Name.LocalName == "DataTemplate"
+                    && descendant.Attribute("DataType")?.Value
+                        == "{x:Type identityViewModels:MainWindowViewModel}"
+                    && descendant.Descendants().Any(view =>
+                        view.Name.LocalName == "AuditView")));
+        Assert.Contains(
+            auditView.Descendants().Where(element => element.Name.LocalName == "DataGrid"),
+            element => element.Attribute("ItemsSource")?.Value == "{Binding Entries}");
+        Assert.Contains(
+            auditView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding LoadCommand}");
     }
 
     [Fact]
@@ -618,18 +739,32 @@ public sealed class ArchitectureRulesTests
             "Features",
             "Sales",
             "CashJournalView.xaml"));
+        var cashierView = XDocument.Load(Path.Combine(
+            sourceRoot,
+            "src",
+            "UTech.Desktop",
+            "Features",
+            "Sales",
+            "CashierView.xaml"));
 
         var buttons = mainWindow.Descendants()
             .Where(element => element.Name.LocalName == "Button")
             .ToArray();
-        Assert.Equal(
-            1,
-            buttons.Count(element => element.Attribute("Command")?.Value
-                == "{Binding Shell.OpenCashierCommand}"));
-        Assert.Equal(
-            2,
-            buttons.Count(element => element.Attribute("Command")?.Value
-                == "{Binding Cashier.OpenCashClosePanelCommand}"));
+        Assert.DoesNotContain(
+            buttons,
+            element => element.Attribute("Command")?.Value == "{Binding Shell.OpenCashierCommand}");
+        Assert.Single(
+            buttons,
+            element => element.Attribute("Command")?.Value
+                == "{Binding Cashier.OpenCashClosePanelCommand}");
+        Assert.Contains(
+            cashierView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding SalesOperations.OpenCashSessionCommand}");
+        Assert.Contains(
+            cashierView.Descendants().Where(element => element.Name.LocalName == "Button"),
+            element => element.Attribute("Command")?.Value
+                == "{Binding OpenCashClosePanelCommand}");
         Assert.Contains(
             cashJournalView.Descendants().Where(element => element.Name.LocalName == "Button"),
             element => element.Attribute("Command")?.Value

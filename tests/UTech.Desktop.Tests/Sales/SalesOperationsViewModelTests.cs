@@ -246,6 +246,52 @@ public sealed class SalesOperationsViewModelTests
     }
 
     [Fact]
+    public async Task History_PaginatesWith25ItemsPerPage()
+    {
+        var user = new TestCurrentUser(Role.Owner);
+        var authorization = new AuthorizationService(user);
+        var store = new MemorySalesStore();
+        for (var index = 1; index <= 30; index++)
+        {
+            store.HistoryItems.Add(new SaleHistoryItem(
+                index,
+                $"T-2026-{index:000000}",
+                new DateOnly(2026, 11, 1),
+                new DateTime(2026, 11, 1, 8, 0, 0, DateTimeKind.Utc),
+                "PAPA Ulrich",
+                15_000,
+                "Completed"));
+        }
+
+        var viewModel = CreateViewModel(
+            user,
+            authorization,
+            store,
+            new MemoryCashSessionStore(),
+            new HeldCartStore(),
+            CreateCart(user, authorization));
+
+        await viewModel.LoadHistoryCommand.ExecuteAsync(null);
+
+        Assert.Equal(25, viewModel.Sales.Count);
+        Assert.Equal(2, viewModel.SalesHistoryPageCount);
+        Assert.Equal(30, viewModel.SalesHistoryTotalCount);
+        Assert.False(viewModel.CanGoToPreviousSalesHistoryPage);
+        Assert.True(viewModel.CanGoToNextSalesHistoryPage);
+
+        await viewModel.NextSalesHistoryPageCommand.ExecuteAsync(null);
+
+        Assert.Equal(5, viewModel.Sales.Count);
+        Assert.True(viewModel.CanGoToPreviousSalesHistoryPage);
+        Assert.False(viewModel.CanGoToNextSalesHistoryPage);
+
+        await viewModel.PreviousSalesHistoryPageCommand.ExecuteAsync(null);
+
+        Assert.Equal(25, viewModel.Sales.Count);
+        Assert.Equal(1, viewModel.SalesHistoryPageIndex + 1);
+    }
+
+    [Fact]
     public async Task InitializeSeller_ShowsCashStateAndDoesNotExposeOwnerHistory()
     {
         var user = new TestCurrentUser(Role.Seller);
@@ -929,6 +975,7 @@ public sealed class SalesOperationsViewModelTests
     {
         public int HistoryReadCount { get; private set; }
         public int CompletedSaleCount { get; private set; }
+        public List<SaleHistoryItem> HistoryItems { get; } = [];
 
         public CheckoutSnapshot CheckoutSnapshot { get; set; } =
             new(null, null, false, [], []);
@@ -972,7 +1019,15 @@ public sealed class SalesOperationsViewModelTests
             CancellationToken cancellationToken)
         {
             HistoryReadCount++;
-            return Task.FromResult(new PagedSalesHistory([], 0, query.PageIndex, query.PageSize));
+            var items = HistoryItems
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToList();
+            return Task.FromResult(new PagedSalesHistory(
+                items,
+                HistoryItems.Count,
+                query.PageIndex,
+                query.PageSize));
         }
 
         public Task<SaleHistoryDetail?> GetDetailAsync(long saleId, CancellationToken cancellationToken) =>

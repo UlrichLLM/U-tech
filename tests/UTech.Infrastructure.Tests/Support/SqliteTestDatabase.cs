@@ -101,7 +101,7 @@ public sealed class SqliteTestDatabase : IAsyncLifetime
 
         if (Directory.Exists(_directory))
         {
-            Directory.Delete(_directory);
+            Directory.Delete(_directory, recursive: true);
         }
 
         return ValueTask.CompletedTask;

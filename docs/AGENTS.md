@@ -150,7 +150,7 @@ Ces règles sont vérifiées par `UTech.Architecture.Tests`. Un test d'architect
 1. **Argent** : `long` en Ariary via le type `Money`. Jamais `float/double/decimal` pour un montant. Remise en % : calcul entier, arrondi **au plus proche (0,5 vers le haut)**, un seul endroit (`Money.ApplyPercent`).
 2. **Temps** : stocker `*AtUtc` (`DateTime` UTC) + `BusinessDate` (`DateOnly`, fuseau `Indian/Antananarivo`, UTC+3). Les rapports « jour/semaine/mois/année » filtrent sur `BusinessDate`. Semaine = lundi→dimanche. Interdit : `DateTime.Now`, `DateTime.UtcNow`.
 3. **Numéros** de ticket/facture : séquence **sans trou**, attribuée dans la **même transaction** que la vente. Jamais réutilisée.
-4. **Ventes immuables** : jamais `UPDATE`/`DELETE` d'une vente validée. Annulation = enregistrement d'annulation + mouvements de stock inverses.
+4. **Ventes immuables** : jamais `UPDATE`/`DELETE` d'une vente validée, **sauf** le passage contrôlé `Sale.Status = Cancelled` prévu par BR-32 lors d'une annulation. Annulation = enregistrement d'annulation + mouvements de stock inverses.
 5. **Stock** : le stock n'est modifié **que** par un `StockMovement` (journal append-only), dans la même transaction que l'opération.
 6. **Suppression** : produits/variantes/utilisateurs déjà utilisés → **désactivation**, jamais `DELETE`.
 7. **Migrations EF** : ne **jamais** modifier une migration déjà livrée ; en créer une nouvelle. Sauvegarde automatique de la base **avant** toute migration. Test d'intégration « base N-1 → N ».
