@@ -1,0 +1,50 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "mcp": {
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "enabled": true
+    },
+    "dbhub": {
+      "type": "local",
+      "command": [
+        "C:\\Users\\joffr\\AppData\\Local\\Programs\\Nodejs-v24.22.2\\node-v24.22.2-win-x64\\node.exe",
+        "C:\\Users\\joffr\\.config\\kilo\\dbhub-runtime\\node_modules\\@bytebase\\dbhub\\dist\\index.js",
+        "--transport",
+        "stdio",
+        "--config",
+        "C:\\Users\\joffr\\.config\\kilo\\dbhub-utech.toml"
+      ],
+      "timeout": 60000,
+      "enabled": true
+    },
+    "exa": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "exa-mcp-server"
+      ],
+      "environment": {
+        "EXA_API_KEY": "2b61e30c-74ec-40c8-be15-cfc4e3e182c1"
+      },
+      "enabled": true
+    },
+    "windows-mcp": {
+      "type": "local",
+      "command": [
+        "C:\\Users\\joffr\\.local\\bin\\windows-mcp.exe",
+        "serve",
+        "--exclude-tools",
+        "PowerShell,Registry,FileSystem,Process"
+      ],
+      "environment": {
+        "ANONYMIZED_TELEMETRY": "false",
+        "WINDOWS_MCP_SCREENSHOT_SCALE": "0.75"
+      },
+      "timeout": 120000,
+      "enabled": true
+    }
+  }
+}
